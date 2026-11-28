@@ -45,7 +45,12 @@ if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
     if (!r) { console.error(`⛔ 레시피 «${이름}» 를 못 찾았다 — 확인하고 뽑는다`); process.exit(1) }
     const 걸음 = (r.steps || []).map((s) => (typeof s === 'string' ? s : s.text || '')).join(' ')
     console.error(`🍳 ${r.title} · ${r.category || ''}\n   재료: ${(r.ingredients || []).map((i) => (typeof i === 'string' ? i : i.name || '')).join(', ')}\n   만드는 법: ${걸음}`)
-    if (/데치|데쳐|삶/.test(걸음) && !인자.includes('--데침')) { 인자.push('--데침'); console.error('   ➕ 데치·삶 있음 → --데침 켬') }
+    // ➕ 창업자 2026-11-29 「레시피와 완성된 모양 확인 후 최대한 비슷하게 이미지를 뽑는다」
+    //    (리본 초코 1판 = 접기 전 리본 모양 → 실제 마무리는 접어 감싼 둥근 꾸러미 · 두부 샐러드 1판 = 두부를 데친다는 말에 --데침이 켜져 생양상추가 숨죽음)
+    //    → 뽑기 전에 «마지막 걸음 = 완성 모양»을 찍고, 영상이 있으면 영상 마무리 장면과 맞춘다 · 음식 설명엔 완성 모양(모양·담음새·위에 올린 것)을 그대로 쓴다
+    const 끝걸음 = (r.steps || []).slice(-2).map((s) => (typeof s === 'string' ? s : s.text || '')).join(' ')
+    console.error(`   🎯 완성 모양(마지막 걸음): ${끝걸음}\n   ⛔ 음식 설명이 이 완성 모양·재료와 다르면 뽑지 않는다(레시피에 없는 재료 넣지 않기)`)
+    if (/데치|데쳐|삶/.test(걸음) && !/샐러드/.test(r.title) && !인자.includes('--데침')) { 인자.push('--데침'); console.error('   ➕ 데치·삶 있음 → --데침 켬') }
     if (/김밥/.test(r.title) && !인자.includes('--김밥')) { 인자.push('--김밥'); console.error('   ➕ 김밥 → --김밥 켬(안 썬 한 줄 ＋ 조각 셋)') }
     if (/나물|무침|순|국수|면|파스타|채|겉절이/.test(r.title) && !인자.includes('--나물')) { 인자.push('--나물'); console.error('   ➕ 나물·면 요리 → --나물 켬') }
     const 재료글 = (r.ingredients || []).map((i) => (typeof i === 'string' ? i : i.name || '')).join(' ')
