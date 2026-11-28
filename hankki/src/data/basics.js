@@ -10566,7 +10566,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-cafedongi-dongtae-jjigae',
-    title: '카페동이 동태찌개', from: '2026-12-07',   // 📅 [창업자 2026-11-28] 12월 기본 28편 날짜표
+    title: '동태찌개', from: '2026-12-07',   // 📅 [창업자 2026-11-28] 12월 기본 28편 날짜표
     review: '원본대조', // 🔍 2026-11-28 클로드 원본 대조(영상 분석 2번 ＋ 설명란) · 원문 = docs/원본설명/I8TFwQ7B5WE.txt · check-원본대조.mjs
     category: '한식', folder: '한식', tags: ['동태', '찌개', '국물', '겨울'],
     time: 30, difficulty: '쉬움',
@@ -10810,7 +10810,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-phyllo-sweetpotato-crinkle',
-    title: '아빠준형 고구마 크링클', from: '2026-12-11',
+    title: '고구마 크링클', from: '2026-12-11',
     review: '원본대조', // 🔍 2026-11-28 클로드 원본 대조(영상 분석 ＋ 설명란) · 원문 = docs/원본설명/pBMsM8AspRw.txt · 같은 영상의 불고기 치미창가는 창업자 결정으로 뺌
     theme: ['필로 페이스트리'],
     category: '기타', folder: '간식', tags: ['필로', '고구마', '치즈', '오븐', '아이간식'],
@@ -10870,7 +10870,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-eomma-haemul-jjamppong',
-    title: '엄마의 주방 해물짬뽕', from: '2026-12-11',   // 🔁 [창업자 2026-11-28 「1.」] 중국집 볶음밥(설명란 분량 1줄 → 관문이 막음) 대신 · 판2 15번대 후보
+    title: '해물짬뽕', from: '2026-12-11',   // 🔁 [창업자 2026-11-28 「1.」] 중국집 볶음밥(설명란 분량 1줄 → 관문이 막음) 대신 · 판2 15번대 후보
     review: '원본대조', // 🔍 2026-11-28 클로드 원본 대조(영상 분석 2번 ＋ 설명란) · 원문 = docs/원본설명/Jev0KRbpfnk.txt
     category: '중식', folder: '중식', tags: ['짬뽕', '해물', '면', '국물'],
     time: 30, difficulty: '보통',
@@ -10909,7 +10909,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-pulssi-pudding-dalgyaljjim',
-    title: '풀씨 푸딩 달걀찜', from: '2026-12-11',
+    title: '푸딩 달걀찜', from: '2026-12-11',
     review: '원본대조', // 🔍 2026-11-28 클로드 원본 대조(영상 분석 ＋ 설명란) · 원문 = docs/원본설명/nbH-Xhsod8M.txt
     category: '한식', folder: '반찬', tags: ['계란', '달걀찜', '아이반찬'],
     time: 30, difficulty: '쉬움',
