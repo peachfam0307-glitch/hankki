@@ -25,6 +25,7 @@ import soup from '../assets/theme/th_soup.webp'
 import juk from '../assets/theme/th_juk.webp'
 import world from '../assets/theme/th_world.webp'
 import xmas from '../assets/theme/th_xmas.webp'
+import shiokonbu from '../assets/theme/th_shiokonbu.webp'   // 🧂 2026-11-29 양배추 파스타 사진을 잘라 씀(창업자 판정 전)
 import phyllo from '../assets/theme/th_phyllo.webp'   // 🥐 2026-11-29 창업자 「3번」(고구마 크링클 사진을 잘라 씀 · 「필로는 막 구겨진 느낌」)
 import { todayKST } from '../today.js'
 
@@ -47,7 +48,8 @@ export const THEMES = [
   { id: 'sandwich', name: '샌드위치', img: sandwich, 편: ['치즈 샌드위치', '감자타코', '비프페퍼브리또', '무스비맛브리또', '원팬 또띠아 토스트', '치킨 레터스랩', '닭가슴살 피자 브리또'] },
   { id: 'soup', name: '수프', img: soup, 편: ['통단호박 크림스프'] },
   { id: 'juk', name: '죽', img: juk, 편: ['전복죽'] },
-  { id: 'phyllo', name: '필로 페이스트리', img: phyllo, 편: [] },   // 🥐 12/9·12/11 새 편 8 = basics.js theme 칸 · 창업자 2026-11-28 「필로페이스트리 특집」
+  { id: 'phyllo', name: '필로 페이스트리', img: phyllo, 편: [] },
+  { id: 'shiokonbu', name: '시오콘부', img: shiokonbu, 편: [] },   // 🧂 12/16·12/18 새 편 8 = basics.js theme 칸 · 창업자 2026-11-28 「시오콘부 특집」   // 🥐 12/9·12/11 새 편 8 = basics.js theme 칸 · 창업자 2026-11-28 「필로페이스트리 특집」
   { id: 'world', name: '나라 요리', img: world, 편: ['팟타이', '나시고랭', '팟카카오무쌉', '마파두부', '한국식 마파두부', '감바스 알 아히요', '니쿠자가', '스키야키', '지도리우동', '야끼우동', '소고기 규동', '차돌짬뽕', '공심채 볶음', '토마토달걀볶음', '가지 라자냐', '로제 파스타', '베이컨 크림 파스타', '연어 포케볼', '야채 포케볼', '감자타코', '시오콘부 치킨', '해물누룽지탕', '한판 탕수육', '간장 야키니쿠', '데리야끼장어덮밥', '새우 크림 파스타'] },
   { id: 'xmas', name: '크리스마스', img: xmas, 편: ['어묵탕', '스키야키', '해물오일파스타', '원팬 크림 파스타', '뚝배기 파스타', '감바스 알 아히요'] },
 ]
