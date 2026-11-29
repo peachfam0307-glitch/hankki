@@ -41,6 +41,20 @@ for g in 글들:
     없는 = [뜻 for 말, 뜻 in 필수.items() if 말 not in g and not (말 == 'never like uniform beads' and not any(w in g.lower() for w in ('rice', 'gimbap', 'porridge')))]
     if 'porridge' in g.lower() and 'individual grains are barely visible' not in g:
         없는.append('죽 = 매끈하게(individual grains are barely visible)')
+    # ⛔⛔ 창업자 2026-11-29 11:31 「그물격자모양금지 손으로담은것처럼. 시오콘부너무두꺼워. 밥알 꽃모양 뭉친모양금지 … 안지키면 뽑지마」
+    #    → 음식 글자를 보고 «그 음식 문장»이 있어야 통과(음식프롬프트.mjs 가 저절로 넣는다 · 손으로 쓰면 여기서 막힌다)
+    import re
+    # 음식 설명 = 「isolated:」 뒤 ~ 「Looks exactly」 앞만 본다(틀 문장의 Noodles·Rice 낱말에 걸리면 모든 그림이 막힌다)
+    m = re.search(r'isolated:(.*?)(?:Looks exactly|$)', g, re.S)
+    l = (m.group(1) if m else g).lower()
+    if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and 'one soft glossy mass' not in g:
+        없는.append('밥 = 한 덩어리로(one soft glossy mass · 알갱이·꽃·뭉친 모양 ✗)')
+    if re.search(r'glass noodle|japchae|namul|bean sprout|soybean sprout', l) and 'picked up once with chopsticks' not in g:
+        없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
+    if re.search(r'noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen', l) and not any(k in g for k in ('picked up once with chopsticks', 'soft twisted ropes', 'somen')):
+        없는.append('면 = 굵게 몇 가닥 묶음 또는 한 더미(격자·거미줄 ✗)')
+    if re.search(r'shio kombu|kelp', l) and 'like dark hair' not in g:
+        없는.append('시오콘부 = 머리카락처럼 가늘게(like dark hair)')
     if 없는:
         빠짐.append((g[:80], 없는))
 if 빠짐:

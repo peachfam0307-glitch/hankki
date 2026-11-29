@@ -28,9 +28,18 @@ const 국 ='Green onion is cut on a long diagonal bias into slanted oval slices 
 // ➕ 창업자 2026-11-26 「실제음식처럼 뽑는거 제일 중요. 면이나, 나물류 격자배치금지(손으로 담은 것 처럼) 고기표면에 징그러운(동그란)무늬 금지」
 const 끝 = 'Noodles, strands and greens are simply scooped in loose natural clumps, no stacking, no lattice or crisscross, no repeating texture. Show only this one dish, no side dishes, no extra foods. No disturbing surface patterns on meat, no round spots, dots or circular bumps on the meat surface. Chopped or minced vegetables are small flat irregular bits of different sizes, never round beads, balls, pebbles or bubbles packed together. No sesame seeds, no text. The whole dish is fully visible and centered, small in the frame with wide empty white margin on every side.'
 
+// ⛔⛔ [절대원칙 · 창업자 2026-11-29 11:31 「내가 면이랑 밥 프롬프트 줬자나 저장안했어? 그물격자모양금지 손으로담은것처럼. 시오콘부너무두꺼워. 밥알 꽃모양 뭉친모양금지. 실제음식 사직찍은것처럼. 다 절대원칙이야 안지키면 뽑지마」]
+//    뿌리 = 플래그(--밥·--나물)를 «내가 손으로» 켜야 해서 빼먹었다(콩나물잡채에 나물 문장 없이 뽑음 → 격자) → 음식 설명 «글자»를 보고 저절로 켠다(끌 수 없다)
+//    + 밥은 한 덩어리로 보이게(알갱이·꽃·뭉친 모양 ✗) · 시오콘부는 머리카락처럼 가늘게
+const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture.'
+const 시오콘부 = 'Shio kombu is very thin like dark hair, fine short shreds about 1 mm wide, sparse and light, never thick ribbons or wide strips.'
 export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 밥임 = false, 국임 = false, 데침임 = false, 나물임 = false, 김밥임 = false, 소면임 = false, 면임 = false } = {}) {
+  const 글 = 음식.toLowerCase()
+  if (/\brice\b(?! paper)|gimbap|donburi|fried rice/.test(글)) 밥임 = true
+  if (/glass noodle|japchae|namul|bean sprout|soybean sprout|vermicelli/.test(글) && !소면임 && !면임) 나물임 = true
+  if (/noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen/.test(글) && !나물임 && !소면임) 면임 = true
   if (김밥임) 밥임 = true
-  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? 밥 : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', 끝].filter(Boolean).join(' ')
+  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? 밥 + ' ' + 밥2 : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
 }
 
 if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
