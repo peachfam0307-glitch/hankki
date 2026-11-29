@@ -56,6 +56,18 @@ for g in 글들:
         없는.append('면 = 굵게 몇 가닥 묶음 또는 한 더미(격자·거미줄 ✗)')
     if re.search(r'shio kombu|kelp', l) and 'about 3 mm wide, like real packaged shio kombu' not in g:
         없는.append('시오콘부 = 3mm 정도로(about 3 mm wide · 창업자 11/29 11:40)')
+    # ⛔ 창업자 2026-11-29 12:15 「내가 말한 모든 규칙은 다 자동으로」 — 손 플래그였던 것도 글자로 강제
+    if re.search(r'porridge|\bjuk\b', l) and 'individual grains are barely visible' not in g: pass  # 위에서 이미 검사
+    if re.search(r'minced|ground (beef|pork|meat|chicken)', l) and 'tiny loose flecks' not in g:
+        없는.append('다진 고기 = 잘게 흩어진 조각(tiny loose flecks)')
+    if re.search(r'soup|stew|\btang\b|jjigae|jeongol|hot pot|hotpot|broth', l) and 'long diagonal bias' not in g:
+        없는.append('국·탕 = 파 어슷썰기(long diagonal bias)')
+    if re.search(r'blanch|boiled|parboil|wilted|steamed greens', l) and 'soft, limp and wilted' not in g:
+        없는.append('데친 나물 = 부드럽게(soft, limp and wilted)')
+    if re.search(r'shio kombu|kelp', l) and 'no ridges, grooves, twists or screw-like' not in g:
+        없는.append('시오콘부 = 매끈하게 볶은 결(나사 무늬 ✗ · 창업자 11/29 12:13)')
+    if 'casual smartphone photo of real homemade food' not in g:
+        없는.append('실제 음식을 휴대폰으로 찍은 사진처럼(casual smartphone photo)')
     if 없는:
         빠짐.append((g[:80], 없는))
 if 빠짐:
