@@ -11254,7 +11254,7 @@ const RAW_BASICS = [
     sourceUrl: 'https://youtu.be/TTUDf92qh9g',
     sourceName: '아롱레시피',
     ingredients: [
-      '치마양지 200g',
+      '양지 200g',   // ✍️ 창업자 2026-11-29 10:15 「파개장에 치마양지를 그냥 양지로 바꾸자」(원문 = 치마양지 200g)
       '대파 5대',
       '식용유 2큰술',
       '고춧가루 2큰술',
