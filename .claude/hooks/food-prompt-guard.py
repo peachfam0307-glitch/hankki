@@ -53,8 +53,8 @@ for g in 글들:
         없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
     if re.search(r'noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen', l) and not any(k in g for k in ('picked up once with chopsticks', 'soft twisted ropes', 'somen')):
         없는.append('면 = 굵게 몇 가닥 묶음 또는 한 더미(격자·거미줄 ✗)')
-    if re.search(r'shio kombu|kelp', l) and 'like dark hair' not in g:
-        없는.append('시오콘부 = 머리카락처럼 가늘게(like dark hair)')
+    if re.search(r'shio kombu|kelp', l) and 'about 3 mm wide, like real packaged shio kombu' not in g:
+        없는.append('시오콘부 = 3mm 정도로(about 3 mm wide · 창업자 11/29 11:40)')
     if 없는:
         빠짐.append((g[:80], 없는))
 if 빠짐:

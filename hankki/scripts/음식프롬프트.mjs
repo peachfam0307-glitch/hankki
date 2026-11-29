@@ -32,7 +32,7 @@ const 끝 = 'Noodles, strands and greens are simply scooped in loose natural clu
 //    뿌리 = 플래그(--밥·--나물)를 «내가 손으로» 켜야 해서 빼먹었다(콩나물잡채에 나물 문장 없이 뽑음 → 격자) → 음식 설명 «글자»를 보고 저절로 켠다(끌 수 없다)
 //    + 밥은 한 덩어리로 보이게(알갱이·꽃·뭉친 모양 ✗) · 시오콘부는 머리카락처럼 가늘게
 const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture.'
-const 시오콘부 = 'Shio kombu is very thin like dark hair, fine short shreds about 1 mm wide, sparse and light, never thick ribbons or wide strips.'
+const 시오콘부 = 'Shio kombu is thin short dark shreds about 3 mm wide, like real packaged shio kombu, never thick ribbons or wide strips.'   // ✍️ 창업자 11:40 「머리카락처럼 가늘게는 아니야 한3mm정도?」
 export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 밥임 = false, 국임 = false, 데침임 = false, 나물임 = false, 김밥임 = false, 소면임 = false, 면임 = false } = {}) {
   const 글 = 음식.toLowerCase()
   if (/\brice\b(?! paper)|gimbap|donburi|fried rice/.test(글)) 밥임 = true
