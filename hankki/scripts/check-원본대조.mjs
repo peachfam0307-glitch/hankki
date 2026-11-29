@@ -80,6 +80,10 @@ const 편들 = []
 const 대조예외 = {
   '초간단 육개장': '창업자 검수 2026-11-10 (원본대조 정책 전)',
 }
+// ✍️ 창업자가 분량을 «직접» 정해 준 편 — 원문 설명란이 말로만 적혀(「한 덩이 · 약간」) 글자 대조가 안 된다 → 이 편은 대조를 건너뛴다(이유와 함께 · 창업자 말 없이 늘리지 않는다)
+const 창업자분량 = {
+  '양배추 치즈 시오콘부': '창업자 2026-11-29 10:13 「양배추 1/4조각, 하바티치즈 1장, 시오콘부 약간으로 하면 돼」(원문 = 양배추 한 덩이 · 영상과 같다)',
+}
 const 오늘 = todayKST()   // ⏰ 규칙 27 — 날짜는 today.js 한 곳에서
 const 빠진편 = []
 for (const m of src.matchAll(/\{\s*(?:\/\/[^\n]*\n\s*)*\.\.\.base,([\s\S]*?)\n  \},/g)) {
@@ -101,6 +105,7 @@ let 문제 = 0
 const 말 = (t, s) => { 문제++; console.log(`   ⛔ ${t} — ${s}`) }
 for (const x of 빠진편) 말(x, "유튜브 편인데 review:'원본대조' 가 아니다 — 원문 스냅샷(docs/원본설명) 받고 대조를 거쳐야 연다")
 for (const r of 편들) {
+  if (창업자분량[r.title]) continue
   const id = (r.url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || [])[1]
   const p = id && join(ROOT, 'docs/원본설명', `${id}.txt`)
   if (!p || !existsSync(p)) { 말(r.title, `원문 스냅샷 없음 (docs/원본설명/${id || '?'}.txt)`); continue }
