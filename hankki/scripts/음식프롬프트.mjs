@@ -32,7 +32,7 @@ const 끝 = 'Noodles, strands and greens are simply scooped in loose natural clu
 //    뿌리 = 플래그(--밥·--나물)를 «내가 손으로» 켜야 해서 빼먹었다(콩나물잡채에 나물 문장 없이 뽑음 → 격자) → 음식 설명 «글자»를 보고 저절로 켠다(끌 수 없다)
 //    + 밥은 한 덩어리로 보이게(알갱이·꽃·뭉친 모양 ✗) · 시오콘부는 머리카락처럼 가늘게
 const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture.'
-const 시오콘부 = 'Shio kombu is thin short dark shreds about 3 mm wide, like real packaged shio kombu, never thick ribbons or wide strips. Each shred is smooth and glossy like kelp stir-fried in soy sauce, with no ridges, grooves, twists or screw-like spiral pattern on the surface.'   // ➕ 창업자 12:13 「나사모양처럼 균일 … 표면에 모양없이 매끈하게 볶은 걸로」 → 5판 OK   // ✍️ 창업자 11:40 「머리카락처럼 가늘게는 아니야 한3mm정도?」
+const 시오콘부 = 'Shio kombu is thin short dark shreds about 3 mm wide, like real packaged shio kombu, never thick ribbons or wide strips. Each shred is dry and slightly crinkled like kelp stir-fried until all moisture is gone, irregular natural curls, with no ridges, grooves or screw-like spiral pattern on the surface, lightly sprinkled with very fine tiny pale specks of powder, never visible sugar crystals or grains.'   // ➕ 창업자 12:13 「나사모양처럼 균일 … 표면에 모양없이」 · 12:17 실사(마른 결·하얀 가루) + 「설탕 모양없이 작은입자가 흩뿌려지게」 · 레시피 = 꼬독꼬독 볶아 마스코바도 뿌림   // ✍️ 창업자 11:40 「머리카락처럼 가늘게는 아니야 한3mm정도?」
 export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 밥임 = false, 국임 = false, 데침임 = false, 나물임 = false, 김밥임 = false, 소면임 = false, 면임 = false } = {}) {
   const 글 = 음식.toLowerCase()
   if (/\brice\b(?! paper)|gimbap|donburi|fried rice/.test(글)) 밥임 = true
@@ -75,7 +75,12 @@ if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
     else if (/파스타|면|우동|라면/.test(r.title) && !인자.includes('--면')) { 인자.push('--면'); console.error('   ➕ 굵은 면 → --면 켬') }
     if (/(국|탕|찌개)$/.test(r.title) && !인자.includes('--국')) { 인자.push('--국'); console.error('   ➕ 국물 요리 → --국 켬') }
   }
+  // ⛔ 창업자 2026-11-29 12:18 「자동프롬프트 적용할때 레시피 완성모양보고 뽑는거 넣어. 네 맘대로 뽑으면 못뽑도록 해」
+  //    → --레시피 없이는 프롬프트를 안 찍는다(레시피 아닌 그림 = --레시피아님 "<이유>") · 찍은 프롬프트엔 표식 문장이 붙고, 훅이 표식 없으면 막는다
+  const 아님i = 인자.indexOf('--레시피아님')
+  const 아님 = 아님i >= 0 ? 인자.splice(아님i, 2)[1] : null
+  if (레i < 0 && !아님) { console.error('⛔ --레시피 <이름> 로 완성 모양을 먼저 연다 (레시피 아닌 그림이면 --레시피아님 "<이유>")'); process.exit(1) }
   const 음식 = 인자.find((x) => !x.startsWith('--'))
   if (!음식) { console.error('쓰는 법: node hankki/scripts/음식프롬프트.mjs "<음식 영어 설명>" [--죽] [--다짐]'); process.exit(1) }
-  console.log(음식프롬프트(음식, { 죽임: 인자.includes('--죽'), 다짐임: 인자.includes('--다짐'), 밥임: 인자.includes('--밥'), 국임: 인자.includes('--국'), 데침임: 인자.includes('--데침'), 나물임: 인자.includes('--나물'), 김밥임: 인자.includes('--김밥'), 소면임: 인자.includes('--소면'), 면임: 인자.includes('--면') }))
+  console.log((레i >= 0 ? 'Drawn from the recipe finished shape. ' : 'Not a recipe dish. ') + 음식프롬프트(음식, { 죽임: 인자.includes('--죽'), 다짐임: 인자.includes('--다짐'), 밥임: 인자.includes('--밥'), 국임: 인자.includes('--국'), 데침임: 인자.includes('--데침'), 나물임: 인자.includes('--나물'), 김밥임: 인자.includes('--김밥'), 소면임: 인자.includes('--소면'), 면임: 인자.includes('--면') }))
 }

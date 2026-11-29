@@ -64,8 +64,10 @@ for g in 글들:
         없는.append('국·탕 = 파 어슷썰기(long diagonal bias)')
     if re.search(r'blanch|boiled|parboil|wilted|steamed greens', l) and 'soft, limp and wilted' not in g:
         없는.append('데친 나물 = 부드럽게(soft, limp and wilted)')
-    if re.search(r'shio kombu|kelp', l) and 'no ridges, grooves, twists or screw-like' not in g:
-        없는.append('시오콘부 = 매끈하게 볶은 결(나사 무늬 ✗ · 창업자 11/29 12:13)')
+    if re.search(r'shio kombu|kelp', l) and 'never visible sugar crystals or grains' not in g:
+        없는.append('시오콘부 = 마른 결 + 작은 가루 흩뿌림(나사 무늬·설탕 알갱이 ✗ · 창업자 11/29 12:13·12:17)')
+    if 'Drawn from the recipe finished shape.' not in g and 'Not a recipe dish.' not in g:
+        없는.append('레시피 완성 모양을 열고 뽑기(음식프롬프트.mjs --레시피 <이름> · 창업자 11/29 12:18 「네 맘대로 뽑으면 못뽑도록」)')
     if 'casual smartphone photo of real homemade food' not in g:
         없는.append('실제 음식을 휴대폰으로 찍은 사진처럼(casual smartphone photo)')
     if 없는:
