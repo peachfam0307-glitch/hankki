@@ -11,6 +11,7 @@ import json, sys
     'No disturbing surface patterns on meat': '고기 표면 무늬 금지',
     'nothing stylized or patterned': '꾸민 무늬 금지',
     'No sesame seeds': '깨 금지',
+    'never crossing in a grid, net, mesh or crisscross of sticks': '길쭉한 것(나물·면·채·다시마) 쌓기·격자 금지 (창업자 11/29 12:14 「나물 면, 길쭉한거 다 격자 하지말라고 제발좀」)',
     'never like a plastic food model': '모형·그림 같지 않게(휴대폰 사진처럼)',
 }
 틀 = ("Real food photograph, 3/4 angle, soft natural daylight, plain pure white background (#FFFFFF), isolated: <음식>. "
@@ -49,7 +50,7 @@ for g in 글들:
     l = (m.group(1) if m else g).lower()
     if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and 'one soft glossy mass' not in g:
         없는.append('밥 = 한 덩어리로(one soft glossy mass · 알갱이·꽃·뭉친 모양 ✗)')
-    if re.search(r'glass noodle|japchae|namul|bean sprout|soybean sprout', l) and 'picked up once with chopsticks' not in g:
+    if re.search(r'glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu', l) and 'picked up once with chopsticks' not in g:
         없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
     if re.search(r'noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen', l) and not any(k in g for k in ('picked up once with chopsticks', 'soft twisted ropes', 'somen')):
         없는.append('면 = 굵게 몇 가닥 묶음 또는 한 더미(격자·거미줄 ✗)')
