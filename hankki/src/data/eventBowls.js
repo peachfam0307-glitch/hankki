@@ -65,6 +65,35 @@ export const 이벤트그릇 = {
       'basic-dakgomtang': 1, // 닭곰탕
       'basic-eomuk-tang': 1, // 어묵탕
       'basic-sukiyaki': 1, // 스키야키
+      // ➕ 2026-11-29 12월 새 편 28장(12/7~12/18 · 창업자 판정 · 집에서 만드는 시오콘부 뺌)
+      'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개
+      'basic-phyllo-choco-ribbon': 1, // 1분 리본 초코 페스츄리
+      'basic-phyllo-jambon-cheese': 1, // 필로 잠봉 치즈 계란구이
+      'basic-phyllo-sausage-roll': 1, // 필로 소세지빵
+      'basic-phyllo-ham-cheese-pie': 1, // 페이스트리 햄 치즈 파이
+      'basic-phyllo-apple-custard-pie': 1, // 애플 필로 커스터드 파이
+      'basic-phyllo-meat-pie': 1, // 필로 페이스트리 미트파이
+      'basic-phyllo-sweetpotato-crinkle': 1, // 고구마 크링클
+      'basic-phyllo-choco-marshmallow-roll': 1, // 필로 초코 마시멜로롤
+      'basic-eomma-haemul-jjamppong': 1, // 해물짬뽕
+      'basic-pulssi-pudding-dalgyaljjim': 1, // 푸딩 달걀찜
+      'basic-ildeung-dubu-salad': 1, // 두부 샐러드 오리엔탈 드레싱
+      'basic-homecook-banchan-gamja-jorim': 1, // 반찬가게 감자조림
+      'basic-soobong-cabbage-shiokonbu-pasta': 1, // 양배추 파스타
+      'basic-boppt-cabbage-cheese-shiokonbu': 1, // 양배추 치즈 시오콘부
+      'basic-eatmorre-cucumber-tofu-shiokonbu': 1, // 오이 두부 무침
+      'basic-sook-shiokonbu-cucumber-gimbap': 1, // 시오콘부 오이김밥
+      'basic-meogeobogam-shiokonbu-sotbap': 1, // 시오콘부 솥밥
+      'basic-lilycook-shiokonbu-egg-fried-rice': 1, // 시오콘부 계란볶음밥
+      'basic-ppaemi-shiokonbu-gyeranmari': 1, // 시오콘부 계란말이
+      'basic-arong-pagaejang': 1, // 파개장
+      'basic-eolmat-chow-mein': 1, // 차오미엔
+      'basic-ildeunggam-cajun-chicken-tender-salad': 1, // 케이준 치킨텐더 샐러드
+      'basic-cafedongi-oi-muchim': 1, // 반찬가게 오이무침
+      'basic-aiden-mandu-jeongol': 1, // 만두전골
+      'basic-ildeunggam-wolnamssam-peanut': 1, // 월남쌈 땅콩소스
+      'basic-jachwi-samgyeop-gyeran-deopbap': 1, // 삼겹 계란덮밥
+      'basic-mukbly-kongnamul-japchae': 1, // 콩나물잡채
     },
   },
 }
