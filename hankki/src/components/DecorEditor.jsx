@@ -1977,55 +1977,11 @@ export default function DecorEditor({ recipe, onSave, onClose, closeRef, ratio =
                   ⚠️ 바로 위 주석에 *"44px 아래로는 못 내린다(손가락 최소)"* 라고 적어뒀는데,
                      **「배경 음식 아이콘」 버튼이 이미 38 로 돌고 있었다** — 그 기준은 이미 안 지켜지고 있었다.
                      세 버튼이 한 묶음으로 읽히려면 «같은 키»라야 한다(창업자 판정 · 규칙 11). */}
-              <button className="press" onClick={() => setGift(true)}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: '0 0 auto', minWidth: 0, minHeight: 38, padding: '0 10px',
-                  borderRadius: 12, background: 'var(--cream)', border: '1px solid var(--line)' }}>
-                <Icon name="gift" size={17} color="var(--brown)" />
-                {/* 🔢 [2026-09-01] 「선물 네 가지」에서 **숫자를 뺐다** — 창업자 = *"글자에 선물네가지
-                    (없애거나 가을 것으로 반영)"*. 9/1 에 「가을의 정원 세트」가 열려 넷이 아니게 됐는데
-                    이름은 여름 넷 그대로였다. 📌 `ocr.js` 문구의 「5회」와 같은 사고다 — 숫자를 글자로 박으면 낡는다.
-                    ⭐ 이제 `giftRows()`(＝`gift: true` 붙은 묶음 ＋ 배경·모션)가 세어 준다. */}
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>선물 {giftRows().length}가지</span>
-              </button>
-              <button className="press" onClick={() => photoRef.current?.click()}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: 1, minWidth: 0, minHeight: 38, padding: '0 8px',
-                  borderRadius: 12, background: 'var(--cream)', border: '1px solid var(--line)' }}>
-                <Icon name="photo" size={17} color="var(--brown)" />
-                {/* 🔤🔤 **두 길은 «이름으로» 갈라야 한다** — v9.88 에서 창업자 제보로 고친 것이다
-                    (「이 프레임에 사진 넣기」 ↔ 「사진 스티커로 붙이기」).
-                    ⛔ 한 줄로 합치며 내가 「프레임에 사진」·「사진 붙이기」로 줄였는데, 그때 **「스티커로」가 빠졌다**
-                       = 「끼우는 것」과 「자유로 붙이는 것」의 구분이 사라졌다(전수검사에서 잡음).
-                    📏 그림(사진 아이콘)이 「사진」을 이미 말한다 → 글자는 «다른 점»만 남긴다.
-                       ⭐ 글자를 한 호수(13→12) 줄여 **창업자가 승인한 이름 그대로** 넣는다 — 서랍 라벨이 이미 12px 다.
-                    ⛔ 「사진」을 빼서 줄이면 «무엇을» 붙이는지가 그림에만 남는다(전수검사 두 번째 판에서 걸렀다). */}
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: '-0.02em' }}>{selFrame ? '프레임에 사진 넣기' : '사진 스티커로 붙이기'}</span>
-              </button>
-            </div>
-            {/* 🖼 배경 음식 아이콘 — 레시피 표지에만 있다(일기는 종이가 곧 판이다).
-                ⭐ 라벨 「표지 그림」을 없앴다 — 버튼 글자가 이미 무엇인지 말한다(줄 하나 회수).
-                ⛔ `!isDiary` 를 **바깥**에 둔다 — 안에만 두면 일기에선 «빈 `.decor-sec` 9px»가 남는다.
-                   서랍 스크롤 칸을 1px 이라도 되찾는 게 오늘 대수술의 이유다. */}
-            {!isDiary && (
-              <div className="decor-sec">
-                {/* 🎴🎴 **[창업자 제보 2026-08-23] 카드를 지우면 «자동 음식 아이콘»이 나와야 한다**
-                    📮 *"레꾸자랑카드 지우면 자동입력되는 음식아이콘 없어져.. 확인해봐"* ＋ 폰 캡처 넷
-                    📮 그 앞 확정 = *"대신 자동등록된 음식아이콘은 «살아있어야해»."*
-                    🔢 재현 = 저장값은 `icon:'fe_38'` 로 «살아 있는데» 표지에 그려진 그림이 **0장**이었다
-                       (`_repro-카드지우면아이콘-0823`).
-                    ⛔ 뿌리 = 이 단추가 «두 상태»(카드/아이콘 ↔ 없음)만 오갔다.
-                       카드에서 누르면 곧장 `'none'` → `Thumb.jsx:147` 이 **아무것도 안 그린다**.
-                       ＋ `origThumb` 이 `image` 를 먼저 보니 「되돌리기」를 눌러도 **다시 카드**라
-                       **음식 아이콘으로 갈 길이 아예 없었다.**
-                    ✅ 세 상태로 돈다 — 🎴카드 → 🍚자동 아이콘 → ⬜빈칸 → 🎴카드 …
-                       ⭐ 잃는 게 없다 — 카드도 아이콘도 빈칸도 전부 «세 번 안»에 다시 온다.
-                       ⛔⛔ 빈칸에서 되돌릴 땐 「origThumb」 을 쓰면 «안 된다» — 그건 «저장된» 값이라
-                          한 번 아이콘으로 저장하고 나면 영영 아이콘만 돌아오고 **카드가 갇힌다**
-                          (게이트가 잡았다 — 순환이 아이콘↔빈칸으로 주저앉았다).
-                          → 「recipe.image」 가 있으면 «카드»로 돌아간다.
-                    🏷 이름도 셋이다 — 카드일 땐 「표지 그림 지우기」, 빈칸인데 카드가 있으면 「표지 그림 되돌리기」.
-                       ⭐ 「빈칸」은 원래 뜻(*"깨끗한 판에 꾸미기"* · v7.9)이라 그대로 남긴다. */}
+              {/* 🎁 「선물 N가지」 단추는 뺐다 — 창업자 2026-12-02 「선물2가지는 빼고(버튼). 배경음식 아이콘지우기랑 사진스티커붙이기를 한줄에 넣자」 */}
+              {/* 🖼 배경 음식 아이콘 단추를 이 줄로 올렸다(창업자 2026-12-02) — 레시피 표지에만 있다(일기는 종이가 곧 판이다) */}
+              {!isDiary && (
                 <button className="press decor-quick-btn" onClick={() => setThumb(thumb === 'photo' ? 'icon' : thumb !== 'none' ? 'none' : (recipe.image ? 'photo' : origThumb))}
-                  style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '10px 13px', marginBottom: 8, borderRadius: 12, background: thumb === 'none' ? 'var(--brown)' : 'var(--cream)', color: thumb === 'none' ? '#fff' : 'var(--text)', border: thumb === 'none' ? 'none' : '1px solid var(--line)', fontWeight: 700, fontSize: 13, textAlign: 'left' }}>
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: 1, minWidth: 0, minHeight: 38, padding: '0 8px', lineHeight: 1.15, letterSpacing: '-0.02em', borderRadius: 12, background: thumb === 'none' ? 'var(--brown)' : 'var(--cream)', color: thumb === 'none' ? '#fff' : 'var(--text)', border: thumb === 'none' ? 'none' : '1px solid var(--line)', fontWeight: 700, fontSize: 12, textAlign: 'left' }}>
                   {/* 🏷 아이콘 = 창업자 2026-08-07 *"배경음식아이콘지우기앞에도 이모지?아이콘 같은거 넣으면 좋겠어
                       (사진스티커로 붙이기 앞에 있는 이모지처럼)"* — 옆줄과 짝이 맞아야 한 묶음으로 읽힌다.
                       ⭐ 상태에 따라 그림이 바뀐다 — 지울 땐 ✕, 되돌릴 땐 ↻. **누르기 전에 무슨 일이 날지 보인다.**
@@ -2040,9 +1996,25 @@ export default function DecorEditor({ recipe, onSave, onClose, closeRef, ratio =
                       ⚠️ 이 이름은 내 판단이다 — 창업자가 다른 말을 고르면 여기만 고치면 된다. */}
                   {thumb === 'none' ? (recipe.image ? '표지 그림 되돌리기' : '배경 음식 아이콘 되돌리기') : thumb === 'photo' ? '표지 그림 지우기' : '배경 음식 아이콘 지우기'}
                 </button>
-                {/* 📌 「사진 붙이기」는 위 «한 줄»로 옮겼다 — 여기 두면 같은 버튼이 두 번 나온다. */}
-              </div>
-            )}
+              )}
+              <button className="press" onClick={() => photoRef.current?.click()}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: 1, minWidth: 0, minHeight: 38, padding: '0 8px',
+                  borderRadius: 12, background: 'var(--cream)', border: '1px solid var(--line)' }}>
+                <Icon name="photo" size={17} color="var(--brown)" />
+                {/* 🔤🔤 **두 길은 «이름으로» 갈라야 한다** — v9.88 에서 창업자 제보로 고친 것이다
+                    (「이 프레임에 사진 넣기」 ↔ 「사진 스티커로 붙이기」).
+                    ⛔ 한 줄로 합치며 내가 「프레임에 사진」·「사진 붙이기」로 줄였는데, 그때 **「스티커로」가 빠졌다**
+                       = 「끼우는 것」과 「자유로 붙이는 것」의 구분이 사라졌다(전수검사에서 잡음).
+                    📏 그림(사진 아이콘)이 「사진」을 이미 말한다 → 글자는 «다른 점»만 남긴다.
+                       ⭐ 글자를 한 호수(13→12) 줄여 **창업자가 승인한 이름 그대로** 넣는다 — 서랍 라벨이 이미 12px 다.
+                    ⛔ 「사진」을 빼서 줄이면 «무엇을» 붙이는지가 그림에만 남는다(전수검사 두 번째 판에서 걸렀다). */}
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', lineHeight: 1.15, textAlign: 'left', letterSpacing: '-0.02em' }}>{selFrame ? '프레임에 사진 넣기' : '사진 스티커로 붙이기'}</span>
+              </button>
+            </div>
+            {/* 🖼 배경 음식 아이콘 — 레시피 표지에만 있다(일기는 종이가 곧 판이다).
+                ⭐ 라벨 「표지 그림」을 없앴다 — 버튼 글자가 이미 무엇인지 말한다(줄 하나 회수).
+                ⛔ `!isDiary` 를 **바깥**에 둔다 — 안에만 두면 일기에선 «빈 `.decor-sec` 9px»가 남는다.
+                   서랍 스크롤 칸을 1px 이라도 되찾는 게 오늘 대수술의 이유다. */}
             <input ref={photoRef} type="file" accept="image/*" onChange={onPhotoFile} style={{ display: 'none' }} />
             {/* 🕗🕗 최근 쓴 것 — **그 탭에서** 최근에 붙인 것 여덟.
                 ⭐ 서랍이 400컷을 넘었다. 늘 쓰는 예닐곱 개를 매번 찾아 내려가는 게 일이 됐다
