@@ -9,6 +9,7 @@ import json, sys
     'never like uniform beads': '밥알 구슬 무늬 금지',
     'no lattice or crisscross': '면·채 격자 금지',
     'No disturbing surface patterns on meat': '고기 표면 무늬 금지',
+    'never crinkled, wrinkled, ridged, lumpy': '고기 = 매끈한 표면(주름·울퉁불퉁 ✗ · 창업자 12/02 「프롬프트(고기)수정해줘」)',
     'nothing stylized or patterned': '꾸민 무늬 금지',
     'No sesame seeds': '깨 금지',
     'never crossing in a grid, net, mesh or crisscross of sticks': '길쭉한 것(나물·면·채·다시마) 쌓기·격자 금지 (창업자 11/29 12:14 「나물 면, 길쭉한거 다 격자 하지말라고 제발좀」)',
