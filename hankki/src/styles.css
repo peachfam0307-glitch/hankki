@@ -337,8 +337,9 @@ img {
 }
 /* ❄️ 흰 점 눈 — 홈에서만 · 움직임 줄이기 설정이면 안 내린다 */
 .xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+/* ❄️ 창업자 2026-12-02 「눈이 앱 중간까지만 와」 — 110vh 는 폰 웹뷰에서 화면보다 짧게 잡힐 수 있다 → 상자(=화면) 높이 % 로 끝까지 */
 .xmas-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(120, 90, 60, .45); animation: xmas-fall linear infinite; }
-@keyframes xmas-fall { to { transform: translate(var(--dx), 110vh); } }
+@keyframes xmas-fall { from { top: -12px; transform: translateX(0); } to { top: calc(100% + 12px); transform: translateX(var(--dx)); } }
 @media (prefers-reduced-motion: reduce) { .xmas-snow { display: none; } }
 /* 🎄 홈 두 자리 ×1.4 — 높이로 키우고 여백으로 줄 높이는 그대로(시안 `홈시안-자리.cjs` SWAP 값 · 원래 44·41px 실측) */
 :root[data-season='xmas'] .news-gom { width: auto !important; height: 62px !important; margin: -3px 0 -15px; }
@@ -4425,7 +4426,7 @@ html, body { overscroll-behavior: none; }
 }
 .weekly-kicker { font-size: 15px; font-weight: 800; color: var(--brown); letter-spacing: 0.02em; }
 /* 📅 요일 배지 — 「월」「수」 = 그 요일마다 새로 온다 (창업자 2026-09-07 「월 배지를 옆에 달아도 좋고」) */
-.weekly-day { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue, #5b7ea8); color: #fff; font-size: 14.5px; font-weight: 800; line-height: 1; flex: 0 0 auto; margin-left: 2px; }  /* 26px — 창업자 「배지 조금 더 크게 요일이 잘 안보여」(20px 이었다) */
+.weekly-day { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; white-space: nowrap; border-radius: 13px; background: var(--blue, #5b7ea8); color: #fff; font-size: 14.5px; font-weight: 800; line-height: 1; flex: 0 0 auto; margin-left: 2px; }  /* 26px — 창업자 「배지 조금 더 크게 요일이 잘 안보여」(20px 이었다) */
 .weekly-title { font-size: 19px; font-weight: 800; margin-top: 5px; }
 .weekly-why { font-size: 15.5px; margin-top: 3px; line-height: 1.5; }
 .weekly-box > .weekly-row { margin-top: 11px; }

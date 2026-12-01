@@ -1372,7 +1372,9 @@ export default function DecorEditor({ recipe, onSave, onClose, closeRef, ratio =
             //      (창업자 캡처가 바로 이 화면 — 「레시피 꾸미기」다). 실측 = 판 360 ＋ 바 130 ＋ 서랍 254.
             //   ⛔⛔ 이 자리에 `{/* */}` 금지 — `return (` 앞이라 빌드가 죽는다(오늘 네 번째로 밟았다).
             return (
-              <div style={{ position: 'relative', width: '100%', aspectRatio: ratio, borderRadius: 18, overflow: 'hidden' }}>
+              // 📮 창업자 2026-12-02 「폴드8 접은 화면에서 꾸미기칸이 짧아서 잘 안보여」 — 화면이 «세로로 짧은» 폰에선
+              //    폭 100% 정사각이 높이의 60% 를 먹었다 → 표지 «높이»를 화면 46% 로 묶는다(보통 폰 412×915 은 폭이 먼저 걸려 그대로)
+              <div style={{ position: 'relative', width: `min(100%, calc(46vh * (${ratio})))`, margin: '0 auto', aspectRatio: ratio, borderRadius: 18, overflow: 'hidden' }}>
                 <Thumb recipe={{ ...recipe, decorBg: bg, thumb, decor: items }} ratio={ratio} radius={0} emojiSize="4.5rem" style={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
                 {layer}
               </div>

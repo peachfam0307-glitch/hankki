@@ -995,11 +995,19 @@ function XmasSnow() {
 //   · 가장자리 다섯 = 홈 «맨 위»에서 잰 y(px)·x(%) · 글과 같이 굴러간다(높이 0 닻에 박는다 · ⛔`.screen` 에 relative 를 주지 않는다)
 //   · 카드 셋 = «글자»로 카드를 찾아 그 카드에 붙인다 — 카드 문구가 바뀌면 그 소품만 안 나온다(앱은 그대로)
 const 가장자리 = [
-  { k: 'xg04', x: 31, y: 12, w: 40, r: 38 }, { k: 'xg06', x: -1, y: 760, w: 46, r: -6 }, { k: 'xg03', x: 89, y: 1010, w: 40, r: 14 },
-  { k: 'xg07', x: 88, y: 1620, w: 44, r: -12 }, { k: 'xg09', x: -1, y: 1950, w: 48, r: 6 },
 ]
+// 📮 창업자 2026-12-02 「최근저장, 한끼 물음표 위에 스티커 자리 이동」 — 사탕(xg04)·쿠키(xg09)가 고정 px 라 폰마다 글자·단추를 덮었다
+//    → «그 글자 옆»에 붙인다(글자 안 가리게)
 const 카드자리 = [
-  { 찾기: '.today-label', k: 'xg02', w: 50, dx: -78, dy: 14 },                 // 오늘 뭐 해먹지 — 「다른 추천」 왼쪽 하트
+  // 📮 창업자 12-02 「한끼 사탕은 위치가 애매해. 한끼인스타그램에서 한 위에 붙일까」 → 「한」 글자 바로 위
+  { 찾기: '.insta-label', 모서리: '글위', k: 'xg04', w: 38, dx: -18, dy: -74, r: 15 },
+  { 글: '최근 저장', 옆: true, k: 'xg09', w: 44, dx: 8, dy: -12, r: 6 },         // 최근 저장 제목 오른쪽 쿠키
+  // 📮 창업자 2026-12-02 「하트사탕이 아이스크림 위를 덮어」 — 카드 오른쪽 끝 기준이라 요리 이름이 길면 덮었다 → 「오늘 뭐 해먹지?」 글자 옆(늘 같은 글)
+  { 찾기: '.today-label', 옆: true, k: 'xg02', w: 40, dx: 2, dy: -12 },
+  // 🧭 가장자리 셋도 «페이지 맨 위에서 몇 px» 를 버리고 «그 카드 모서리»에 붙인다 — 기종마다 카드 높이가 달라 글 위로 떨어졌다
+  { 글: '이번 주 테마', 모서리: '왼위', k: 'xg06', w: 46, dx: -42, dy: -40, r: -6 },
+  { 글: '이번 주 레시피', 모서리: '오른위', k: 'xg03', w: 40, dx: 26, dy: 180, r: 14 },
+  { 글: '이번 주 골라 봤어요', 모서리: '오른위', k: 'xg07', w: 44, dx: 26, dy: 420, r: -12 },
   { 찾기: '.weekly-day', 옆: true, k: 'xg01', w: 40, dx: 6, dy: -10 },        // 이번 주 재료 「월」 바로 옆 진저맨
   { 글: '이번 주 골라 봤어요', k: 'xg08', w: 56, dx: -10, dy: -34 },                       // SNS 요리 제목 줄 오른쪽 과자집
 ]
@@ -1016,20 +1024,27 @@ function XmasProps({ 컷 }) {
         if (!t) continue
         let card = t; for (let i = 0; i < 8 && card; i++) { if (card.getBoundingClientRect().width > 300) break; card = card.parentElement }
         if (!card) continue
-        const tr = t.getBoundingClientRect(), cr = card.getBoundingClientRect()
-        나온.push({ ...f, top: (f.옆 ? tr.top : cr.top) - ar.top + f.dy, left: f.옆 ? tr.right - ar.left + f.dx : cr.right - ar.left - f.w + f.dx })
+        // ⭐ 「옆」은 상자가 아니라 «글자 끝»을 잰다 — 글 상자가 줄 끝까지 늘어나 있어도 글자 바로 옆에 앉는다
+        let tr = t.getBoundingClientRect()
+        if ((f.옆 || f.모서리 === '글위') && t.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(t); const rr = rg.getBoundingClientRect(); if (rr.width) tr = rr }
+        const cr = card.getBoundingClientRect()
+        if (f.모서리 === '글위') { 나온.push({ ...f, top: tr.top - ar.top + f.dy, left: tr.left - ar.left + f.dx }); continue }
+        const left = f.모서리 === '왼위' ? cr.left - ar.left + f.dx
+          : f.모서리 === '오른위' ? cr.right - ar.left - f.w + f.dx
+          : f.옆 ? tr.right - ar.left + f.dx : cr.right - ar.left - f.w + f.dx
+        나온.push({ ...f, top: (f.옆 ? tr.top : cr.top) - ar.top + f.dy, left })
       }
       set잰(나온)
     }
-    재기(); const id = setTimeout(재기, 600)
+    재기(); const id = setTimeout(재기, 600), id2 = setTimeout(재기, 2000)   // 그림이 늦게 차면 카드 높이가 바뀐다 → 한 번 더
     window.addEventListener('resize', 재기)
-    return () => { clearTimeout(id); window.removeEventListener('resize', 재기) }
+    return () => { clearTimeout(id); clearTimeout(id2); window.removeEventListener('resize', 재기) }
   }, [])
   const 그림 = { position: 'absolute', pointerEvents: 'none', filter: 'drop-shadow(0 3px 4px rgba(80,50,20,.25))' }
   return (
     <div ref={닻} aria-hidden="true" style={{ position: 'relative', height: 0, zIndex: 5 }}>
       {가장자리.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.x + '%', top: f.y, width: f.w, transform: `rotate(${f.r}deg)` }} />)}
-      {잰.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.left, top: f.top, width: f.w, zIndex: 6 }} />)}
+      {잰.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.left, top: f.top, width: f.w, zIndex: 6, transform: f.r ? `rotate(${f.r}deg)` : undefined }} />)}
     </div>
   )
 }
