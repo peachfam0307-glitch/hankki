@@ -234,10 +234,11 @@ export const WEEKLY = [
     ids: ['basic-haemul-oil-pasta', 'basic-ttukbaegi-pasta'],
   },
   {
-    // 🐟 창업자 2026-11-23 「ㄱㄱ」 — 52주 표 「50 동태·명태」 자리를 황태로 (10/19 우리집레시피에도 나왔던 짝)
-    from: '2026-12-14', title: '황태', kicker: '이번 주 재료',
-    why: '추운 날엔 황태 한 봉이 든든해요. 끓이고 절이는 두 가지로.',
-    ids: ['basic-hwangtae-guk', 'basic-hwangtae-jangajji'],
+    // 🦪 창업자 2026-12-02 「그래」 — 12/14 칸 황태 → 그날 새로 여는 굴 4편(홍합·꼬막 주와 같은 모양) (문구 = 클로드 초안)
+    //   옛 칸 = 황태(창업자 2026-11-23 「ㄱㄱ」 · 황태국·황태장아찌는 10/19 에 이미 열려 앱에 그대로 있다)
+    from: '2026-12-14', title: '굴', kicker: '이번 주 재료',
+    why: '굴은 찬 바람 불 때 제일 통통하고 달아요. 끓이고 부치고 짓고 무치는 네 가지로.',
+    ids: ['basic-gul-baechu-guk', 'basic-gim-gul-jeon', 'basic-gul-sotbap', 'basic-gul-muchim-jhy'],
   },
   {
     // 🦪 창업자 2026-12-02 「4편넣어도돼」→「아니 홍합4편」·「꼬막은 다음주에」·「홍합술찜 파스타 빼고 술찜만」 (문구 = 클로드 초안)
