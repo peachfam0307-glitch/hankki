@@ -259,7 +259,7 @@ export default function HomeScreen() {
   //   🔢 실측 = 폰 한 줄 2칸 → 3편이면 아래 한 칸이 빈다(SNS·우리집이 2편인 것과 같은 이유 · weekly.js snsNow 주석).
   //   ⭐ 여기(홈)에서만 자른다 — `weeklyNow` 자체를 자르면 장보기(ShopScreen 의 weeklyPicks)가 3편째 재료를 잃는다.
   //   ⭐ 3편째는 «사라지지 않는다» — 레시피 탭에 날짜대로 그대로 열린다.
-  const weekly = useMemo(() => { const w = weeklyNow(recipes); return w && { ...w, items: w.items.slice(0, 2) } }, [recipes])
+  const weekly = useMemo(() => { const w = weeklyNow(recipes); return w && { ...w, items: w.items } }, [recipes])   // 🔢 [창업자 2026-12-02 「레시피가 너무 적은것 같은데」·「홈칸에 옆으로 밀게 해서 다 넣으면 안돼?」] 자르지 않는다 · 4편 넘으면 옆으로 미는 판(가로)
   // 🍳 우리집레시피 — 창업자가 실제로 해먹는 것. 제철과 «별개» 줄이다(창업자 확정 2026-08-11, 안 ⒜).
   //    ⛔ 재고가 없으면 `null` 이라 박스를 아예 안 그린다(제철 줄과 같은 규칙).
   const homemade = useMemo(() => homemadeNow(recipes), [recipes])
@@ -767,7 +767,7 @@ export default function HomeScreen() {
 
         {(weekly || 둘째칸) && (
           <div className={`week-pair${weekly && 둘째칸 ? ' two' : ''}`}>
-            {weekly && <WeekBox w={weekly} 기본="이번 주 제철" open={open} 요일="월" 줄컷={명절컷 && 명절컷[줄장식[명절]]} />}
+            {weekly && <WeekBox w={weekly} 기본="이번 주 제철" open={open} 요일="월" 줄컷={명절컷 && 명절컷[줄장식[명절]]} 가로={weekly.items.length > 4} />}
             {둘째칸 && <WeekBox w={둘째칸} 기본="우리집레시피" open={open} 요일={새칸 ? '수·금' : '월'} />}
           </div>
         )}
