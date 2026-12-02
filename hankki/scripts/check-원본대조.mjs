@@ -99,7 +99,13 @@ for (const m of src.matchAll(/\{\s*(?:\/\/[^\n]*\n\s*)*\.\.\.base,([\s\S]*?)\n  
   if (!process.argv.includes('--전부') && !/review:\s*'원본대조'/.test(b)) continue
   if (process.argv.includes('--전부') && !/sourceUrl:\s*'[^']*youtu/.test(b)) continue
   const 글 = (k) => { const r = b.match(new RegExp(`${k}:\\s*'([^']*)'`)); return r ? r[1] : '' }
-  const 목록 = (k) => { const r = b.match(new RegExp(`${k}:\\s*\\[([\\s\\S]*?)\\n    \\]`)); return r ? [...r[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]) : [] }
+  // 🔧 [2026-12-03] 한 줄 배열(`ingredients: ['a', 'b'],`)도 읽는다 — 전엔 「\n    ]」만 닫는 자리로 봐서 한 줄 재료 뒤의 steps 까지 «재료»로 삼켰다(15편 넣을 때 헛경보 4건)
+  const 목록 = (k) => {
+    const i = b.search(new RegExp(`(?<![\\w가-힣])${k}:\\s*\\[`)); if (i < 0) return []   // ⛔ \b 는 한글 앞에서 안 맞는다(창업자양)
+    const 시작 = b.indexOf('[', i) + 1; let 따옴 = false, 깊 = 1, 끝 = -1
+    for (let j = 시작; j < b.length; j++) { const c = b[j]; if (따옴) { if (c === '\\') j++; else if (c === "'") 따옴 = false } else if (c === "'") 따옴 = true; else if (c === '[') 깊++; else if (c === ']' && --깊 === 0) { 끝 = j; break } }
+    return [...b.slice(시작, 끝 < 0 ? undefined : 끝).matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1])
+  }
   편들.push({ title: 글('title'), url: 글('sourceUrl'), 재료: 목록('ingredients'), 순서: 목록('steps'), 창업자양: 목록('창업자양') })   // 🔧 [2026-12-02] 창업자가 «직접» 바꾼 양(매생이죽 다진마늘 1→1/2 「1스푼은 너무 많은것 같아」) — 그 재료 줄만 양 비교를 건너뛴다(레시피에 이유와 함께 적는다)
 }
 
@@ -159,7 +165,7 @@ for (const r of 편들) {
       if (/(니다|어요|해요|세요|돼요)[.!]?\s*$/.test(l.trim())) continue
       for (const 조각 of l.split(/[,，]/)) {
         // 「재료」 머리가 «있는» 칸이면 양 없는 낱말도 재료다(양배추 돼지고기 볶음 원문 「양배추, 채썬 돼지고기, 홍피망, 파…」 → 홍피망 빠진 걸 놓쳤다)
-        if (머리자리 >= 0 && /^[\s\-•·]*[가-힣]+(\s[가-힣]+)?\s*(\([^)]*\))?\s*$/.test(조각)) { const 끝말 = 조각.replace(/\([^)]*\)/g, '').trim().split(/\s+/).pop(); if (끝말 && 끝말.length >= 1 && !/양념|재료|소스|선택/.test(끝말) && !꼴(r.재료.join(' ')).includes(꼴(끝말))) 말(r.title, `원문 재료가 레시피에서 빠졌다: 「${끝말}」`); continue }
+        if (머리자리 >= 0 && /^[\s\-•·]*[가-힣]+(\s[가-힣]+)?\s*(\([^)]*\))?\s*$/.test(조각)) { const 끝말 = 조각.replace(/\([^)]*\)/g, '').trim().split(/\s+/).pop(); if (끝말 && 끝말.length >= 1 && !/양념|재료|소스|선택|기준/.test(끝말) && !꼴(r.재료.join(' ')).includes(꼴(끝말))) 말(r.title, `원문 재료가 레시피에서 빠졌다: 「${끝말}」`); continue }
         // 재료 줄처럼 생긴 조각만(양이 붙어 있다) — 설명 문장(「굴을 체에…」)은 재료가 아니다
         if (!/\d\s*(g|kg|ml|리터|L|큰술|작은술|숟갈|스푼|T|t|개|장|컵|cm|포|마리|줌|모|봉|알|쪽|대|송이|단|근|팩|인분|공기)|약간|적당|한\s?줌|조금|취향|한\s?꼬집/.test(조각)) continue // ⛔ 「11년째」「15분」 같은 소개 문장 숫자는 재료가 아니다 — 재료 단위가 붙은 것만
         const w = 조각.replace(/^[\s\-•·※✔️▶①-⑳\d.)]+/, '').split(/[\s(:0-9]/)[0]
