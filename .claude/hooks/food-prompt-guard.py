@@ -30,6 +30,9 @@ inp = d.get('tool_input') or {}
 글들 = []
 if isinstance(inp.get('prompt'), str):
     글들.append(inp['prompt'])
+# 🔧 [12/02] generate_image 는 {params:{prompt}} 로 온다 — 여기를 안 읽어서 한 장 뽑기는 관문을 «그냥 지나갔다»
+if isinstance(inp.get('params'), dict) and isinstance(inp['params'].get('prompt'), str):
+    글들.append(inp['params']['prompt'])
 reqs = inp.get('requests')
 if isinstance(reqs, list):
     for r in reqs:
@@ -70,6 +73,10 @@ for g in 글들:
     if 'Drawn from the recipe finished shape.' not in g and 'Not a recipe dish.' not in g:
         없는.append('레시피 완성 모양을 열고 뽑기(음식프롬프트.mjs --레시피 <이름> · 창업자 11/29 12:18 「네 맘대로 뽑으면 못뽑도록」)')
     # ⛔ 창업자 2026-12-02 「그림뽑을때 완성이미지 확인하고 부합하는 그림뽑을 것」 → 레시피 그림은 그림뽑기.mjs(썸네일 보고 --완성봄)로만
+    import hashlib, os
+    발급 = set(open('/tmp/그림뽑기-발급.txt').read().split()) if os.path.exists('/tmp/그림뽑기-발급.txt') else set()
+    if 'Drawn from the recipe finished shape.' in g and hashlib.sha1(g.encode()).hexdigest() not in 발급:
+        없는.append('그림뽑기.mjs 가 «발급한» 프롬프트 그대로가 아니다(손으로 고치거나 쓴 것 ✗ · 고칠 게 있으면 도구 인자를 고쳐 다시 발급 · 창업자 12/02 「내 지시가 없어도 완벽하게」)')
     if 'Drawn from the recipe finished shape.' in g and "The finished dish matches the recipe's final look:" not in g:
         없는.append('완성 이미지 확인(node hankki/scripts/그림뽑기.mjs --레시피 <이름> --완성봄 "<썸네일에서 본 것>" · 창업자 12/02)')
     if 'casual smartphone photo of real homemade food' not in g:
