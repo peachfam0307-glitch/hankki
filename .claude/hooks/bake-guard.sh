@@ -37,6 +37,11 @@ if [ -n "$MISS" ]; then
   printf "📸 ⛔ 아이폰 굽기 막음 — 창업자가 인스타에 올렸다고 한 날 %s 이 version.js INSTA_NEW_AT 에 없다.\n   👉 넣거나(올린 날이 다르면 hankki/scripts/insta-posted.json 을 고친다) 다시 굽는다.\n" "$MISS" >&2
   exit 2
 fi
+# 🔎 [2026-12-02] 오늘 한 일 누락 점검(덮어쓴 그림 판 번호·그릇표·아이콘·주간칸·원본대조) — 창업자 「굽기전에 한 일들 빼먹고 반영안한거 있는지 도구로 잡고」
+if [ -f "$R/hankki/scripts/굽기전점검.mjs" ]; then
+  CHK=$(cd "$R/hankki" && node scripts/굽기전점검.mjs 2>&1)
+  if [ $? -ne 0 ]; then printf "%s\n\n🍎 ⛔ 아이폰 굽기 막음 — 굽기전점검에서 빠진 것이 나왔다. 고치고 굽는다.\n" "$CHK" >&2; exit 2; fi
+fi
 OUT=$(cd "$R/hankki" && node scripts/release-calendar.mjs --bake 2>&1)
 RC=$?
 if [ "$RC" -ne 0 ]; then
