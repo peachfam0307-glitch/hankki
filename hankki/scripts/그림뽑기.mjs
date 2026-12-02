@@ -1,0 +1,162 @@
+// 🎨 그림뽑기 — 레시피 음식 그림을 «한 번에 맞게» 뽑는 준비 도구 (창업자 2026-12-02 「그림뽑기전에 도구만들자」)
+//   📮 창업자 = 「그림뽑을때 완성이미지 확인하고 부합하는 그림뽑을 것」 · 「면, 고기, 밥 무늬나 쌓기 유의점」
+//   📮 11/29 = 「힉스 프롬프트 도구 만들거야. 낭비없이 크레딧쓰게」 (수요일-할것-2026-12-02.md)
+//
+// ⭐ 하는 일 (뽑기는 클로드가 힉스필드로 — 이 도구는 «뽑기 전 준비»와 «뽑은 뒤 장부»)
+//   ① 레시피를 연다 → 재료·완성 모양(마지막 걸음)
+//   ② 완성 이미지 = 유튜브 썸네일을 받아 둔다 → ⛔ 클로드가 «눈으로 보고» --완성봄 "<본 것>" 을 적기 전엔 프롬프트를 안 찍는다
+//      · 인스타·썸네일이 완성 모양 아님 → 창업자에게 캡처를 청한다(--완성봄 "캡처: …")
+//   ③ 그릇 = 12월 레시피 → 크리스마스 그릇 4개 중 하나(--그릇) · 아니면 흰 그릇 · 같은 그릇 연달아 경고(장부)
+//   ④ 참고 그림 = 그릇 + 각도(fe_01) + 밥 참고(밥 요리) / 면 참고 3장(면 요리) — 크리스마스그릇-뽑는법-2026-11-26.md 그대로
+//   ⑤ 프롬프트 = 음식프롬프트.mjs(면·고기·밥 무늬·쌓기 규칙 자동) + 그릇 문장 + 완성 모양 문장
+//      ⛔ 음식 설명에 쌓기·격자 낱말(stacked·layered·tower·lattice·grid·crisscross·weave…)이 있으면 막는다
+//   ⑥ 뽑은 뒤 = --적기 <job_id> 로 장부(docs/그림뽑기-장부.jsonl) · 같은 레시피 2판 넘으면 경고 · 눈 검사 목록을 찍는다
+//
+// 쓰는 법
+//   node hankki/scripts/그림뽑기.mjs --레시피 <이름> --완성봄 "<썸네일에서 본 완성 모양 한 줄>" --음식 "<영어 음식 설명>" [--그릇 진저|오벌|국|호랑|흰]
+//   node hankki/scripts/그림뽑기.mjs --레시피 <이름> --적기 <job_id> --그릇 <그릇> [--판정 "창업자 말"]
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, appendFileSync, readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { 음식프롬프트 } from './음식프롬프트.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const 장부 = join(ROOT, 'docs/그림뽑기-장부.jsonl')
+const 받는곳 = process.env.GRIM_DIR || '/tmp/그림뽑기'
+const 각도 = '2aecad3f-bd07-416f-9c1c-d2bcd414b334'   // fe_01 흰 그릇(각도·흰 그릇 참고)
+const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식 담기 프롬프트」 4번 · 5번(국·탕=국그릇 · 볶음·전·구이=오벌 · 밥·면·덮밥=진저/호랑)
+  진저: { id: 'ec911d63-15b4-4bcf-9b3e-19a6dacd4313', 말: 'cream ceramic bowl with raised 3D gingerbread men, candy canes and berries on the wide rim' },
+  오벌: { id: '701b6f07-778d-4fd0-8271-fd185bc6f4c1', 말: 'pink oval ceramic plate with raised 3D decorations on the rim' },
+  국: { id: 'd92b36f5-3383-4ba5-8b48-f148bad1e268', 말: 'deep Christmas soup bowl with thin white icing and raised 3D gingerbread and holly on the side' },
+  호랑: { id: 'd4191628-692e-4e9a-9652-859137849427', 말: 'ceramic plate with raised 3D holly leaves and red berries on the rim' },
+}
+const 밥참고 = '7c3791d1-b50c-4ddd-92fe-2f18db817c1d'   // 11/26 유부주먹비빔밥 2판(창업자 「2번 밥알이 제일 덜ai같아」) · ⛔ 실사 밥 사진 ✗
+const 면참고 = ['15fc9427-7340-43e5-bb80-1a4e99faeaa6', '8a34d582-169e-4dfc-815b-c669c92643e2', 'b5e4a267-3be6-4cef-ad01-ad1790bad351']   // 창업자 실사 파스타 3장
+// ⛔ 창업자 「면, 고기, 밥 무늬나 쌓기 유의점」 — 음식 설명에 들어가면 그림이 쌓이고 격자로 나온다
+const 금지 = /\b(stack(ed|ing)?|layer(ed|s)? of|layered|tower|tiered|lattice|grid|crisscross|criss-cross|weave|woven|interlac\w*|mesh|neatly arranged|arranged in rows|rows? of|piled|heaped|nest(s|ed)?|fanned|overlapping)\b/i
+
+const 인자 = process.argv.slice(2)
+const 값 = (k) => { const i = 인자.indexOf(k); return i >= 0 ? 인자[i + 1] : null }
+const 이름 = 값('--레시피')
+if (!이름) { console.error('⛔ --레시피 <이름> 이 먼저다 (완성 모양을 연다)'); process.exit(1) }
+const { 레시피들 } = await import('./recipe.mjs')
+const 후보 = 레시피들().filter((x) => x.title.includes(이름))
+if (후보.length !== 1) { console.error(`⛔ «${이름}» 레시피 ${후보.length}개 — 하나로 좁힌다: ${후보.map((x) => x.title).join(' · ')}`); process.exit(1) }
+const r = 후보[0]
+const 글 = (s) => (typeof s === 'string' ? s : s?.text || s?.name || '')
+const 장부줄 = existsSync(장부) ? readFileSync(장부, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []
+const 십이월 = /^\d{4}-12-/.test(r.from || '')   // 🔧 [감사 8] 해마다 12월(2026 고정 ✗)
+
+// ⑥ 뽑은 뒤 장부
+const 잡 = 값('--적기')
+if (잡) {
+  // 🔧 [12/02] 크리스마스 판과 흰 그릇 짝판을 한데 세서 비빔밥이 «3판» 경고가 떴다 → 그릇 갈래(크리스마스/흰)마다 센다
+  const 갈래 = (g) => (g === '흰' ? '흰' : '크리스마스')
+  const 판 = 장부줄.filter((x) => x.id === r.id && 갈래(x.그릇) === 갈래(값('--그릇') || '?')).length + 1
+  appendFileSync(장부, JSON.stringify({ 날: new Date().toISOString(), id: r.id, 제목: r.title, 그릇: 값('--그릇') || '?', job: 잡, 판, 판정: 값('--판정') || null }) + '\n')
+  console.log(`📒 적었다 — ${r.title} ${판}판 (job ${잡.slice(0, 8)})`)
+  if (판 > 2) console.log(`⚠️ 같은 레시피 ${판}판째 — 프롬프트·참고를 다시 보고, 또 뽑기 전에 창업자에게 먼저 묻는다`)
+  console.log(`👀 보여주기 «전» 내 눈 검사:
+   □ 완성 모양(썸네일)과 담음새·재료가 같은가
+   □ 면·나물·채 = 격자·그물·거미줄·쌓아올림 없음 · 손으로 집어 담은 한 더미
+   □ 고기 = 매끈한 표면(주름·울퉁불퉁·벌집·동그란 무늬 없음)
+   □ 밥 = 한 덩어리 · 알갱이 구슬·꽃 모양 없음
+   □ 다진 채소 = 납작한 제각각 조각(구슬 없음) · 깨 없음 · 글씨 없음
+   □ 그릇 = 참고 그릇 그대로 · 각도 = 흰 그릇과 같음 · 바탕 흰색`)
+  process.exit(0)
+}
+
+// ①
+console.log(`🍳 ${r.title} (${r.id}) · ${r.category || ''} · 열림 ${r.from || '-'}`)
+console.log(`   재료: ${(r.ingredients || []).map(글).join(', ')}`)
+console.log(`   🎯 완성 모양(마지막 걸음): ${(r.steps || []).slice(-2).map(글).join(' ')}`)
+const 앞판 = 장부줄.filter((x) => x.id === r.id)
+if (앞판.length) console.log(`   📒 이미 ${앞판.length}판 뽑음: ${앞판.map((x) => `${x.판}판 ${x.그릇} ${x.판정 || ''}`).join(' · ')}`)
+
+// ② 완성 이미지
+const 영상 = (r.sourceUrl || '').match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.[1]
+if (영상) {
+  const 폴더 = join(받는곳, 영상)
+  mkdirSync(폴더, { recursive: true })
+  for (const f of ['maxresdefault', 'hqdefault']) {
+    const p = join(폴더, `완성-${f}.jpg`)
+    if (!existsSync(p)) { try { execFileSync('curl', ['-sf', '-o', p, `https://i.ytimg.com/vi/${영상}/${f}.jpg`]) } catch { /* 없는 크기 */ } }
+    if (existsSync(p)) console.log(`   🖼 완성 이미지(썸네일): ${p}`)
+  }
+} else console.log(`   📸 유튜브가 아니다(${r.sourceUrl || '출처 없음'}) → 완성 모양 캡처를 창업자에게 청한다`)
+
+const 본것 = 값('--완성봄')
+if (!본것) { console.error('\n⛔ 위 완성 이미지를 «눈으로 보고» --완성봄 "<본 완성 모양 한 줄>" 을 붙여 다시 부른다 (창업자 「완성이미지 확인하고 부합하는 그림」)'); process.exit(2) }
+if (/아님|안 보|못 봄|얼굴|글씨뿐/.test(본것) && !/^캡처/.test(본것)) { console.error('⛔ 썸네일이 완성 모양이 아니면 창업자 캡처를 받는다 → --완성봄 "캡처: <본 것>"'); process.exit(2) }
+// 🔧 [감사 7] 유튜브가 아니면 썸네일이 없다 → 창업자 캡처를 본 것만 받는다 · 한 단어짜리 「x」 같은 건 본 게 아니다
+if (!영상 && !/^캡처:/.test(본것)) { console.error('⛔ 유튜브 편이 아니다 → 창업자에게 완성 모양 캡처를 받고 --완성봄 "캡처: <본 것>"'); process.exit(2) }
+if (본것.replace(/^캡처:\s*/, '').trim().split(/\s+/).length < 6) { console.error('⛔ --완성봄 은 «본 완성 모양»을 영어 6낱말 이상으로(담음새·위에 올린 것·색) — 한두 낱말은 본 게 아니다'); process.exit(2) }
+
+// ⑤ 음식 설명 검사
+const 음식 = 값('--음식')
+if (!음식) { console.error('⛔ --음식 "<영어 음식 설명>" — 완성 모양·재료 그대로'); process.exit(1) }
+if (금지.test(음식)) { console.error(`⛔ 음식 설명에 쌓기·격자 낱말 «${음식.match(금지)[0]}» — 면·고기·밥이 쌓이고 격자로 나온다(창업자 「무늬나 쌓기 유의점」). 「loosely scooped」처럼 바꾼다`); process.exit(2) }
+
+// ③ 그릇
+let 그릇 = 값('--그릇')
+if (!그릇) 그릇 = 십이월 ? null : '흰'
+const 짝 = 값('--짝')   // 🤝 12월 레시피의 «흰 그릇 짝판»(앱 아이콘용) = 창업자 OK 받은 크리스마스 판 job 을 음식 참고로 (홍합술찜·두루치기 12/02 방식)
+if (십이월 && (!그릇 || 그릇 === '흰') && !짝) { console.error(`⛔ 12월 레시피 = 크리스마스 그릇에 «처음부터» (창업자 11/29 「크레딧 낭비하지말고 바로 뽑지말고 크리스마스 그릇에」) → --그릇 ${Object.keys(그릇들).join('|')}  (국·탕=국 · 볶음·전·구이=오벌 · 밥·면=진저/호랑 · 음식 색에 맞게)`); process.exit(2) }
+if (그릇 !== '흰' && !그릇들[그릇]) { console.error(`⛔ 그릇 = ${Object.keys(그릇들).join('|')}|흰`); process.exit(1) }
+// 🔧 [감사 8] 뽑는법 5번 「국·탕 = 국그릇」 — 국물 요리는 국그릇, 국물 없는 요리는 국그릇 ✗ (나머지는 창업자 「색감에 맞게 네가 골라서」)
+const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프)$/.test(r.title)
+if (그릇 !== '흰' && 국물 && 그릇 !== '국') { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
+if (그릇 === '국' && !국물) { console.error('⛔ 국그릇은 국물 요리만 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
+const 최근 = 장부줄.filter((x) => x.그릇 !== '흰').slice(-3).map((x) => x.그릇)
+if (그릇 !== '흰' && 최근.length === 3 && 최근.every((g) => g === 그릇)) console.log(`   ⚠️ 최근 3장이 다 «${그릇}» 그릇 — 창업자 「너무 똑같은 것만 쓰지말고」`)
+
+// ④ 참고 그림 + 프롬프트
+const 낮 = (음식 + ' ' + r.title).toLowerCase()
+const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮)
+// 🔧 [감사 9] 면 참고 사진 3장 = 창업자 «실사 파스타» → 파스타·우동·라면류에만(소면·잡채·냉면에 파스타 사진 ✗)
+const 면임 = /pasta|spaghetti|fettuccine|udon|ramen|파스타|우동|라면/.test(낮) && !/somen|소면|국수|잡채|냉면/.test(낮)
+const 참고 = []
+let 꼬리 = ''
+if (그릇 === '흰') {
+  참고.push(각도)
+  꼬리 = `The dish is served in a plain white round ceramic bowl exactly like the white bowl in the first reference image (same plain white bowl, thin rim line) — camera angle and framing exactly like that first reference image.`
+} else {
+  참고.push(그릇들[그릇].id, 각도)
+  꼬리 = `The dish is served in exactly the bowl from the first reference image (${그릇들[그릇].말}) — keep the bowl design identical. Camera angle and framing exactly like the white bowl in the second reference image.`
+}
+// 🔧 [감사 11] 뽑는법 「앱 그림을 참고 ①로 넣으면 밥알 구슬까지 따라온다 → 밥 요리는 «그릇 + 각도» 참고만」 — 12/02 비빔밥 흰 짝판에서 실제로 구슬이 되돌아왔다 → 밥 요리 짝판엔 짝 그림을 넣지 않는다(밥 참고만)
+if (짝 && !밥임) { 참고.push(짝); 꼬리 += ` The food itself looks exactly like the food in reference image ${참고.length}; copy only the food, not that decorated plate.` }
+if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥 구슬이 따라온다) · 그릇·각도·밥 참고만 넣는다')
+if (밥임) { 참고.push(밥참고); 꼬리 += ` The rice has the same soft natural real rice look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
+if (면임) { const n = 참고.length; 참고.push(...면참고); 꼬리 += ` The noodles look like the real noodles in reference images ${n + 1} to ${n + 3}; copy only the noodle look, not their plates, toppings or watermarks.` }
+꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^캡처:\s*/, '')}.`
+// 음식프롬프트.mjs --레시피 와 같은 «제목·걸음» 자동 켜기(데침·김밥·나물·소면·면·국)
+const 걸음 = (r.steps || []).map(글).join(' ')
+const 재료글 = (r.ingredients || []).map(글).join(' ')
+const 켬 = {
+  // 🔧 [12/02] 「삶은 꼬막살」처럼 «재료를 삶은 것»에도 켜져 전(미나리전)에 「데친 채소 축 늘어짐」 문장이 들어갔다 → 채소·나물을 데치는 걸음만
+  데침임: /(나물|채소|시금치|콩나물|숙주|부추|미나리|배추|브로콜리|순)[^.。]*?(데치|데쳐|삶)/.test(걸음) && !/샐러드|전$/.test(r.title),
+  김밥임: /김밥/.test(r.title),
+  // 🔧 [감사 9] 「순」「채」 한 글자는 순두부·순대·채끝에도 걸렸다 → 낱말로
+  나물임: /나물|무침|(고구마|두릅|죽|콩나물)순|국수|냉면|잡채|파스타|채(볶음|무침)?$|생채|겉절이/.test(r.title),
+  소면임: /소면|국수/.test(재료글 + r.title),
+  국임: 국물,
+  밥임,
+  // 🔧 [감사 9] 다짐육은 영어 낱말(minced)에만 기대지 않고 «재료»로도 켠다
+  다짐임: /다짐육|다진\s?(소|돼지|닭)?고기|간\s?고기/.test(재료글),
+  죽임: /죽$/.test(r.title),
+}
+켬.면임 = !켬.소면임 && /파스타|우동|라면|짬뽕|볶음면|칼국수/.test(r.title)
+console.log(`   🧩 켠 규칙: ${Object.entries(켬).filter(([, v]) => v).map(([k]) => k.replace('임', '')).join('·') || '기본(면·고기·밥 무늬·쌓기 금지는 늘)'}`)
+const 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
+
+// 🎫 발급표 — 관문(food-prompt-guard.py)은 이 표에 «있는» 프롬프트만 통과시킨다(손으로 쓴 프롬프트·표식만 베낀 것 ✗ · 창업자 12/02 「내 지시가 없어도 완벽하게 돌아가야해」)
+// 🔧 [감사 5·6] 공백·유니코드 차이로 정상본이 막히지 않게 «정규화 뒤» 해시 · 참고 그림(medias)까지 묶어 바꿔치기 ✗ · 시각을 적어 관문이 24시간 지난 건 버린다
+const { createHash } = await import('node:crypto')
+const 꼴 = (s) => s.normalize('NFC').replace(/\s+/g, ' ').trim()
+appendFileSync('/tmp/그림뽑기-발급.txt', JSON.stringify({ 때: Date.now(), id: r.id, 해시: createHash('sha1').update(꼴(프롬프트)).digest('hex'), 참고: [...참고].sort() }) + '\n')
+console.log(`\n🍽 그릇 = ${그릇} · 참고 ${참고.length}장 · 밥 참고 ${밥임 ? 'O' : '-'} · 면 참고 ${면임 ? 'O' : '-'}`)
+console.log('📋 힉스필드 generate_image params (그대로 넣는다 · 1장씩):')
+console.log(JSON.stringify({ model: 'gpt_image_2_6', aspect_ratio: '1:1', count: 1, use_unlim: false, medias: 참고.map((v) => ({ value: v, role: 'image_references' })), prompt: 프롬프트 }, null, 1))
+console.log(`\n👉 뽑은 뒤: node hankki/scripts/그림뽑기.mjs --레시피 "${이름}" --적기 <job_id> --그릇 ${그릇}`)
