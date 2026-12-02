@@ -47,8 +47,16 @@ for (const r of 편들.filter((r) => r.from >= 오늘)) {
 // ④ 이번 주 재료 칸 = 다 있는 레시피인가
 for (const m of W.matchAll(/ids:\s*\[([^\]]*)\]/g)) for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) if (!있는id.has(id)) 막음.push(`주간 칸에 없는 레시피: ${id}`)
 // ⑤ 그림뽑기 장부 = 뽑아 확정한 편이 레시피 아이콘으로 들어갔나(장부에 있는데 레시피 아이콘이 없으면)
+//   ＋ [2026-12-02 창업자 「돼지고기그림 다 만들어놓고 반영안했자나 그런거 잡으라고」] «뽑은 마지막 판»보다 앱 그림 파일이 «옛날»이면 = 만들어 놓고 안 넣은 것
+const 파일때 = (p) => { try { const t = execSync(`git -C "${뿌리}" log -1 --format=%cI -- "${p}"`, { encoding: 'utf8' }).trim(); const 안커밋 = execSync(`git -C "${뿌리}" status --short -- "${p}"`, { encoding: 'utf8' }).trim(); return 안커밋 ? Date.now() : (t ? Date.parse(t) : 0) } catch { return 0 } }
+const 마지막판 = {}
 if (existsSync(뿌리 + 'docs/그림뽑기-장부.jsonl')) for (const l of 읽('docs/그림뽑기-장부.jsonl').split('\n').filter(Boolean)) {
-  try { const x = JSON.parse(l); const r = 편들.find((p) => p.id === x.id); if (!r) 알림.push(`그림 장부에 있는데 레시피가 없다: ${x.제목}(뺀 편이면 무시)`); else if (!r.icon) 막음.push(`그림 뽑았는데 아이콘 연결 안 됨: ${x.제목}`) } catch {}
+  try { const x = JSON.parse(l); const r = 편들.find((p) => p.id === x.id); if (!r) 알림.push(`그림 장부에 있는데 레시피가 없다: ${x.제목}(뺀 편이면 무시)`); else if (!r.icon) 막음.push(`그림 뽑았는데 아이콘 연결 안 됨: ${x.제목}`); else { const 갈래 = x.그릇 === '흰' ? '흰' : '크'; const k = x.id + '|' + 갈래; if (!마지막판[k] || 마지막판[k].날 < x.날) 마지막판[k] = { ...x, 갈래, icon: r.icon } } } catch {}
+}
+for (const x of Object.values(마지막판)) {
+  const p = x.갈래 === '흰' ? `src/assets/stickers/photo/${x.icon}.png` : `public/ev/xmas/${x.id}.webp`
+  if (!existsSync(뿌리 + p)) { 막음.push(`뽑은 그림이 앱에 없다: ${x.제목}(${x.그릇} ${x.판}판) → ${p}`); continue }
+  if (파일때(p) < Date.parse(x.날)) 막음.push(`뽑은 그림을 앱에 안 넣었다: ${x.제목} — ${x.그릇} ${x.판}판(${x.날.slice(0, 16)})보다 ${p} 가 옛날 것`)
 }
 // ⑥ 원본 대조 관문
 try { execSync(`node "${뿌리}scripts/check-원본대조.mjs"`, { stdio: 'pipe' }) } catch (e) { 막음.push('원본 대조 관문 실패:\n' + String(e.stdout || '').trim().split('\n').slice(-6).join('\n')) }
