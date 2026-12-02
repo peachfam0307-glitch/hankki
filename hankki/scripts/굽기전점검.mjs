@@ -60,7 +60,7 @@ for (const m of W.matchAll(/ids:\s*\[([^\]]*)\]/g)) for (const id of [...m[1].ma
 const 파일때 = (p) => { try { const t = execSync(`git -C "${뿌리}" log -1 --format=%cI -- "${p}"`, { encoding: 'utf8' }).trim(); const 안커밋 = execSync(`git -C "${뿌리}" status --short -- "${p}"`, { encoding: 'utf8' }).trim(); return 안커밋 ? Date.now() : (t ? Date.parse(t) : 0) } catch { return 0 } }
 const 마지막판 = {}
 if (existsSync(뿌리 + 'docs/그림뽑기-장부.jsonl')) for (const l of 읽('docs/그림뽑기-장부.jsonl').split('\n').filter(Boolean)) {
-  try { const x = JSON.parse(l); const r = 편들.find((p) => p.id === x.id); if (!r) 알림.push(`그림 장부에 있는데 레시피가 없다: ${x.제목}(뺀 편이면 무시)`); else if (!r.icon) 막음.push(`그림 뽑았는데 아이콘 연결 안 됨: ${x.제목}`); else { const 갈래 = x.그릇 === '흰' ? '흰' : '크'; const k = x.id + '|' + 갈래; if (!마지막판[k] || 마지막판[k].날 < x.날) 마지막판[k] = { ...x, 갈래, icon: r.icon } } } catch {}
+  try { const x = JSON.parse(l); if (x.판정 === '보류') continue; /* 창업자가 미룬 판(12/03 1월 편) */ const r =편들.find((p) => p.id === x.id); if (!r) 알림.push(`그림 장부에 있는데 레시피가 없다: ${x.제목}(뺀 편이면 무시)`); else if (!r.icon) 막음.push(`그림 뽑았는데 아이콘 연결 안 됨: ${x.제목}`); else { const 갈래 = x.그릇 === '흰' ? '흰' : '크'; const k = x.id + '|' + 갈래; if (!마지막판[k] || 마지막판[k].날 < x.날) 마지막판[k] = { ...x, 갈래, icon: r.icon } } } catch {}
 }
 for (const x of Object.values(마지막판)) {
   const p = x.갈래 === '흰' ? `src/assets/stickers/photo/${x.icon}.png` : `public/ev/xmas/${x.id}.webp`

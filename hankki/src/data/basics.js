@@ -10624,6 +10624,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-hanguksik-mapa-dubu',
+    icon: 'n3172',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「둘다 ㅇㅋ」)
     review: '원본대조', // 🔍 2026-12-02 클로드 캡션 대조 · 원문 = docs/원본설명/DeT8lkrPjcS.txt · 창업자 「검수판은 내 레시피가 아니니까 … 네가 영상이랑 캡션보고 대조해서 맞추면 돼」
     title: '한국식 마파두부', from: '2026-12-23',   // 📅 [창업자 2026-11-28 「옮기자」] 12/16 시오콘부 테마 날 → 12/23 · 빈 수요일 · 원제목 「고추장 된장으로 만든 한국식 마파두부」 · 9/21 「마파두부」와 다른 편
     category: '한식', folder: '한식', tags: ['두부', '돼지고기', '고추장', '된장'],
@@ -11798,6 +11799,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-ildeung-montecristo',
+    icon: 'n3169',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「ㅇㅋ 다음 블루베리 식빵」)
     title: '몬테크리스토 샌드위치', from: '2026-12-23',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/mDlLgL-6Sb4.txt
     category: '양식', folder: '양식', tags: ['샌드위치', '브런치', '토스트'],
@@ -11817,6 +11819,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-ildeung-blueberry-sikppang',
+    icon: 'n3170',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「ㅇㅋ 다음 상하이 버터떡」)
     title: '노오븐 블루베리 식빵', from: '2026-12-23',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/_qgYDQaRUm8.txt
     category: '양식', folder: '간식', tags: ['식빵', '블루베리', '브런치', '찜기'],
@@ -11834,6 +11837,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-yoririn-shanghai-butter-tteok',
+    icon: 'n3171',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「둘다 ㅇㅋ」)
     title: '상하이 버터떡', from: '2026-12-23',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/0Zfv8sOXhyA.txt
     category: '기타', folder: '간식', tags: ['버터떡', '디저트', '에어프라이어'],
@@ -11852,6 +11856,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-salim-ttalgi-choco-mousse',
+    icon: 'n3173',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「ㅇㅋ 다음 브라우니 쿠키」)
     title: '딸기 초코 무스케이크', from: '2026-12-25',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/xkUxfvhLW9E.txt
     category: '기타', folder: '간식', tags: ['케이크', '딸기', '초콜릿', '크리스마스'],
@@ -11870,6 +11875,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-bomhome-brownie-cookie',
+    icon: 'n3174',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「ㅇㅋ 다음 노오븐 바나나푸딩」)
     title: '브라우니 쿠키', from: '2026-12-25',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/0jZ971h1fuQ.txt
     category: '기타', folder: '간식', tags: ['쿠키', '브라우니', '초콜릿', '에어프라이어'],
@@ -11891,6 +11897,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-ongal-banana-pudding',
+    icon: 'n3175',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 2판 「ㅇㅋ 다음 대파 베이컨」)
     title: '노오븐 바나나푸딩', from: '2026-12-25',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/tjLJROpFHu0.txt
     category: '기타', folder: '간식', tags: ['푸딩', '바나나', '커스터드'],
@@ -11911,6 +11918,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-ildeung-daepa-bacon-bagel',
+    icon: 'n3176',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 6판 「이정도로 타협하자..」)
     title: '대파 베이컨 크림치즈 베이글', from: '2026-12-25',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/mNfpQzQ969M.txt (11/28 날짜표 「홈메이드 베이글」 = 이 편)
     category: '양식', folder: '양식', tags: ['베이글', '크림치즈', '브런치'],
@@ -11928,6 +11936,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-dandy-banh-xeo',
+    icon: 'n3177',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 3판 「좋아」)
     title: '라이스페이퍼 반쎄오', from: '2026-12-30',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/xeFWjDZh8GA.txt (원문 5·10번 마늘 볶기 둘 다 그대로)
     category: '아시안', folder: '아시안', tags: ['반쎄오', '베트남', '라이스페이퍼'],
@@ -11956,6 +11965,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-ildeung-jijunghae-salad',
+    icon: 'n3178',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 「ㅇㅋ 다음 레몬간장오이」)
     title: '지중해식 샐러드 드레싱', from: '2026-12-30',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/XrNCZkK1OV0.txt
     category: '기타', folder: '간식', tags: ['샐러드', '드레싱', '다이어트'],
@@ -11970,6 +11980,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-yunmom-lemon-ganjang-oi',
+    icon: 'n3179',   // 🖼 2026-12-03 크리스마스 그릇 컷(그림뽑기.mjs · 흰 짝판 없음 · 창업자 2판 「좋아」)
     title: '레몬간장오이', from: '2026-12-30',
     review: '원본대조', // 🔍 2026-12-03 클로드 원본 대조 · 원문 = docs/원본설명/Wjmtgpzd2tk.txt
     category: '한식', folder: '반찬', tags: ['오이', '절임', '반찬'],

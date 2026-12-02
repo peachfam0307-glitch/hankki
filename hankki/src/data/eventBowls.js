@@ -43,7 +43,7 @@ export const 이벤트그릇 = {
       'basic-gul-baechu-guk': 1, // 굴 배춧국
       'basic-gul-sotbap': 1, // 굴솥밥
       'basic-gul-muchim-jhy': 1, // 정호영 셰프 굴무침
-      'basic-hanguksik-mapa-dubu': 1, // 한국식 마파두부
+      'basic-hanguksik-mapa-dubu': 2, // 한국식 마파두부 · 2판(12/03 새로 뽑음 · 같은 이름 덮어씀 → ?v=2)
       'basic-honghap-miyeokguk': 1, // 10분 홍합 미역국
       'basic-kkomak-muchim': 1, // 꼬막무침
       'basic-honghap-jeon': 1, // 부추 홍합전
@@ -100,6 +100,17 @@ export const 이벤트그릇 = {
       'basic-ildeunggam-wolnamssam-peanut': 1, // 월남쌈 땅콩소스
       'basic-jachwi-samgyeop-gyeran-deopbap': 1, // 삼겹 계란덮밥
       'basic-mukbly-kongnamul-japchae': 1, // 콩나물잡채
+      // ➕ 2026-12-03 12/23·12/25·12/30 새 편(창업자 판정 · 크리스마스 그릇 한 장만 · 흰 짝판 없음)
+      'basic-ildeung-montecristo': 1, // 몬테크리스토 샌드위치(2026-12-03 · n3169)
+      'basic-ildeung-blueberry-sikppang': 1, // 노오븐 블루베리 식빵(2026-12-03 · n3170)
+      'basic-yoririn-shanghai-butter-tteok': 1, // 상하이 버터떡(2026-12-03 · n3171)
+      'basic-salim-ttalgi-choco-mousse': 1, // 딸기 초코 무스케이크(2026-12-03 · n3173)
+      'basic-bomhome-brownie-cookie': 1, // 브라우니 쿠키(2026-12-03 · n3174)
+      'basic-ongal-banana-pudding': 1, // 노오븐 바나나푸딩(2026-12-03 · n3175)
+      'basic-ildeung-daepa-bacon-bagel': 1, // 대파 베이컨 크림치즈 베이글(2026-12-03 · n3176)
+      'basic-dandy-banh-xeo': 1, // 라이스페이퍼 반쎄오(2026-12-03 · n3177)
+      'basic-ildeung-jijunghae-salad': 1, // 지중해식 샐러드(2026-12-03 · n3178)
+      'basic-yunmom-lemon-ganjang-oi': 1, // 레몬간장오이(2026-12-03 · n3179)
     },
   },
 }
