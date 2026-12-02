@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process'
 const 뿌리 = new URL('..', import.meta.url).pathname
 const 읽 = (p) => readFileSync(뿌리 + p, 'utf8')
 const 막음 = [], 알림 = []
-const 오늘 = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
+const 오늘 = (await import('../src/today.js')).todayKST()
 
 const B = 읽('src/data/basics.js'), E = 읽('src/data/eventBowls.js'), W = 읽('src/data/weekly.js')
 const FI = 읽('src/components/FoodIcon.jsx'), ST = 읽('src/components/Stickers.jsx')
