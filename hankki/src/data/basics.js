@@ -8475,6 +8475,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-gim-gul-jeon',
+    icon: 'n3166',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「그대로」)
     title: '김 굴전', from: '2026-12-14',
     review: '원본대조', // 🔍 2026-12-02 클로드 캡션 대조 · 원문 = docs/원본설명/DgcXROOh1g7.txt(창업자 캡처) · 📮 창업자 「이거 굴 레시피에 넣으면 좋을 것 같아」
     category: '한식', folder: '전', tags: ['전', '제철', '굴', '김'],
@@ -8859,6 +8860,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-maesaengi-gulguk-kds',
+    icon: 'n3162',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「그대로」)
     title: '매생이굴국', from: '2027-01-04',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/-7QAr_w2pwE.txt(재료 = 설명란 · 순서 = 창업자 제공 영상 구간) · 📮 창업자 「매생이전, 매생이죽, 매생이된장국, 매생이 굴국 넣자」(1/4 매생이 4편)
     category: '한식', folder: '국', tags: ['국', '제철', '매생이', '굴'],
@@ -8891,6 +8893,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-maesaengi-jeon-0cal',
+    icon: 'n3163',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「그대로」)
     title: '매생이전', from: '2027-01-04',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/ZXapmIrSaJw.txt · 📮 창업자 「영칼로리로 가자」(엄마의집밥 편은 무단 도용 금지 문구로 뺌)
     category: '한식', folder: '전', tags: ['전', '제철', '매생이'],
@@ -8918,6 +8921,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-maesaengi-muchim-yir',
+    icon: 'n3165',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「그대로」)
     title: '매생이무침', from: '2027-01-04',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/7oOSTpQ0UZo.txt(재료 = 설명란 ■매생이무침 · 순서 = 창업자 제공 영상 구간) · 📮 창업자 「된장국은 좀 별로네 무침으로 바꿀게」
     category: '한식', folder: '반찬', tags: ['반찬', '제철', '매생이'],
@@ -8949,6 +8953,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-maesaengi-juk-kds',
+    icon: 'n3164',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「그대로」)
     title: '매생이죽', from: '2027-01-04',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/a77amXZ35Sg.txt(재료 = 설명란 · 순서 = 창업자 제공 영상 구간) · 📮 창업자 「매생이전, 매생이죽, 매생이된장국, 매생이 굴국 넣자」(1/4 매생이 4편)
     category: '한식', folder: '밥', tags: ['죽', '제철', '매생이'],
