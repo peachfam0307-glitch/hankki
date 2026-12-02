@@ -25,6 +25,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const 장부 = join(ROOT, 'docs/그림뽑기-장부.jsonl')
 const 받는곳 = process.env.GRIM_DIR || '/tmp/그림뽑기'
 const 각도 = '2aecad3f-bd07-416f-9c1c-d2bcd414b334'   // fe_01 흰 그릇(각도·흰 그릇 참고)
+// 🎀 [창업자 2026-12-02 「그릇 긴것도 써 담에는 핑크색」] 진저만 쓰지 말고 긴 그릇(오벌 · 분홍)도 돌려 쓴다 — 파스타·볶음은 오벌 먼저 생각
 const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식 담기 프롬프트」 4번 · 5번(국·탕=국그릇 · 볶음·전·구이=오벌 · 밥·면·덮밥=진저/호랑)
   진저: { id: 'ec911d63-15b4-4bcf-9b3e-19a6dacd4313', 말: 'cream ceramic bowl with raised 3D gingerbread men, candy canes and berries on the wide rim' },
   오벌: { id: '701b6f07-778d-4fd0-8271-fd185bc6f4c1', 말: 'pink oval ceramic plate with raised 3D decorations on the rim' },

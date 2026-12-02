@@ -51,6 +51,8 @@ export const 이벤트그릇 = {
       'basic-kkomak-bibimbap-paik': 1, // 백종원 꼬막비빔밥(2026-12-02 · 진저쿠키)
       'basic-kkomak-jjim-buchu': 1, // 꼬막찜 부추양념장(2026-12-02 · 핑크 오벌)
       'basic-kkomak-minari-jeon': 1,
+      'basic-aehobak-saeu-pasta-mgk': 1, // 애호박 새우 파스타(2026-12-02 · 진저쿠키 · 짧은 푸실리 2판)
+      'basic-jsnh-aehobak-pasta': 1, // 애호박 파스타(2026-12-02 · 진저쿠키 · 다이어트 12/11)
       'basic-gim-gul-jeon': 1, // 김 굴전(2026-12-02 · 진저쿠키 · 굴전 대신) // 꼬막미나리전(2026-12-02 · 호랑가시)
       'basic-honghap-tang': 1, // 포장마차 홍합탕
       'basic-albaechu-geotjeori': 1, // 알배추 겉절이

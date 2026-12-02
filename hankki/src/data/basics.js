@@ -6263,6 +6263,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-aehobak-saeu-pasta-mgk',
+    icon: 'n3167',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「훨씬좋아 이걸로 가자」)
     title: '애호박 새우 파스타', from: '2026-12-07',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/H7fkh9LSc58.txt · 📮 창업자 「파스타 칸도 4편」·「애호박들어간 파스타」·「새우들어간 건 괜찮아」→「2」(미뇨끼)
     category: '양식', folder: '양식', tags: ['파스타', '애호박'],
@@ -11270,6 +11271,7 @@ const RAW_BASICS = [
   {
     ...base,
     id: 'basic-jsnh-aehobak-pasta',
+    icon: 'n3168',   // 🖼 2026-12-02 새 컷(그림뽑기.mjs · 창업자 「2번은 좋아」)
     title: '애호박 파스타', from: '2026-12-11',
     review: '원본대조', // 🔍 2026-12-02 클로드 원본 대조 · 원문 = docs/원본설명/EDb20vT3-fw.txt · 📮 창업자 「1번은 다이어트로 넣자」·「두부랑 같이 열자」
     theme: ['다이어트'],

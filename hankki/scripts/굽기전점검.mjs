@@ -46,6 +46,15 @@ for (const r of 편들.filter((r) => r.from >= 오늘)) {
 }
 // ④ 이번 주 재료 칸 = 다 있는 레시피인가
 for (const m of W.matchAll(/ids:\s*\[([^\]]*)\]/g)) for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) if (!있는id.has(id)) 막음.push(`주간 칸에 없는 레시피: ${id}`)
+// ④-2 [창업자 2026-12-02 「한번에 좀 하지」] 앞으로 올 월요일에 «새로 열리는» 편이 그 주 홈 「이번 주 재료」 칸에 안 들어가 있으면 알린다
+//   뿌리 = 12/14 칸은 황태(이미 열린 편)인데 그날 새로 여는 굴 4편이 칸 밖 · 12/7 칸 2편인데 그날 파스타 3편 — 굽고 나서 알았다
+{
+  const 칸 = [...W.matchAll(/from: '(\d{4}-\d\d-\d\d)', title: '([^']*)'[\s\S]*?ids: \[([^\]]*)\]/g)].map((m) => ({ from: m[1], title: m[2], ids: [...m[3].matchAll(/'([^']+)'/g)].map((x) => x[1]) }))
+  for (const k of 칸.filter((k) => k.from >= 오늘)) {
+    const 밖 = 편들.filter((r) => r.from === k.from && !k.ids.includes(r.id) && !new RegExp(`id: '${r.id}'[\\s\\S]{0,400}?theme:`).test(B))
+    if (밖.length) 알림.push(`${k.from} 홈 「이번 주 재료 · ${k.title}」 칸 밖에 그날 새로 여는 편: ${밖.map((r) => r.title).join(', ')} — 칸에 넣을지 창업자에게`)
+  }
+}
 // ⑤ 그림뽑기 장부 = 뽑아 확정한 편이 레시피 아이콘으로 들어갔나(장부에 있는데 레시피 아이콘이 없으면)
 //   ＋ [2026-12-02 창업자 「돼지고기그림 다 만들어놓고 반영안했자나 그런거 잡으라고」] «뽑은 마지막 판»보다 앱 그림 파일이 «옛날»이면 = 만들어 놓고 안 넣은 것
 const 파일때 = (p) => { try { const t = execSync(`git -C "${뿌리}" log -1 --format=%cI -- "${p}"`, { encoding: 'utf8' }).trim(); const 안커밋 = execSync(`git -C "${뿌리}" status --short -- "${p}"`, { encoding: 'utf8' }).trim(); return 안커밋 ? Date.now() : (t ? Date.parse(t) : 0) } catch { return 0 } }
