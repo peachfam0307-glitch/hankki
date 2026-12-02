@@ -100,7 +100,7 @@ for (const m of src.matchAll(/\{\s*(?:\/\/[^\n]*\n\s*)*\.\.\.base,([\s\S]*?)\n  
   if (process.argv.includes('--전부') && !/sourceUrl:\s*'[^']*youtu/.test(b)) continue
   const 글 = (k) => { const r = b.match(new RegExp(`${k}:\\s*'([^']*)'`)); return r ? r[1] : '' }
   const 목록 = (k) => { const r = b.match(new RegExp(`${k}:\\s*\\[([\\s\\S]*?)\\n    \\]`)); return r ? [...r[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]) : [] }
-  편들.push({ title: 글('title'), url: 글('sourceUrl'), 재료: 목록('ingredients'), 순서: 목록('steps') })
+  편들.push({ title: 글('title'), url: 글('sourceUrl'), 재료: 목록('ingredients'), 순서: 목록('steps'), 창업자양: 목록('창업자양') })   // 🔧 [2026-12-02] 창업자가 «직접» 바꾼 양(매생이죽 다진마늘 1→1/2 「1스푼은 너무 많은것 같아」) — 그 재료 줄만 양 비교를 건너뛴다(레시피에 이유와 함께 적는다)
 }
 
 let 문제 = 0
@@ -112,7 +112,10 @@ for (const r of 편들) {
   const id = (r.url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || r.url.match(/instagram\.com\/(?:reel|p)\/([\w-]+)/) || [])[1]
   const p = id && join(ROOT, 'docs/원본설명', `${id}.txt`)
   if (!p || !existsSync(p)) { 말(r.title, `원문 스냅샷 없음 (docs/원본설명/${id || '?'}.txt)`); continue }
-  const 원문 = readFileSync(p, 'utf8')
+  let 원문 = readFileSync(p, 'utf8')
+  // 🔧 [2026-12-02] 한 설명란에 요리가 «여럿»(「■매생이무침」「■매생이 국」 · 윤이련) → 이 편 제목과 맞는 ■ 칸만 + 창업자 제공 순서(「# ──」 아래)만 본다(국 칸 「된장」을 무침 재료로 잡았다)
+  { const 칸들 = 원문.split(/\n(?=■)/); const 꼴제 = (s) => s.replace(/\s/g, ''); const 맞칸 = 칸들.find((c) => c.startsWith('■') && 꼴제(c.split('\n')[0]).includes(꼴제(r.title)))
+    if (칸들.length > 2 && 맞칸) { const 덧 = 원문.indexOf('\n# ──'); 원문 = 칸들[0] + '\n' + 맞칸.split('\n# ──')[0].split(/\n(?=■)/)[0] + (덧 >= 0 ? 원문.slice(덧) : '') } }
   // 🚫 퍼감 금지 = 원문이 «가져가지 마라»면 우리 앱에 못 싣는다 (창업자 2026-11-22 쿡경희 · 같은 잣대 = scripts/yt.mjs 퍼감금지)
   const 금지말 = (원문.match(퍼감금지) || [])[0]
   if (금지말) 말(r.title, `🚫 원문이 퍼가기를 금지한다: 「${금지말}」 — 이 영상 레시피는 못 싣는다`)
@@ -137,7 +140,7 @@ for (const r of 편들) {
       // ➕ 2026-12-02 원문이 «숫자만»(「참기름1, 간장2」)이면 큰술로 읽는다 — 고구마순볶음 때 창업자 「큰술」 방식(한국식 마파두부)
       const 맨숫자 = 양[2] === '큰술' && 창들.some((w) => new RegExp('^' + 꼴(이름).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 양[1].replace('.', '\\.') + '(?![0-9./]|g|kg|ml|l|스푼|작은술|티스푼|컵|개|큰술|t)').test(w))
       const 맞음 = 맨숫자 || 창들.some((w) => w.includes(양[1] + 양[2]) || w.includes(양[1] + 양[2].slice(0, 1)))
-      if (!맞음) 말(r.title, `재료 양이 원문 그 재료 옆 양과 다르다: 「${x}」 ↔ 원문 「${(창들[0] || '').slice(0, 24)}」`)
+      if (!맞음 && !r.창업자양.includes(x)) 말(r.title, `재료 양이 원문 그 재료 옆 양과 다르다: 「${x}」 ↔ 원문 「${(창들[0] || '').slice(0, 24)}」`)
     }
   }
   for (const s of r.순서) for (const n of 숫자들(s)) if (!원숫자.has(n)) 말(r.title, `만드는 법 숫자가 원문에 없다: 「${s.slice(0, 40)}…」 (${n})`)
@@ -152,6 +155,8 @@ for (const r of 편들) {
   if (끝 > 시작) {
     const 레 = 꼴(r.재료.join(' '))
     for (const l of 칸.slice(시작 + 1, 끝)) {
+      // 「…밥 숟가락보다 약간 큽니다」 같은 «설명 문장»은 재료 줄이 아니다(매생이죽 2026-12-02 · 「가정에서」를 재료로 잡았다)
+      if (/(니다|어요|해요|세요|돼요)[.!]?\s*$/.test(l.trim())) continue
       for (const 조각 of l.split(/[,，]/)) {
         // 「재료」 머리가 «있는» 칸이면 양 없는 낱말도 재료다(양배추 돼지고기 볶음 원문 「양배추, 채썬 돼지고기, 홍피망, 파…」 → 홍피망 빠진 걸 놓쳤다)
         if (머리자리 >= 0 && /^[\s\-•·]*[가-힣]+(\s[가-힣]+)?\s*(\([^)]*\))?\s*$/.test(조각)) { const 끝말 = 조각.replace(/\([^)]*\)/g, '').trim().split(/\s+/).pop(); if (끝말 && 끝말.length >= 1 && !/양념|재료|소스|선택/.test(끝말) && !꼴(r.재료.join(' ')).includes(꼴(끝말))) 말(r.title, `원문 재료가 레시피에서 빠졌다: 「${끝말}」`); continue }
@@ -173,6 +178,11 @@ for (const r of 편들) {
   //   ＋ 순서 머리가 있으면 그 «위» 번호 줄(「1. 새꼬막 1kg」 같은 번호 매긴 재료)은 걸음이 아니다
   const 원걸음 = 칸.filter((l, i) => (덧칸 < 0 || i < 덧칸) && (순서머리 < 0 || i > 순서머리) && (/^\s*(\d{1,2}\s*[.)]\s?(?=[가-힣(]|\s)|\d{1,2}️⃣|[①-⑳]|STEP\s?\d)/i.test(l) && !/^\s*\d{1,2}\s*[.)]\s*\d/.test(l)) || (순서머리 >= 0 && i > 순서머리 && /^\s*-\s*[가-힣]/.test(l)))
   // 📭 설명란에 재료는 있는데 «순서 줄»이 없다 = 만드는 법은 영상 안에만 → 글자로는 만드는 법을 대조 못 한다(삼치 간장조림)
+  // 🔧 [2026-12-02] 번호·「-」 없이 «문장 줄»로만 적은 설명란(영칼로리 매생이전 「📌 레시피」 아래) — 번호 걸음이 «하나도» 없을 때만, 머리 아래 문장 줄을 「#」 해시태그 줄 전까지 걸음으로 본다
+  if (!원걸음.length) {
+    const 글머리 = 칸.findIndex((l) => /^\s*[✅▶■●#[📌*]*\s*(조리\s?)?(순서|만드는\s?법|조리법|레시피)\s*[\]】:*]?\s*$/u.test(l) && !/재료/.test(l))
+    if (글머리 >= 0) for (let i = 글머리 + 1; i < 칸.length && !/^\s*#/.test(칸[i]); i++) if (/^\s*[가-힣]/.test(칸[i])) 원걸음.push(칸[i])
+  }
   if (!원걸음.length && r.순서.length) 말(r.title, '📭 설명란에 만드는 법이 없다 — 만드는 법은 영상 보고 대조해야 한다')
   if (원걸음.length) {
     const 우리 = r.순서.map((s) => 꼴(s))
