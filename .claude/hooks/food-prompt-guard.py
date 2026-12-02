@@ -27,20 +27,50 @@ try:
 except Exception:
     sys.exit(0)
 inp = d.get('tool_input') or {}
-글들 = []
-if isinstance(inp.get('prompt'), str):
-    글들.append(inp['prompt'])
-# 🔧 [12/02] generate_image 는 {params:{prompt}} 로 온다 — 여기를 안 읽어서 한 장 뽑기는 관문을 «그냥 지나갔다»
-if isinstance(inp.get('params'), dict) and isinstance(inp['params'].get('prompt'), str):
-    글들.append(inp['params']['prompt'])
-reqs = inp.get('requests')
-if isinstance(reqs, list):
-    for r in reqs:
-        p = (r or {}).get('params') or {}
-        if isinstance(p.get('prompt'), str):
-            글들.append(p['prompt'])
+글들 = []   # (프롬프트, 그 프롬프트와 함께 온 medias)
+# 🔧 [12/02 감사 4] 입력 모양(prompt · params.prompt · requests[].params.prompt · params.requests …)을 다 외울 수 없다 → tool_input 전체를 «재귀로» 훑는다
+#    prompt 가 문자열이 아니면({ref: …} 처럼 파일·견적에서 끌어오면) 글자를 못 본다 → 막는다
+import re, hashlib, os, time, unicodedata
+막힘 = []
+def 훑기(o):
+    if isinstance(o, dict):
+        if 'prompt' in o:
+            if isinstance(o['prompt'], str):
+                md = sorted(m.get('value', '') for m in (o.get('medias') or []) if isinstance(m, dict))
+                글들.append((o['prompt'], md))
+            else:
+                막힘.append('prompt 가 글자가 아니다(ref 등) — 관문이 내용을 못 본다 · 글자로 넣는다')
+        for v in o.values():
+            if isinstance(v, (dict, list)): 훑기(v)
+    elif isinstance(o, list):
+        for v in o: 훑기(v)
+훑기(inp)
+if 막힘:
+    print('⛔ ' + 막힘[0], file=sys.stderr); sys.exit(2)
+# 🎫 발급표(그림뽑기.mjs · 음식프롬프트.mjs 가 적는다) — 정규화 해시 + 참고 그림 + 24시간
+꼴 = lambda s: re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s)).strip()
+발급 = {}
+if os.path.exists('/tmp/그림뽑기-발급.txt'):
+    for 줄 in open('/tmp/그림뽑기-발급.txt', encoding='utf8'):
+        try:
+            x = json.loads(줄)
+            if time.time() * 1000 - x.get('때', 0) < 24 * 3600 * 1000: 발급[x['해시']] = x.get('참고')
+        except Exception:
+            pass
+# 🔧 [12/02 감사 2] 「real food」 낱말이 없으면 검사를 통째로 건너뛰던 구멍 → «음식 사진»이면 모두 발급본이어야 한다(그림책·스티커 같은 그림 풍은 따로)
+음식말 = re.compile(r'real food|food photo|photograph of (a |the )?(dish|food|meal)|drawn from the recipe|not a recipe dish|\b(dish|rice|noodles?|soup|stew|bibimbap|gimbap|kimchi|porridge|pancakes?|stir-fry|braised|grilled|fried|banchan|namul)\b', re.I)
+그림풍 = re.compile(r'illustration|sticker|cartoon|picture[- ]book|storybook|character|mascot|icon style|flat vector|watercolor|clay', re.I)
 빠짐 = []
-for g in 글들:
+for g, md in 글들:
+    if not 음식말.search(g) or (그림풍.search(g) and 'real food' not in g.lower()):
+        continue
+    h = hashlib.sha1(꼴(g).encode()).hexdigest()
+    if h not in 발급:
+        빠짐.append((g[:80], ['도구가 «발급한» 프롬프트가 아니다 — 레시피 그림 = node hankki/scripts/그림뽑기.mjs · 레시피 아닌 음식 = 음식프롬프트.mjs --레시피아님 "<이유>" (손으로 쓰거나 고친 것 ✗ · 창업자 12/02 「내 지시가 없어도 완벽하게」)']))
+        continue
+    if 발급[h] is not None and sorted(발급[h]) != md:
+        빠짐.append((g[:80], ['참고 그림(medias)이 발급 때와 다르다 — 도구가 찍은 medias 그대로']))
+        continue
     if 'real food' not in g.lower() and 'food photograph' not in g.lower():
         continue
     없는 = [뜻 for 말, 뜻 in 필수.items() if 말 not in g and not (말 == 'never like uniform beads' and not any(w in g.lower() for w in ('rice', 'gimbap', 'porridge')))]
@@ -71,12 +101,8 @@ for g in 글들:
     if re.search(r'shio kombu|kelp', l) and 'never visible sugar crystals or grains' not in g:
         없는.append('시오콘부 = 마른 결 + 작은 가루 흩뿌림(나사 무늬·설탕 알갱이 ✗ · 창업자 11/29 12:13·12:17)')
     if 'Drawn from the recipe finished shape.' not in g and 'Not a recipe dish.' not in g:
-        없는.append('레시피 완성 모양을 열고 뽑기(음식프롬프트.mjs --레시피 <이름> · 창업자 11/29 12:18 「네 맘대로 뽑으면 못뽑도록」)')
+        없는.append('레시피 완성 모양을 열고 뽑기(그림뽑기.mjs --레시피 <이름> · 창업자 11/29 12:18 「네 맘대로 뽑으면 못뽑도록」)')
     # ⛔ 창업자 2026-12-02 「그림뽑을때 완성이미지 확인하고 부합하는 그림뽑을 것」 → 레시피 그림은 그림뽑기.mjs(썸네일 보고 --완성봄)로만
-    import hashlib, os
-    발급 = set(open('/tmp/그림뽑기-발급.txt').read().split()) if os.path.exists('/tmp/그림뽑기-발급.txt') else set()
-    if 'Drawn from the recipe finished shape.' in g and hashlib.sha1(g.encode()).hexdigest() not in 발급:
-        없는.append('그림뽑기.mjs 가 «발급한» 프롬프트 그대로가 아니다(손으로 고치거나 쓴 것 ✗ · 고칠 게 있으면 도구 인자를 고쳐 다시 발급 · 창업자 12/02 「내 지시가 없어도 완벽하게」)')
     if 'Drawn from the recipe finished shape.' in g and "The finished dish matches the recipe's final look:" not in g:
         없는.append('완성 이미지 확인(node hankki/scripts/그림뽑기.mjs --레시피 <이름> --완성봄 "<썸네일에서 본 것>" · 창업자 12/02)')
     if 'casual smartphone photo of real homemade food' not in g:

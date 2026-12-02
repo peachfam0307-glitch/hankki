@@ -97,7 +97,7 @@
         ]
       },
       {
-        "matcher": "mcp__Higgsfield__generate_image|mcp__Higgsfield__generate_image_batch",
+        "matcher": "mcp__Higgsfield__(generate_image|generate_image_batch|outpaint_image|reframe|execute_preset|apps_invoke|gpu_generate|gpu_rental_generate|ai_influencer_generate|edit_image|upscale_image)",
         "hooks": [
           {
             "type": "command",
