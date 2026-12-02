@@ -69,6 +69,9 @@ for g in 글들:
         없는.append('시오콘부 = 마른 결 + 작은 가루 흩뿌림(나사 무늬·설탕 알갱이 ✗ · 창업자 11/29 12:13·12:17)')
     if 'Drawn from the recipe finished shape.' not in g and 'Not a recipe dish.' not in g:
         없는.append('레시피 완성 모양을 열고 뽑기(음식프롬프트.mjs --레시피 <이름> · 창업자 11/29 12:18 「네 맘대로 뽑으면 못뽑도록」)')
+    # ⛔ 창업자 2026-12-02 「그림뽑을때 완성이미지 확인하고 부합하는 그림뽑을 것」 → 레시피 그림은 그림뽑기.mjs(썸네일 보고 --완성봄)로만
+    if 'Drawn from the recipe finished shape.' in g and "The finished dish matches the recipe's final look:" not in g:
+        없는.append('완성 이미지 확인(node hankki/scripts/그림뽑기.mjs --레시피 <이름> --완성봄 "<썸네일에서 본 것>" · 창업자 12/02)')
     if 'casual smartphone photo of real homemade food' not in g:
         없는.append('실제 음식을 휴대폰으로 찍은 사진처럼(casual smartphone photo)')
     if 없는:
