@@ -82,7 +82,8 @@ for g, md in 글들:
     # 음식 설명 = 「isolated:」 뒤 ~ 「Looks exactly」 앞만 본다(틀 문장의 Noodles·Rice 낱말에 걸리면 모든 그림이 막힌다)
     m = re.search(r'isolated:(.*?)(?:Looks exactly|$)', g, re.S)
     l = (m.group(1) if m else g).lower()
-    if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and 'one soft glossy mass' not in g:
+    # 🔧 [2026-12-02] 죽(rice porridge)은 «죽 문장»이 따로 있다(창업자 확정 11/23) → 밥 한 덩어리 문장을 요구하지 않는다(매생이죽 헛막힘)
+    if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and not re.search(r'porridge|\bjuk\b', l) and 'one soft glossy mass' not in g:
         없는.append('밥 = 한 덩어리로(one soft glossy mass · 알갱이·꽃·뭉친 모양 ✗)')
     if re.search(r'glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu', l) and 'picked up once with chopsticks' not in g:
         없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
