@@ -123,6 +123,7 @@ export const 이벤트그릇주소 = (키, id) => {
 //   📮 창업자 2026-11-26 19:38 「우선 크리스마스그릇으로 보였음좋겠고」
 export const 지금그릇 = (r) => {
   if (!r) return ''
-  if (typeof r.bowl === 'string') return r.bowl
+  // 🚫 2026-12-03 「흰그릇으로 돌아가지않고 이벤트 그릇은 그릇채로 쓰도록」 — 예전에 고른 흰 그릇('')은 무시한다(바꾸기 단추도 뺐다)
+  if (typeof r.bowl === 'string' && r.bowl) return r.bowl
   return 고를그릇(r.id)[0]?.키 || ''
 }
