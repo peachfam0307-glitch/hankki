@@ -240,10 +240,10 @@ export const WEEKLY = [
     ids: ['basic-hwangtae-guk', 'basic-hwangtae-jangajji'],
   },
   {
-    // 🦪 창업자 2026-12-02 「4편넣어도돼」 — 12/21 열리는 조개 네 편 통째로(제목·문구 = 클로드 초안)
-    from: '2026-12-21', title: '홍합·꼬막', kicker: '이번 주 재료',
-    why: '찬 바람 불 때 조개가 제일 통통해요. 끓이고 무치고 부치는 네 가지로.',
-    ids: ['basic-honghap-tang', 'basic-honghap-miyeokguk', 'basic-honghap-jeon', 'basic-kkomak-muchim'],
+    // 🦪 창업자 2026-12-02 「4편넣어도돼」→「아니 홍합4편」·「꼬막은 다음주에」·「홍합술찜 파스타 빼고 술찜만」 (문구 = 클로드 초안)
+    from: '2026-12-21', title: '홍합', kicker: '이번 주 재료',
+    why: '찬 바람 불 때 홍합이 제일 통통해요. 끓이고 부치고 찌는 네 가지로.',
+    ids: ['basic-honghap-tang', 'basic-honghap-miyeokguk', 'basic-honghap-jeon', 'basic-honghap-suljjim'],
   },
   // 📋 다음에 채울 곳 = **12/28 부터**.
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
