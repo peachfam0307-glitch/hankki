@@ -230,8 +230,8 @@ export const WEEKLY = [
   },
   {
     from: '2026-12-07', title: '연말 파스타', kicker: KICKER_SPECIAL,
-    why: '연말엔 파스타 한 접시가 어울려요. 오일과 국물, 두 가지로.',
-    ids: ['basic-haemul-oil-pasta', 'basic-ttukbaegi-pasta'],
+    why: '연말엔 파스타 한 접시가 어울려요. 오일, 크림, 국물, 애호박까지 네 가지로.',   // ✏️ 문구 = 클로드 초안(4편이 되며)
+    ids: ['basic-haemul-oil-pasta', 'basic-onepan-cream-pasta', 'basic-ttukbaegi-pasta', 'basic-aehobak-saeu-pasta-mgk'],   // 🍝 창업자 2026-12-02 「파스타 칸도 4편은 열려야해」 → 원팬 크림 ＋ 애호박 새우(미뇨끼 · 「2」)
   },
   {
     // 🦪 창업자 2026-12-02 「그래」 — 12/14 칸 황태 → 그날 새로 여는 굴 4편(홍합·꼬막 주와 같은 모양) (문구 = 클로드 초안)
