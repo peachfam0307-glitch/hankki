@@ -57,7 +57,7 @@ export const 이벤트그릇 = {
       'basic-mu-namul': 1, // 양파 무나물
       'basic-musaengchae-jhy': 1, // 정호영 셰프 무생채
       'basic-chadol-eolgali-doenjangguk': 1, // 차돌 얼갈이 된장국
-      'basic-dwaeji-kimchi-duruchigi': 1, // 돼지고기김치두루치기
+      'basic-dwaeji-kimchi-duruchigi': 2, // 돼지고기김치두루치기 · 2판(12/01 고기 매끈하게 새로 · 숫자 = 그림 판 → 주소 ?v=2)
       'basic-godeungeo-mugeunji-jorim': 1, // 고등어 묵은지조림
       'basic-spam-ttaengcho-gimbap': 1, // 스팸 땡초 김밥
       'basic-paik-sijang-tteokbokki': 1, // 백종원 시장 떡볶이
@@ -111,7 +111,10 @@ export const 고를그릇 = (id) => Object.entries(이벤트그릇)
 export const 이벤트그릇주소 = (키, id) => {
   const e = 이벤트그릇[키]
   if (!e || !e.레시피[id]) return null
-  return (앱안인가() ? 웹주소 : './') + `ev/${키}/${id}.webp`
+  // 🔧 [2026-12-02] 숫자 = 그림 «판». 같은 이름으로 그림을 바꾸면 폰 캐시(hankki-art · CacheFirst)가 옛 그림을 계속 낸다
+  //    (창업자 「이거아직그대로인데?」 — 두루치기 12/01 새 그림이 폰에 안 바뀜) → 2판부터 ?v=판 을 붙여 새 주소로 받게 한다
+  const 판 = e.레시피[id]
+  return (앱안인가() ? 웹주소 : './') + `ev/${키}/${id}.webp` + (판 > 1 ? `?v=${판}` : '')
 }
 
 // 🎄 지금 보일 그릇 — 유저가 고른 적 없으면(bowl 없음) «이벤트 그릇이 기본» · '' = 흰 그릇을 고른 것
