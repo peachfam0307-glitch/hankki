@@ -251,7 +251,13 @@ export const WEEKLY = [
     why: '겨울 꼬막이 제일 통통하고 달아요. 무치고 비비고 찌고 부치는 네 가지로.',
     ids: ['basic-kkomak-muchim', 'basic-kkomak-bibimbap-paik', 'basic-kkomak-jjim-buchu', 'basic-kkomak-minari-jeon'],
   },
-  // 📋 다음에 채울 곳 = **2027-01-04 부터**.
+  {
+    // 🌿 창업자 2026-12-02 「좋아」(1월 = 매생이·대구·톳·더덕 추천) · 「매생이전, 매생이죽, 매생이된장국, 매생이 굴국 넣자」→「된장국은 좀 별로네 무침으로」·「영칼로리로 가자」 (문구 = 클로드 초안)
+    from: '2027-01-04', title: '매생이', kicker: '이번 주 재료',
+    why: '매생이는 한겨울 잠깐만 나요. 끓이고 부치고 쑤고 무치는 네 가지로.',
+    ids: ['basic-maesaengi-gulguk-kds', 'basic-maesaengi-jeon-0cal', 'basic-maesaengi-juk-kds', 'basic-maesaengi-muchim-yir'],
+  },
+  // 📋 다음에 채울 곳 = **2027-01-11 부터** (창업자 「좋아」 = 1/11 대구 · 1/18 톳 · 1/25 더덕).
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
   //    ⚠️ 51 묵은지는 11/30 에 «먼저 써버렸다» — 12월엔 다른 것으로.
   //    ⭐ 창업자 레시피가 아직 89편 남아 있다(103 − 이번 14편).
