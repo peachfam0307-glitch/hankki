@@ -1,4 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { COACH } from '../coach'
 import { todayKST, daysAheadKST } from '../today'
 import { nextUpList } from '../nextUp'
@@ -987,8 +988,11 @@ const 눈들 = Array.from({ length: 28 }, (_, i) => {
   const z = 6 + r(1) * 7
   return { left: r(2) * 100 + 'vw', width: z, height: z, opacity: 0.6 + r(3) * 0.4, '--dx': (r(4) * 40 - 20) + 'px', animationDuration: (7 + r(5) * 6) + 's', animationDelay: '-' + (r(6) * 10) + 's' }
 })
+// ❄️ [창업자 2026-12-02 「눈이 맨아래까지안내려」] 홈을 감싼 .screen.fade 에 등장 효과(transform)가 남아 있어 position:fixed 의 기준이 «화면»이 아니라
+//    그 스크롤 상자가 됐다 → 눈 상자가 내용과 같이 스크롤돼 올라가 버림(실측 스크롤 600px = 눈 바닥 254px · 1500px = 화면 밖)
+//    → body 바로 아래로 띄운다(createPortal) — transform 밖이라 늘 화면 전체
 function XmasSnow() {
-  return <div className="xmas-snow" aria-hidden="true">{눈들.map((s, i) => <i key={i} style={s} />)}</div>
+  return createPortal(<div className="xmas-snow" aria-hidden="true">{눈들.map((s, i) => <i key={i} style={s} />)}</div>, document.body)
 }
 
 // 🍪 진저 소품 — 창업자 확정 자리(2026-11-09 시안 `홈시안-자리.cjs` PROPS·SPOTS 값 그대로)
