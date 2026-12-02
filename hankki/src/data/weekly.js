@@ -560,6 +560,9 @@ export const hankkiPickNow = (recipes = [], now = new Date(), 뺄것 = [], k = 4
   if (!n) return null
   const 시작 = (((주번호(t) * k) % n) + n) % n
   const 고른 = [], 셈 = {}
+  // 🆕 [창업자 2026-12-02 「동태찌개는 한끼레시피 하나 빼고 넣자」·12/28 반찬 4편 「2」] 그 주 «월요일에 새로 열렸는데» 「이번 주 재료」 칸 밖인 편(테마 아님)을 먼저 세운다 — 새로 연 편이 홈에서 안 보이는 일을 막는다
+  { const [y, m, d] = t.split('-').map(Number); const 요 = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); const 월d = new Date(Date.UTC(y, m - 1, d - ((요 + 6) % 7))), 월 = [월d.getUTCFullYear(), String(월d.getUTCMonth() + 1).padStart(2, '0'), String(월d.getUTCDate()).padStart(2, '0')].join('-')
+    for (const r of byId.values()) if (고른.length < k && r.from === 월 && !r.theme && !뺌.has(r.id)) { 고른.push(r); 뺌.add(r.id) } }
   for (let i = 0; i < n && 고른.length < k; i++) {
     const r = byId.get(섞은줄[(시작 + i) % n])
     if (!r || 뺌.has(r.id)) continue
