@@ -108,7 +108,8 @@ const 말 = (t, s) => { 문제++; console.log(`   ⛔ ${t} — ${s}`) }
 for (const x of 빠진편) 말(x, "유튜브 편인데 review:'원본대조' 가 아니다 — 원문 스냅샷(docs/원본설명) 받고 대조를 거쳐야 연다")
 for (const r of 편들) {
   if (창업자분량[r.title]) continue
-  const id = (r.url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || [])[1]
+  // 🔧 [12/02] 인스타 릴스도 캡션 스냅샷으로 대조(한국식 마파두부 · 창업자 「영상이랑 캡션보고 대조해서 맞추면 돼」)
+  const id = (r.url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || r.url.match(/instagram\.com\/(?:reel|p)\/([\w-]+)/) || [])[1]
   const p = id && join(ROOT, 'docs/원본설명', `${id}.txt`)
   if (!p || !existsSync(p)) { 말(r.title, `원문 스냅샷 없음 (docs/원본설명/${id || '?'}.txt)`); continue }
   const 원문 = readFileSync(p, 'utf8')
@@ -133,7 +134,9 @@ for (const r of 편들) {
     if (이름 && 양[1] && 원.includes(꼴(이름))) {
       const 창들 = []
       for (let i = 원.indexOf(꼴(이름)); i >= 0; i = 원.indexOf(꼴(이름), i + 1)) 창들.push(원.slice(i, i + 꼴(이름).length + 24), 원.slice(Math.max(0, i - 8), i))   // ➕ 2026-11-29 양이 이름 «앞»에 오는 원문(「2ea 오이」)도 본다
-      const 맞음 = 창들.some((w) => w.includes(양[1] + 양[2]) || w.includes(양[1] + 양[2].slice(0, 1)))
+      // ➕ 2026-12-02 원문이 «숫자만»(「참기름1, 간장2」)이면 큰술로 읽는다 — 고구마순볶음 때 창업자 「큰술」 방식(한국식 마파두부)
+      const 맨숫자 = 양[2] === '큰술' && 창들.some((w) => new RegExp('^' + 꼴(이름).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 양[1].replace('.', '\\.') + '(?![0-9./]|g|kg|ml|l|스푼|작은술|티스푼|컵|개|큰술|t)').test(w))
+      const 맞음 = 맨숫자 || 창들.some((w) => w.includes(양[1] + 양[2]) || w.includes(양[1] + 양[2].slice(0, 1)))
       if (!맞음) 말(r.title, `재료 양이 원문 그 재료 옆 양과 다르다: 「${x}」 ↔ 원문 「${(창들[0] || '').slice(0, 24)}」`)
     }
   }
