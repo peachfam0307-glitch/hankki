@@ -42,7 +42,6 @@ export const 이벤트그릇 = {
       'basic-chadol-yukgaejang': 1, // 초간단 육개장
       'basic-gul-baechu-guk': 1, // 굴 배춧국
       'basic-gul-sotbap': 1, // 굴솥밥
-      'basic-gul-jeon': 1, // 굴전
       'basic-gul-muchim-jhy': 1, // 정호영 셰프 굴무침
       'basic-hanguksik-mapa-dubu': 1, // 한국식 마파두부
       'basic-honghap-miyeokguk': 1, // 10분 홍합 미역국
