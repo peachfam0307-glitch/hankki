@@ -49,6 +49,9 @@ export const 이벤트그릇 = {
       'basic-kkomak-muchim': 1, // 꼬막무침
       'basic-honghap-jeon': 1, // 부추 홍합전
       'basic-honghap-suljjim': 1, // 홍합술찜(2026-12-02 · 핑크 오벌)
+      'basic-kkomak-bibimbap-paik': 1, // 백종원 꼬막비빔밥(2026-12-02 · 진저쿠키)
+      'basic-kkomak-jjim-buchu': 1, // 꼬막찜 부추양념장(2026-12-02 · 핑크 오벌)
+      'basic-kkomak-minari-jeon': 1, // 꼬막미나리전(2026-12-02 · 호랑가시)
       'basic-honghap-tang': 1, // 포장마차 홍합탕
       'basic-albaechu-geotjeori': 1, // 알배추 겉절이
       'basic-mu-namul': 1, // 양파 무나물

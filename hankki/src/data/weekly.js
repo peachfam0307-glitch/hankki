@@ -245,7 +245,13 @@ export const WEEKLY = [
     why: '찬 바람 불 때 홍합이 제일 통통해요. 끓이고 부치고 찌는 네 가지로.',
     ids: ['basic-honghap-tang', 'basic-honghap-miyeokguk', 'basic-honghap-jeon', 'basic-honghap-suljjim'],
   },
-  // 📋 다음에 채울 곳 = **12/28 부터**.
+  {
+    // 🐚 창업자 2026-12-02 「꼬막은 다음주에 4편넣고」·「추천대로 가」 (문구 = 클로드 초안)
+    from: '2026-12-28', title: '꼬막', kicker: '이번 주 재료',
+    why: '겨울 꼬막이 제일 통통하고 달아요. 무치고 비비고 찌고 부치는 네 가지로.',
+    ids: ['basic-kkomak-muchim', 'basic-kkomak-bibimbap-paik', 'basic-kkomak-jjim-buchu', 'basic-kkomak-minari-jeon'],
+  },
+  // 📋 다음에 채울 곳 = **2027-01-04 부터**.
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
   //    ⚠️ 51 묵은지는 11/30 에 «먼저 써버렸다» — 12월엔 다른 것으로.
   //    ⭐ 창업자 레시피가 아직 89편 남아 있다(103 − 이번 14편).

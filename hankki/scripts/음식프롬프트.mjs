@@ -83,5 +83,11 @@ if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
   if (레i < 0 && !아님) { console.error('⛔ --레시피 <이름> 로 완성 모양을 먼저 연다 (레시피 아닌 그림이면 --레시피아님 "<이유>")'); process.exit(1) }
   const 음식 = 인자.find((x) => !x.startsWith('--'))
   if (!음식) { console.error('쓰는 법: node hankki/scripts/음식프롬프트.mjs "<음식 영어 설명>" [--죽] [--다짐]'); process.exit(1) }
-  console.log((레i >= 0 ? 'Drawn from the recipe finished shape. ' : 'Not a recipe dish. ') + 음식프롬프트(음식, { 죽임: 인자.includes('--죽'), 다짐임: 인자.includes('--다짐'), 밥임: 인자.includes('--밥'), 국임: 인자.includes('--국'), 데침임: 인자.includes('--데침'), 나물임: 인자.includes('--나물'), 김밥임: 인자.includes('--김밥'), 소면임: 인자.includes('--소면'), 면임: 인자.includes('--면') }))
+  // 🎫 [창업자 12/02 「완성이미지 확인하고 부합하는 그림」·「내 지시가 없어도 완벽하게」] 레시피 그림은 그림뽑기.mjs 로만(썸네일 확인·그릇·참고·발급) · 여기는 «레시피 아닌» 음식만 발급
+  if (레i >= 0) { console.error('⛔ 레시피 그림은 node hankki/scripts/그림뽑기.mjs --레시피 <이름> 로 (완성 이미지 확인 · 그릇·참고 자동 · 발급)'); process.exit(2) }
+  const 나온 = 'Not a recipe dish. ' + 음식프롬프트(음식, { 죽임: 인자.includes('--죽'), 다짐임: 인자.includes('--다짐'), 밥임: 인자.includes('--밥'), 국임: 인자.includes('--국'), 데침임: 인자.includes('--데침'), 나물임: 인자.includes('--나물'), 김밥임: 인자.includes('--김밥'), 소면임: 인자.includes('--소면'), 면임: 인자.includes('--면') })
+  const { createHash } = await import('node:crypto')
+  const { appendFileSync } = await import('node:fs')
+  appendFileSync('/tmp/그림뽑기-발급.txt', JSON.stringify({ 때: Date.now(), id: '레시피아님:' + 아님, 해시: createHash('sha1').update(나온.normalize('NFC').replace(/\s+/g, ' ').trim()).digest('hex'), 참고: null }) + '\n')
+  console.log(나온)
 }
