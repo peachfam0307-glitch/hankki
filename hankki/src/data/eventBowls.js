@@ -38,6 +38,7 @@ export const 이벤트그릇 = {
       'basic-haemul-oil-pasta': 1, // 해물오일파스타
       'basic-bibim-gim-guksu': 1, // 비빔김국수
       'basic-samchi-ganjang-jorim': 1, // 삼치 간장조림
+      'basic-gaji-gangjeong': 1, // 가지강정 — 12/21 한끼 레시피 · 분홍 오벌 (창업자 12/03 「그럼 이대로 가」)
       'basic-sogogi-mechurial-jorim': 1, // 소고기메추리알조림
       'basic-chadol-yukgaejang': 1, // 초간단 육개장
       'basic-gul-baechu-guk': 1, // 굴 배춧국
