@@ -58,7 +58,7 @@ export const 열린때 = (r, i = 0) => {
 //      ⛔ savedAt 에 박으면 기간이 끝나도 통단호박이 위에 남는다(이미 깔린 폰 · 규칙 18ⓙ).
 // 🎄 [창업자 2026-11-10 「샘플정할때 나란히 고정해줘 2개」 → 「1번」(레시피 탭 목록 맨 위)] 크리스마스엔 «두 편»을 나란히.
 //   ⭐ 값이 배열이면 적힌 차례대로 1·2번째 칸 — 목록이 두 칸 격자라 둘이 한 줄에 나란히 선다.
-export const 명절맨위 = { hw: 'basic-tong-danhobak-cream-soup', xmas: ['basic-eomuk-tang', 'basic-sukiyaki'] }
+export const 명절맨위 = { hw: 'basic-tong-danhobak-cream-soup', xmas: ['basic-eomuk-tang', 'basic-sukiyaki'], newyear: 'basic-gul-maesaengi-tteokguk' }   // 🐑 [창업자 2026-12-04 「굴매생이떡국으로 하자. 샘플 레시피는 하나만」]
 /** 지금 맨 위에 서는 편들(차례대로) */
 export const 지금맨위들 = (오늘) => [].concat(명절맨위[이번명절(오늘)] || 맨위고정)
 export const 지금맨위 = (오늘) => 지금맨위들(오늘)[0]

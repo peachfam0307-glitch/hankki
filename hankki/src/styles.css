@@ -335,6 +335,23 @@ img {
 :root[data-season='xmas'][data-theme='dark'] .screen[data-tab='home'] {
   background: #90837a url('./assets/season/xmas-top-night.webp') center top / 100% auto no-repeat;
 }
+/* 🐑 [창업자 2026-12-04 확정] 새해 2027-01-01~02-28 — 청자 민트 한지(바탕 #eff1e5 · 홈 위 그러데이션) · 끝 = 한지 양 마을
+   📄 hankki/docs/새해홈테마-결정-2026-12-04.md · 다크 = 같은 결의 짙은 청자 */
+:root[data-season='newyear']:not([data-theme='dark']) {
+  --bg: #eff1e5; --nav-bg: rgba(239, 241, 229, 0.95);
+}
+:root[data-season='newyear'][data-theme='dark'] {
+  --bg: #6f7c74; --surface: #37413c; --cream: #424d47; --cream-deep: #4c5852; --frame: #2c3430;
+  --nav-bg: rgba(44, 52, 48, 0.94);
+  --today-grad: linear-gradient(135deg, #3f4a44, #353f3a); --tease: linear-gradient(100deg, #3f4a44, #353f3a); --tease-line: #56635c;
+}
+:root[data-season='newyear']:not([data-theme='dark']) .screen[data-tab='home'] {
+  background: linear-gradient(#e6ebdd 0, #ebeee0 500px, #eff1e5 1000px);
+}
+:root[data-season='newyear'][data-theme='dark'] .screen[data-tab='home'] {
+  background: linear-gradient(#5f6c64 0, #69766e 500px, #6f7c74 1000px);
+}
+:root[data-season='newyear'][data-theme='dark'] .ny-village > img { filter: brightness(.72) saturate(.9); }
 /* ❄️ 흰 점 눈 — 홈에서만 · 움직임 줄이기 설정이면 안 내린다 */
 .xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
 /* ❄️ 창업자 2026-12-02 「눈이 앱 중간까지만 와」 — 110vh 는 폰 웹뷰에서 화면보다 짧게 잡힐 수 있다 → 상자(=화면) 높이 % 로 끝까지 */

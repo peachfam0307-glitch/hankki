@@ -51,9 +51,18 @@ import xg06 from '../assets/stickers/season/xg06.webp'
 import xg07 from '../assets/stickers/season/xg07.webp'
 import xg08 from '../assets/stickers/season/xg08.webp'
 import xg09 from '../assets/stickers/season/xg09.webp'
+// 🐑 [창업자 2026-12-04 확정] 새해 — 한지 양 마을 ＋ 소품 6종(복주머니·매화·방패연·떡국·붉은조끼양·엽전)
+import newyear_village from '../assets/season/newyear-village.webp'
+import nyp01 from '../assets/stickers/season/nyp01.webp'
+import nyp02 from '../assets/stickers/season/nyp02.webp'
+import nyp03 from '../assets/stickers/season/nyp03.webp'
+import nyp04 from '../assets/stickers/season/nyp04.webp'
+import nyp05 from '../assets/stickers/season/nyp05.webp'
+import nyp06 from '../assets/stickers/season/nyp06.webp'
 
 export default {
   xmas_house, xmas_house_night,
+  newyear_village, nyp01, nyp02, nyp03, nyp04, nyp05, nyp06,
   xk_n09_03, xk_n05_02, xk_c02_01, xk_n012_02, xk_c02_05, xk_n012_03, xk_n05_05, xk_c02_02, xk_c02_03, xk_five_01,
   xg01, xg02, xg03, xg04, xg06, xg07, xg08, xg09,
   추석소품01, duo301, duo401, duo101, 거미줄02, 거미줄03,

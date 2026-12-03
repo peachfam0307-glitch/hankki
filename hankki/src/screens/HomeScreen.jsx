@@ -432,6 +432,7 @@ export default function HomeScreen() {
           ⛔ 반드시 «맨 앞»에 둔다 — 담는 칸의 자리가 통 맨 위여야 창업자가 놓은 y 가 맞는다. */}
       <SeasonDecor />
       {명절 === 'xmas' && 명절컷?.xg01 && <XmasProps 컷={명절컷} />}
+      {명절 === 'newyear' && 명절컷?.nyp01 && <XmasProps 컷={명절컷} 자리={새해자리} />}
       <div className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           {/* 곰 자리에 내 아바타를 넣었다(창업자 2026-07-29). 인사하는 곰은 '레시피' 탭으로 옮김.
@@ -872,6 +873,7 @@ export default function HomeScreen() {
 
       {/* 🎄 크리스마스 — 홈을 다 내리면 과자집 마을이 «통째로» 보인다(창업자 「과자집 전체가 다 보이게」) ＋ 흰 점 눈 */}
       {명절 === 'xmas' && 명절컷?.xmas_house && <XmasVillage 컷={명절컷} />}
+      {명절 === 'newyear' && 명절컷?.newyear_village && <div className="xmas-village ny-village" aria-hidden="true"><img src={명절컷.newyear_village} alt="" draggable={false} /></div>}
       {명절 === 'xmas' && <XmasSnow />}
 
       {/* 최근 저장 카드 길게 눌러 삭제 */}
@@ -1015,7 +1017,17 @@ const 카드자리 = [
   { 찾기: '.weekly-day', 옆: true, k: 'xg01', w: 40, dx: 6, dy: -10 },        // 이번 주 재료 「월」 바로 옆 진저맨
   { 글: '이번 주 골라 봤어요', k: 'xg08', w: 56, dx: -10, dy: -34 },                       // SNS 요리 제목 줄 오른쪽 과자집
 ]
-function XmasProps({ 컷 }) {
+// 🐑 새해 소품 6종 — 창업자 2026-12-04 「딱좋아 이렇게 가자.」(3차 시안 값 그대로 · 표 = docs/새해홈테마-결정-2026-12-04.md)
+//   ⭐ 크리스마스와 «같은 부품» — 카드·글자에 붙어 같이 굴러간다(화면 고정 ✗)
+const 새해자리 = [
+  { 찾기: '.insta-label', 모서리: '글위', k: 'nyp01', w: 57, dx: -18, dy: -74, r: 15 },   // 복주머니 — 「한끼 인스타그램」 위
+  { 찾기: '.today-label', 옆: true, k: 'nyp04', w: 56, dx: 2, dy: -12 },                  // 떡국 — 「오늘 뭐 해먹지?」 옆
+  { 글: '이번 주 테마', 모서리: '왼위', k: 'nyp02', w: 69, dx: -8, dy: -40, r: -6 },       // 매화 — 안 잘리게 안쪽
+  { 글: '이번 주 골라 봤어요', k: 'nyp03', w: 95, dx: -1, dy: -64, r: 10, 진하게: true },  // 방패연 — 「한끼 레시피」 카드 오른쪽 위(창업자 「연이랑 매화가 같은 줄」)
+  { 글: '이번 주 골라 봤어요', 모서리: '오른위', k: 'nyp05', w: 75, dx: 27, dy: 420 },     // 붉은 조끼 양
+  { 글: '최근 저장', 옆: true, k: 'nyp06', w: 70, dx: 8, dy: -34, r: -62 },                // 엽전 — 눕혀서(창업자 「더 눕혀야」)
+]
+function XmasProps({ 컷, 자리 = 카드자리 }) {
   const 닻 = useRef(null)
   const [잰, set잰] = useState([])
   useEffect(() => {
@@ -1023,7 +1035,7 @@ function XmasProps({ 컷 }) {
       const a = 닻.current; if (!a) return
       const ar = a.getBoundingClientRect(), sc = a.closest('.screen'); if (!sc) return
       const 나온 = []
-      for (const f of 카드자리) {
+      for (const f of 자리) {
         const t = f.찾기 ? sc.querySelector(f.찾기) : [...sc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === f.글)
         if (!t) continue
         let card = t; for (let i = 0; i < 8 && card; i++) { if (card.getBoundingClientRect().width > 300) break; card = card.parentElement }
@@ -1048,7 +1060,7 @@ function XmasProps({ 컷 }) {
   return (
     <div ref={닻} aria-hidden="true" style={{ position: 'relative', height: 0, zIndex: 5 }}>
       {가장자리.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.x + '%', top: f.y, width: f.w, transform: `rotate(${f.r}deg)` }} />)}
-      {잰.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.left, top: f.top, width: f.w, zIndex: 6, transform: f.r ? `rotate(${f.r}deg)` : undefined }} />)}
+      {잰.map((f) => <img key={f.k} src={컷[f.k]} alt="" draggable={false} style={{ ...그림, left: f.left, top: f.top, width: f.w, zIndex: 6, transform: f.r ? `rotate(${f.r}deg)` : undefined, ...(f.진하게 ? { filter: 'drop-shadow(0 3px 5px rgba(60,40,20,.35))' } : null) }} />)}
     </div>
   )
 }
