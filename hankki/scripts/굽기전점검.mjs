@@ -52,7 +52,10 @@ for (const m of W.matchAll(/ids:\s*\[([^\]]*)\]/g)) for (const id of [...m[1].ma
   const 칸 = [...W.matchAll(/from: '(\d{4}-\d\d-\d\d)', title: '([^']*)'[\s\S]*?ids: \[([^\]]*)\]/g)].map((m) => ({ from: m[1], title: m[2], ids: [...m[3].matchAll(/'([^']+)'/g)].map((x) => x[1]) }))
   for (const k of 칸.filter((k) => k.from >= 오늘)) {
     const 밖 = 편들.filter((r) => r.from === k.from && !k.ids.includes(r.id) && !new RegExp(`id: '${r.id}'[\\s\\S]{0,400}?theme:`).test(B))
-    if (밖.length) 알림.push(`${k.from} 홈 「이번 주 재료 · ${k.title}」 칸 밖에 그날 새로 여는 편: ${밖.map((r) => r.title).join(', ')} — 칸에 넣을지 창업자에게`)
+    // 🔧 [2026-12-03 창업자 「꼬막이 제목인데 무생채 무나물이 들어가는거야?」·「ㅇㅋ 고쳐」] 칸 밖 편은 홈 「한끼 레시피」 칸(weekly.js hankkiPickNow · 4자리)이
+    //    먼저 세운다(12/02 창업자 「2」) → 4편까지는 홈에 보이니 알리지 않는다. 넘친 것만 «홈에서 안 보임»으로 알린다.
+    const 한끼칸 = 4
+    if (밖.length > 한끼칸) 알림.push(`${k.from} 그날 새로 여는 편 중 「이번 주 재료 · ${k.title}」 칸과 「한끼 레시피」 칸(${한끼칸}자리) 둘 다에 못 들어가 홈에서 안 보이는 편: ${밖.slice(한끼칸).map((r) => r.title).join(', ')} — 창업자에게`)
   }
 }
 // ⑤ 그림뽑기 장부 = 뽑아 확정한 편이 레시피 아이콘으로 들어갔나(장부에 있는데 레시피 아이콘이 없으면)
