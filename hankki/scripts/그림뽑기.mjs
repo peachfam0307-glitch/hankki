@@ -35,7 +35,8 @@ const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식
   양사발: { id: '521ca3ce-68c7-4e92-8f5d-e099faf3aa09', 말: 'pale sky-blue round porcelain bowl with two cute white baby lambs in smooth relief on the outer wall' },
   양오벌: { id: '5ea0b7fd-d9f2-4435-a372-9e3a85f8d5ce', 말: 'pale blush-pink oval porcelain platter with one cute sleeping white baby lamb in smooth relief at one end of the rim' },
   양붓: { id: 'ef232e51-9187-4b2f-ac01-953f4c5d7fc7', 말: 'white porcelain bowl with three cute baby lambs hand-painted in soft blue lines on the inner wall and a thin blue rim line' },
-  양접시: { id: 'fdf1a84a-9db9-4ac3-b6bc-4124b9efe6bc', 말: 'cream round porcelain plate with a thin muted gold rim and three small cute white baby lambs in smooth relief on the rim' },
+  // 🔁 12/03 창업자 「양 크기를 좀 작게」→「조금더 귀엽게」→「이게 더 귀엽다」 = aea8b7c6(옛 fdf1a84a)
+  양접시: { id: 'aea8b7c6-8512-479c-8a39-5a9bd42c4780', 말: 'cream round porcelain plate with a thin muted gold rim and three tiny chubby round cute white baby lambs with sleepy smiling faces and rosy cheeks in smooth relief on the flat rim' },
 }
 const 밥참고 = '7c3791d1-b50c-4ddd-92fe-2f18db817c1d'   // 11/26 유부주먹비빔밥 2판(창업자 「2번 밥알이 제일 덜ai같아」) · ⛔ 실사 밥 사진 ✗
 // 🍳 [창업자 2026-12-03 「계란볶음밥 참고로 3판 뽑아」] 볶음밥은 흰 밥 참고로 뽑으면 알알이 구슬(솔방울·오징어)이 됐다 → 11/29 확정 계란볶음밥(「나쁘지않아」)을 밥 참고로

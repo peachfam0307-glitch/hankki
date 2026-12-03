@@ -122,7 +122,11 @@ export const 이벤트그릇 = {
     레시피: {
       'basic-danbaek-gan-jjajang': 1, // 짜파게티 간짜장(양붓 · n3180)
       'basic-leekumkee-pineapple-bokkeumbap': 1, // 파인애플 볶음밥(양오벌 · n3181)
-      'basic-bbangi-diet-cheesecake': 1, // 다이어트 치즈케이크(양접시 · n3182)
+      'basic-bbangi-diet-cheesecake': 2, // 다이어트 치즈케이크(양접시 · n3182) · 2판 = 12/03 「양 크기 작게·귀엽게」 새 접시
+      'basic-maesaengi-gulguk-kds': 1, // 매생이굴국(양사발 · 1/4)
+      'basic-maesaengi-jeon-0cal': 1, // 매생이전(새 양접시 3판 · 1/4)
+      'basic-maesaengi-muchim-yir': 1, // 매생이무침(양오벌 4판 · 고명 뺌 · 1/4)
+      'basic-maesaengi-juk-kds': 1, // 매생이죽(양붓 · 1/4)
       'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
     },
   },
