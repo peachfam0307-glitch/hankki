@@ -102,6 +102,19 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/food-prompt-guard.py"
+          },
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/jeongbon-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__Higgsfield__generate_video.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/jeongbon-guard.py"
           }
         ]
       }
