@@ -339,6 +339,11 @@ img {
    📄 hankki/docs/새해홈테마-결정-2026-12-04.md · 다크 = 같은 결의 짙은 청자 */
 :root[data-season='newyear']:not([data-theme='dark']) {
   --bg: #eff1e5; --nav-bg: rgba(239, 241, 229, 0.95);
+  /* 🐑 [창업자 2026-12-04 「기본테마에서 살구색박스 다른색으로 바꿀수있어?」] 살구 상자 → 한지·청자 결 */
+  --brown: #4f7566; /* 🐑 「살구색 버튼이랑 청색이랑 안어울려」 → 짙은 청자 */
+  --gift: #c4473a; /* 🐑 「포인트되게 해줘예쁘게」 — 「새로」 딱지 = 복주머니 빨강 */
+  --cream: #e6ecdf; --cream-deep: #d9e3d3; --sand: #b7c6b2; --line: #e2e8da; --frame: #e5e9da;
+  --today-grad: linear-gradient(135deg, #fbfcf7, #f2f5eb); --thumb: linear-gradient(160deg, #ffffff, #f2f5ec);
 }
 :root[data-season='newyear'][data-theme='dark'] {
   --bg: #6f7c74; --surface: #37413c; --cream: #424d47; --cream-deep: #4c5852; --frame: #2c3430;
@@ -351,6 +356,7 @@ img {
 :root[data-season='newyear'][data-theme='dark'] .screen[data-tab='home'] {
   background: linear-gradient(#5f6c64 0, #69766e 500px, #6f7c74 1000px);
 }
+:root[data-season='newyear'] .nav-import-circle { background: linear-gradient(160deg, #d65a4b, #b8382d); box-shadow: 0 5px 14px rgba(184, 56, 45, .35), inset 0 0 0 2px rgba(255, 236, 200, .55); }
 :root[data-season='newyear'][data-theme='dark'] .ny-village > img { filter: brightness(.72) saturate(.9); }
 /* ❄️ 흰 점 눈 — 홈에서만 · 움직임 줄이기 설정이면 안 내린다 */
 .xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
