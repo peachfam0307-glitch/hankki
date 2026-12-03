@@ -33,7 +33,7 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:'J
 #창{position:absolute;left:110px;top:420px;width:860px;height:1100px;border-radius:430px 430px 26px 26px;background:${C.틀};padding:34px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 #창 .유리{position:absolute;inset:34px;border-radius:400px 400px 12px 12px;overflow:hidden;background:radial-gradient(circle at 50% 70%,${C.빛},#F3B56C 60%,#C9814A)}
 #창 .살{position:absolute;background:${C.틀2}}
-#창 .서{position:absolute;inset:0;background:rgba(226,236,248,.9)}
+#창 .서{position:absolute;inset:0;backdrop-filter:blur(16px) saturate(.8) brightness(1.08);background:radial-gradient(ellipse at 50% 45%,rgba(240,246,252,.28) 0,rgba(240,246,252,.45) 55%,rgba(250,252,255,.8) 100%);box-shadow:inset 0 0 60px rgba(255,255,255,.7)}
 #창 .턱{position:absolute;left:-40px;right:-40px;bottom:-40px;height:60px;border-radius:14px;background:${C.틀2}}
 .장식{position:absolute}
 #덮{position:absolute;inset:0;background:rgba(10,16,32,.5);opacity:0}
@@ -43,14 +43,14 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:'J
 #큰 .안{position:relative;width:100%;height:100%;border-radius:370px 370px 14px 14px;overflow:hidden;background:#FFFBF4;display:flex;flex-direction:column;align-items:center}
 #큰 .위{margin-top:170px;font-size:36px;color:#4D6A99}#큰 img{width:600px;height:470px;object-fit:contain;margin-top:6px}
 #큰 .이름{font-size:62px;color:${C.잉크};padding:0 30px;text-align:center;line-height:1.1}#큰 .번{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:30px;color:#B9A58C}
-#큰 .서{position:absolute;inset:0;background:rgba(222,233,247,.94)}
+#큰 .서{position:absolute;inset:0;backdrop-filter:blur(16px) saturate(.8) brightness(1.08);background:radial-gradient(ellipse at 50% 45%,rgba(240,246,252,.28) 0,rgba(240,246,252,.45) 55%,rgba(250,252,255,.8) 100%);box-shadow:inset 0 0 60px rgba(255,255,255,.7)}
 #모음{position:absolute;left:60px;right:60px;top:430px;height:1200px;opacity:0}
 #모음 .위{margin:0 auto;width:max-content;padding:14px 44px;border-radius:999px;background:rgba(236,243,252,.96);font-size:46px;color:#C8432F}
 #모음 .칸{position:absolute;width:465px;height:340px;border-radius:22px;background:#FFFBF4;border:14px solid ${C.틀};overflow:hidden}
 #모음 .칸 img{position:absolute;left:50%;top:16px;transform:translateX(-50%);height:200px;max-width:390px;object-fit:contain}
 #모음 .칸 .이름{position:absolute;left:10px;right:10px;bottom:42px;text-align:center;font-size:36px;line-height:1.05;color:${C.잉크}}
 #모음 .칸 .작{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:26px;color:#4D6A99}
-#모음 .칸 .서{position:absolute;inset:0;background:rgba(222,233,247,.94)}
+#모음 .칸 .서{position:absolute;inset:0;backdrop-filter:blur(16px) saturate(.8) brightness(1.08);background:radial-gradient(ellipse at 50% 45%,rgba(240,246,252,.28) 0,rgba(240,246,252,.45) 55%,rgba(250,252,255,.8) 100%);box-shadow:inset 0 0 60px rgba(255,255,255,.7)}
 #끝{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center;background:linear-gradient(${C.밤},${C.밤2})}
 #끝 img.앱{width:260px;height:260px;border-radius:58px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 #끝 .큰{font-size:92px;margin-top:40px}#끝 .작{font-size:48px;color:${C.금};margin-top:16px}#끝 .스{font-size:40px;margin-top:40px;opacity:.9}
