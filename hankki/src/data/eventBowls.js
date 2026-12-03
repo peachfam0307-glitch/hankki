@@ -72,7 +72,6 @@ export const 이벤트그릇 = {
       'basic-eomuk-tang': 1, // 어묵탕
       'basic-sukiyaki': 1, // 스키야키
       // ➕ 2026-11-29 12월 새 편 28장(12/7~12/18 · 창업자 판정 · 집에서 만드는 시오콘부 뺌)
-      'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개
       'basic-phyllo-choco-ribbon': 1, // 1분 리본 초코 페스츄리
       'basic-phyllo-jambon-cheese': 1, // 필로 잠봉 치즈 계란구이
       'basic-phyllo-sausage-roll': 1, // 필로 소세지빵
@@ -127,6 +126,7 @@ export const 이벤트그릇 = {
       'basic-maesaengi-jeon-0cal': 1, // 매생이전(새 양접시 3판 · 1/4)
       'basic-maesaengi-muchim-yir': 1, // 매생이무침(양오벌 4판 · 고명 뺌 · 1/4)
       'basic-maesaengi-juk-kds': 1, // 매생이죽(양붓 · 1/4)
+      'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개(양붓 · 1/11 · 창업자 12/03 「1월이니까 양그릇으로」 · 크리스마스 그릇에서 옮김)
       'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
     },
   },

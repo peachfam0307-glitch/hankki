@@ -19,7 +19,7 @@ for (const m of B.matchAll(/\n *\{\n([\s\S]*?)\n  \},?/g)) {
 }
 const 있는id = new Set(편들.map((r) => r.id))
 // 🐑 2026-12-03 1월 양 그릇(newyear) 추가 — 그림 폴더가 이벤트마다 따로다
-const 이벤트폴더 = ['xmas', 'newyear']
+const 이벤트폴더 = ['newyear', 'xmas']   // 새 이벤트 먼저(그릇을 옮긴 편은 새 폴더 그림이 맞다 · 12/03 동태찌개)
 const 이벤트그림 = (id) => 이벤트폴더.map((k) => `public/ev/${k}/${id}.webp`).find((p) => existsSync(뿌리 + p))
 const 그릇표 = Object.fromEntries([...E.matchAll(/'(basic-[^']+)':\s*(\d+)/g)].map((m) => [m[1], +m[2]]))
 
