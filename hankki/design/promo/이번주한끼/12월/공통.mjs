@@ -23,6 +23,8 @@ export async function 주목록(월) {
   const now = new Date(월 + 'T12:00:00+09:00'), 일 = 더(월, 6)
   const 재 = W.weeklyNow(L, now), 이번 = W.thisWeekNow(L, now)
   const 그림 = (r) => {
+    const n = join(DATA, `public/ev/newyear/${r.id}.webp`)   // 🐑 1/1부터 열리는 편 = 새해 양 그릇
+    if (r.from >= '2027-01-01' && existsSync(n)) return { src: 그림파일(n), 새해: true }
     const x = join(DATA, `public/ev/xmas/${r.id}.webp`)
     if (existsSync(x)) return { src: 그림파일(x), 크리스마스: true }
     const p = join(DATA, `src/assets/stickers/photo/${r.icon}.png`)
