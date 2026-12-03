@@ -347,7 +347,7 @@ img {
 }
 :root[data-season='newyear'][data-theme='dark'] {
   --bg: #6f7c74; --surface: #37413c; --cream: #424d47; --cream-deep: #4c5852; --frame: #2c3430;
-  --nav-bg: rgba(44, 52, 48, 0.94);
+  --nav-bg: rgba(44, 52, 48, 0.94); --gift: #d0564a; /* 🐑 다크도 「새로」 딱지 = 복주머니 빨강(창업자 「그러자」) */
   --today-grad: linear-gradient(135deg, #3f4a44, #353f3a); --tease: linear-gradient(100deg, #3f4a44, #353f3a); --tease-line: #56635c;
 }
 :root[data-season='newyear']:not([data-theme='dark']) .screen[data-tab='home'] {
