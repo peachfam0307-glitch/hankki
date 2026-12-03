@@ -107,8 +107,8 @@ export const 탭컷 = {
   cs: { rec: 'cs_b02', log: 'duo101', shop: 'hb09', fridge: 'hb12', brag: 'duo301' },
   hw: { rec: 'hw_02', log: 'hw_09', shop: 'hw_15', fridge: 'hw_03', brag: 'hw_06' },   // ✏️ shop hw_13 → hw_15 (창업자 2026-09-29 20:12)
   // 🎄 [창업자 2026-11-09 「탭 컷도 이대로」] 레시피 xn09_03 · 일기 xn05_02 · 장보기 xc02_01 · 냉장고 xn012_02 · 레꾸자랑 xc02_05
-  // 🐑 새해 = 추석 한복 컷 그대로(한복이라 설날에도 맞다)
-  newyear: { rec: 'cs_b02', log: 'duo101', shop: 'hb09', fridge: 'hb12', brag: 'duo301' },
+  // 🐑 [창업자 2026-12-04 「탭화면이랑 제목옆에 애들 한복컷 넣어야지」] 새로 확정한 한복 컷 — 다섯 친구가 다 나온다
+  newyear: { rec: 'nyc_karong', log: 'nyc_gom_tteok', shop: 'nyc_ppyomi', fridge: 'nyc_kkobi', brag: 'nyc_duo_sebae' },
   xmas: { rec: 'xk_n09_03', log: 'xk_n05_02', shop: 'xk_c02_01', fridge: 'xk_n012_02', brag: 'xk_c02_05' },
 }
 // 🎄 철마다 키움·내림이 다르면 여기 — 크리스마스 탭은 ×1.6 · 아래 4px (시안 `탭시안.cjs` SCALE 1.6 그대로)
@@ -127,7 +127,7 @@ export const 홈컷 = {
   hw: { 소식: 'hw_16', 다음: 'hw_11' },
   // 🎄 [창업자 2026-11-09 「한끼소식에 꼬르곰 아래로 조금 내리고 크기도 살짝 더 키우자 펭펭도」 → 「펭펭은 살짝 아래로」] ×1.4 · 소식 6px · 다음 5px 아래 (크기·여백 = styles.css)
   xmas: { 소식: 'xk_n012_03', 다음: 'xk_n05_05' },
-  newyear: { 소식: '한복곰', 다음: '한복펭' },
+  newyear: { 소식: 'nyc_gom_yang', 다음: 'nyc_peng_bok' },
 }
 
 // 🧒 「이번 주 제철 · 월」 줄에 «박아» 앉는 컷 — 카드가 굴러가면 같이 굴러간다.
