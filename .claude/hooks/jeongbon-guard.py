@@ -27,6 +27,13 @@ def 훑기(o):
 나쁜 = [m for m in 미디어 if m in 폐기]
 if 나쁜:
     print('⛔⛔ 폐기된 정본을 참고로 넣었다: ' + ', '.join(f'{m} ({j["폐기"][m]})' for m in 나쁜) + '\n👉 node hankki/scripts/정본.mjs 로 허용 id 를 보고 바꾼다', file=sys.stderr); sys.exit(2)
+# ③ 캐릭터별 규격(정본.json 「캐릭터」) — 그 이름이 프롬프트에 있으면 필수 참고 그림 하나 이상 + 필수 문장 «그대로»
+for 누구, c in (j.get('캐릭터') or {}).items():
+    if any(누구 in p for p in 프롬):
+        if not any(m in c['필수참고'] for m in 미디어):
+            print(f'⛔ {누구} 그림인데 {누구} 원본 참고 그림이 없다 → node hankki/scripts/캐릭터프롬프트.mjs {누구} "<옷>" "<장면>"', file=sys.stderr); sys.exit(2)
+        if not any(c['필수문장'] in p for p in 프롬):
+            print(f'⛔ {누구} 확정 문장이 빠졌거나 바뀌었다(창업자 2026-12-04 「프롬프트에 박아둬 정확하게」) → node hankki/scripts/캐릭터프롬프트.mjs 로 찍은 것 그대로', file=sys.stderr); sys.exit(2)
 if any(이름.search(p) for p in 프롬) and not any(m in 허용 for m in 미디어):
     print('⛔ 캐릭터 그림인데 정본 참고 그림이 없다 (절대원칙 · 창업자 2026-12-04)\n👉 node hankki/scripts/정본.mjs 의 허용 id 를 image_references 에 넣는다', file=sys.stderr); sys.exit(2)
 sys.exit(0)
