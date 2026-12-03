@@ -113,6 +113,19 @@ export const 이벤트그릇 = {
       'basic-yunmom-lemon-ganjang-oi': 1, // 레몬간장오이(2026-12-03 · n3179)
     },
   },
+  // 🐑 2027 정미년(양띠) 1월 그릇 — 창업자 2026-12-03 「양띠 괜찮은데」·「1번으로하자」(하늘색 사발·분홍 오벌·흰 붓그림 사발·크림 접시)
+  //    그림 = public/ev/newyear/<id>.webp · 1월 편은 이 그릇 한 장만(흰 짝판 없음)
+  newyear: {
+    이름: '새해 양 그릇',
+    열쇠: '새해그릇',
+    from: '2027-01-01',
+    레시피: {
+      'basic-danbaek-gan-jjajang': 1, // 짜파게티 간짜장(양붓 · n3180)
+      'basic-leekumkee-pineapple-bokkeumbap': 1, // 파인애플 볶음밥(양오벌 · n3181)
+      'basic-bbangi-diet-cheesecake': 1, // 다이어트 치즈케이크(양접시 · n3182)
+      'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
+    },
+  },
 }
 
 // 이 레시피에 고를 수 있는 이벤트 그릇(열쇠가 열린 것만) — 없으면 []

@@ -18,6 +18,9 @@ for (const m of B.matchAll(/\n *\{\n([\s\S]*?)\n  \},?/g)) {
   if (g('id')) 편들.push({ id: g('id'), title: g('title'), from: g('from') || '', icon: g('icon') })
 }
 const 있는id = new Set(편들.map((r) => r.id))
+// 🐑 2026-12-03 1월 양 그릇(newyear) 추가 — 그림 폴더가 이벤트마다 따로다
+const 이벤트폴더 = ['xmas', 'newyear']
+const 이벤트그림 = (id) => 이벤트폴더.map((k) => `public/ev/${k}/${id}.webp`).find((p) => existsSync(뿌리 + p))
 const 그릇표 = Object.fromEntries([...E.matchAll(/'(basic-[^']+)':\s*(\d+)/g)].map((m) => [m[1], +m[2]]))
 
 // ① 같은 이름으로 덮어쓴 이벤트 그릇 그림 → 판 번호가 1 이하면 폰 캐시가 옛 그림을 낸다
@@ -30,7 +33,7 @@ for (const f of new Set(덮음)) {
 // ② 그릇표의 레시피 = 레시피가 있고 그림 파일이 있나
 for (const id of Object.keys(그릇표)) {
   if (!있는id.has(id)) 막음.push(`크리스마스 그릇표에 «${id}» 가 있는데 레시피가 없다(뺀 편이면 표에서도 뺀다)`)
-  if (!existsSync(`${뿌리}public/ev/xmas/${id}.webp`)) 막음.push(`크리스마스 그림 파일 없음: public/ev/xmas/${id}.webp`)
+  if (!이벤트그림(id)) 막음.push(`이벤트 그릇 그림 파일 없음: public/ev/(${이벤트폴더.join('|')})/${id}.webp`)
 }
 // ③ 앞으로 열릴 편 = 아이콘 파일·비율·이름 · 12월 편은 크리스마스 그릇
 for (const r of 편들.filter((r) => r.from >= 오늘)) {
@@ -66,7 +69,7 @@ if (existsSync(뿌리 + 'docs/그림뽑기-장부.jsonl')) for (const l of 읽('
   try { const x = JSON.parse(l); if (x.판정 === '보류') continue; /* 창업자가 미룬 판(12/03 1월 편) */ const r =편들.find((p) => p.id === x.id); if (!r) 알림.push(`그림 장부에 있는데 레시피가 없다: ${x.제목}(뺀 편이면 무시)`); else if (!r.icon) 막음.push(`그림 뽑았는데 아이콘 연결 안 됨: ${x.제목}`); else { const 갈래 = x.그릇 === '흰' ? '흰' : '크'; const k = x.id + '|' + 갈래; if (!마지막판[k] || 마지막판[k].날 < x.날) 마지막판[k] = { ...x, 갈래, icon: r.icon } } } catch {}
 }
 for (const x of Object.values(마지막판)) {
-  const p = x.갈래 === '흰' ? `src/assets/stickers/photo/${x.icon}.png` : `public/ev/xmas/${x.id}.webp`
+  const p = x.갈래 === '흰' ? `src/assets/stickers/photo/${x.icon}.png` : (이벤트그림(x.id) || `public/ev/xmas/${x.id}.webp`)
   if (!existsSync(뿌리 + p)) { 막음.push(`뽑은 그림이 앱에 없다: ${x.제목}(${x.그릇} ${x.판}판) → ${p}`); continue }
   if (파일때(p) < Date.parse(x.날)) 막음.push(`뽑은 그림을 앱에 안 넣었다: ${x.제목} — ${x.그릇} ${x.판}판(${x.날.slice(0, 16)})보다 ${p} 가 옛날 것`)
 }
