@@ -74,8 +74,9 @@ const 그림=${JSON.stringify(편들.map((p) => p.src))}
 const 눈=${JSON.stringify(눈)}
 // 손으로 닦은 자국 = 지그재그로 지나가는 동그라미들(마스크)
 const 닦기=(el,q,w,h)=>{if(q<=0){el.style.webkitMaskImage='none';el.style.opacity=1;return}if(q>=1){el.style.opacity=0;return}el.style.opacity=1
- const n=14,구멍=[];for(let k=0;k<n*q;k++){const a=k/n,x=(a*5%1<.5?a*5%1*2:2-a*5%1*2)*w,y=a*h;구멍.push('radial-gradient(circle at '+x.toFixed(0)+'px '+y.toFixed(0)+'px,#000 0,#000 '+(w*0.22).toFixed(0)+'px,transparent '+(w*0.3).toFixed(0)+'px)')}
- const m=구멍.join(',')+',linear-gradient(transparent,transparent)';el.style.webkitMaskImage=m;el.style.webkitMaskComposite='xor';el.style.maskComposite='exclude'}
+ const n=14,구멍=[];for(let k=0;k<n*q;k++){const a=k/n,x=(a*5%1<.5?a*5%1*2:2-a*5%1*2)*w,y=a*h;구멍.push('radial-gradient(circle at '+x.toFixed(0)+'px '+y.toFixed(0)+'px,transparent 0,transparent '+(w*0.22).toFixed(0)+'px,#000 '+(w*0.3).toFixed(0)+'px)')}
+ if(!구멍.length){el.style.webkitMaskImage='none';return}
+ const m=구멍.join(',');el.style.webkitMaskImage=m;el.style.webkitMaskComposite='source-in';el.style.maskComposite='intersect'}
 window.render=(t)=>{
  const s=장면.find(x=>t>=x.s&&t<x.s+x.d)||장면[장면.length-1],p=(t-s.s)/s.d
  눈.forEach((n,i)=>{const e=$('눈'+i);e.style.left=(n.x+Math.sin(t*1.3+i)*18)+'px';e.style.top=((n.y+t*n.v)%1960-20)+'px'})
