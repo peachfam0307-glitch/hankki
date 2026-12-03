@@ -113,7 +113,8 @@ const 짝 = 값('--짝')   // 🤝 12월 레시피의 «흰 그릇 짝판»(앱 
 if (십이월 && (!그릇 || 그릇 === '흰') && !짝) { console.error(`⛔ 12월 레시피 = 크리스마스 그릇에 «처음부터» (창업자 11/29 「크레딧 낭비하지말고 바로 뽑지말고 크리스마스 그릇에」) → --그릇 ${Object.keys(그릇들).join('|')}  (국·탕=국 · 볶음·전·구이=오벌 · 밥·면=진저/호랑 · 음식 색에 맞게)`); process.exit(2) }
 if (그릇 !== '흰' && !그릇들[그릇]) { console.error(`⛔ 그릇 = ${Object.keys(그릇들).join('|')}|흰`); process.exit(1) }
 // 🔧 [감사 8] 뽑는법 5번 「국·탕 = 국그릇」 — 국물 요리는 국그릇, 국물 없는 요리는 국그릇 ✗ (나머지는 창업자 「색감에 맞게 네가 골라서」)
-const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프)$/.test(r.title)
+// 술밥 = 찌개를 밥에 얹는 요리지만 그림은 찌개만(12/03 차돌된장술밥 썸네일) → 국물로 본다
+const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프|술밥)$/.test(r.title)
 // 1월 = 양사발·양붓(깊은 사발)이 국그릇 몫
 if (그릇 !== '흰' && 국물 && !['국', '양사발', '양붓'].includes(그릇)) { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 if (그릇 === '국' && !국물) { console.error('⛔ 국그릇은 국물 요리만 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
@@ -122,7 +123,7 @@ if (그릇 !== '흰' && 최근.length === 3 && 최근.every((g) => g === 그릇)
 
 // ④ 참고 그림 + 프롬프트
 const 낮 = (음식 + ' ' + r.title).toLowerCase()
-const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮)
+const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮) && !/술밥$/.test(r.title)
 // 🔧 [감사 9] 면 참고 사진 3장 = 창업자 «실사 파스타» → 파스타·우동·라면류에만(소면·잡채·냉면에 파스타 사진 ✗)
 const 면임 = /pasta|spaghetti|fettuccine|udon|ramen|파스타|우동|라면/.test(낮) && !/somen|소면|국수|잡채|냉면/.test(낮)
 const 참고 = []
