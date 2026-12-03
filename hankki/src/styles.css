@@ -356,6 +356,8 @@ img {
 :root[data-season='newyear'][data-theme='dark'] .screen[data-tab='home'] {
   background: linear-gradient(#5f6c64 0, #69766e 500px, #6f7c74 1000px);
 }
+:root[data-season='newyear'] .news-gom { width: auto !important; height: 70px !important; margin: -6px 0 -18px; }   /* 🐑 창업자 「양들고있는 꼬르곰 너무 작아」 */
+:root[data-season='newyear'] .next-peng { width: auto; height: 50px; margin: -4px 0 -10px; }
 :root[data-season='newyear'] .nav-import-circle { background: linear-gradient(160deg, #d65a4b, #b8382d); box-shadow: 0 5px 14px rgba(184, 56, 45, .35), inset 0 0 0 2px rgba(255, 236, 200, .55); }
 :root[data-season='newyear'][data-theme='dark'] .ny-village > img { filter: brightness(.72) saturate(.9); }
 /* ❄️ 흰 점 눈 — 홈에서만 · 움직임 줄이기 설정이면 안 내린다 */
