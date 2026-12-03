@@ -230,14 +230,15 @@ export const WEEKLY = [
   },
   {
     from: '2026-12-07', title: '연말 파스타', kicker: KICKER_SPECIAL,
-    why: '연말엔 파스타 한 접시가 어울려요. 오일과 국물, 두 가지로.',
-    ids: ['basic-haemul-oil-pasta', 'basic-ttukbaegi-pasta'],
+    why: '연말엔 파스타 한 접시가 어울려요. 오일, 크림, 국물, 애호박까지 네 가지로.',   // ✏️ 문구 = 클로드 초안(4편이 되며)
+    ids: ['basic-haemul-oil-pasta', 'basic-onepan-cream-pasta', 'basic-ttukbaegi-pasta', 'basic-aehobak-saeu-pasta-mgk'],   // 🍝 창업자 2026-12-02 「파스타 칸도 4편은 열려야해」 → 원팬 크림 ＋ 애호박 새우(미뇨끼 · 「2」)
   },
   {
-    // 🐟 창업자 2026-11-23 「ㄱㄱ」 — 52주 표 「50 동태·명태」 자리를 황태로 (10/19 우리집레시피에도 나왔던 짝)
-    from: '2026-12-14', title: '황태', kicker: '이번 주 재료',
-    why: '추운 날엔 황태 한 봉이 든든해요. 끓이고 절이는 두 가지로.',
-    ids: ['basic-hwangtae-guk', 'basic-hwangtae-jangajji'],
+    // 🦪 창업자 2026-12-02 「그래」 — 12/14 칸 황태 → 그날 새로 여는 굴 4편(홍합·꼬막 주와 같은 모양) (문구 = 클로드 초안)
+    //   옛 칸 = 황태(창업자 2026-11-23 「ㄱㄱ」 · 황태국·황태장아찌는 10/19 에 이미 열려 앱에 그대로 있다)
+    from: '2026-12-14', title: '굴', kicker: '이번 주 재료',
+    why: '굴은 찬 바람 불 때 제일 통통하고 달아요. 끓이고 부치고 짓고 무치는 네 가지로.',
+    ids: ['basic-gul-baechu-guk', 'basic-gim-gul-jeon', 'basic-gul-sotbap', 'basic-gul-muchim-jhy'],
   },
   {
     // 🦪 창업자 2026-12-02 「4편넣어도돼」→「아니 홍합4편」·「꼬막은 다음주에」·「홍합술찜 파스타 빼고 술찜만」 (문구 = 클로드 초안)
@@ -559,6 +560,9 @@ export const hankkiPickNow = (recipes = [], now = new Date(), 뺄것 = [], k = 4
   if (!n) return null
   const 시작 = (((주번호(t) * k) % n) + n) % n
   const 고른 = [], 셈 = {}
+  // 🆕 [창업자 2026-12-02 「동태찌개는 한끼레시피 하나 빼고 넣자」·12/28 반찬 4편 「2」] 그 주 «월요일에 새로 열렸는데» 「이번 주 재료」 칸 밖인 편(테마 아님)을 먼저 세운다 — 새로 연 편이 홈에서 안 보이는 일을 막는다
+  { const [y, m, d] = t.split('-').map(Number); const 요 = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); const 월d = new Date(Date.UTC(y, m - 1, d - ((요 + 6) % 7))), 월 = [월d.getUTCFullYear(), String(월d.getUTCMonth() + 1).padStart(2, '0'), String(월d.getUTCDate()).padStart(2, '0')].join('-')
+    for (const r of byId.values()) if (고른.length < k && r.from === 월 && !r.theme && !뺌.has(r.id)) { 고른.push(r); 뺌.add(r.id) } }
   for (let i = 0; i < n && 고른.length < k; i++) {
     const r = byId.get(섞은줄[(시작 + i) % n])
     if (!r || 뺌.has(r.id)) continue

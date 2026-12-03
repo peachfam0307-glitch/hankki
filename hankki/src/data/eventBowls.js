@@ -43,7 +43,7 @@ export const 이벤트그릇 = {
       'basic-gul-baechu-guk': 1, // 굴 배춧국
       'basic-gul-sotbap': 1, // 굴솥밥
       'basic-gul-muchim-jhy': 1, // 정호영 셰프 굴무침
-      'basic-hanguksik-mapa-dubu': 1, // 한국식 마파두부
+      'basic-hanguksik-mapa-dubu': 2, // 한국식 마파두부 · 2판(12/03 새로 뽑음 · 같은 이름 덮어씀 → ?v=2)
       'basic-honghap-miyeokguk': 1, // 10분 홍합 미역국
       'basic-kkomak-muchim': 1, // 꼬막무침
       'basic-honghap-jeon': 1, // 부추 홍합전
@@ -51,6 +51,8 @@ export const 이벤트그릇 = {
       'basic-kkomak-bibimbap-paik': 1, // 백종원 꼬막비빔밥(2026-12-02 · 진저쿠키)
       'basic-kkomak-jjim-buchu': 1, // 꼬막찜 부추양념장(2026-12-02 · 핑크 오벌)
       'basic-kkomak-minari-jeon': 1,
+      'basic-aehobak-saeu-pasta-mgk': 1, // 애호박 새우 파스타(2026-12-02 · 진저쿠키 · 짧은 푸실리 2판)
+      'basic-jsnh-aehobak-pasta': 1, // 애호박 파스타(2026-12-02 · 진저쿠키 · 다이어트 12/11)
       'basic-gim-gul-jeon': 1, // 김 굴전(2026-12-02 · 진저쿠키 · 굴전 대신) // 꼬막미나리전(2026-12-02 · 호랑가시)
       'basic-honghap-tang': 1, // 포장마차 홍합탕
       'basic-albaechu-geotjeori': 1, // 알배추 겉절이
@@ -98,6 +100,17 @@ export const 이벤트그릇 = {
       'basic-ildeunggam-wolnamssam-peanut': 1, // 월남쌈 땅콩소스
       'basic-jachwi-samgyeop-gyeran-deopbap': 1, // 삼겹 계란덮밥
       'basic-mukbly-kongnamul-japchae': 1, // 콩나물잡채
+      // ➕ 2026-12-03 12/23·12/25·12/30 새 편(창업자 판정 · 크리스마스 그릇 한 장만 · 흰 짝판 없음)
+      'basic-ildeung-montecristo': 1, // 몬테크리스토 샌드위치(2026-12-03 · n3169)
+      'basic-ildeung-blueberry-sikppang': 1, // 노오븐 블루베리 식빵(2026-12-03 · n3170)
+      'basic-yoririn-shanghai-butter-tteok': 1, // 상하이 버터떡(2026-12-03 · n3171)
+      'basic-salim-ttalgi-choco-mousse': 1, // 딸기 초코 무스케이크(2026-12-03 · n3173)
+      'basic-bomhome-brownie-cookie': 1, // 브라우니 쿠키(2026-12-03 · n3174)
+      'basic-ongal-banana-pudding': 1, // 노오븐 바나나푸딩(2026-12-03 · n3175)
+      'basic-ildeung-daepa-bacon-bagel': 1, // 대파 베이컨 크림치즈 베이글(2026-12-03 · n3176)
+      'basic-dandy-banh-xeo': 1, // 라이스페이퍼 반쎄오(2026-12-03 · n3177)
+      'basic-ildeung-jijunghae-salad': 1, // 지중해식 샐러드(2026-12-03 · n3178)
+      'basic-yunmom-lemon-ganjang-oi': 1, // 레몬간장오이(2026-12-03 · n3179)
     },
   },
 }
@@ -121,6 +134,7 @@ export const 이벤트그릇주소 = (키, id) => {
 //   📮 창업자 2026-11-26 19:38 「우선 크리스마스그릇으로 보였음좋겠고」
 export const 지금그릇 = (r) => {
   if (!r) return ''
-  if (typeof r.bowl === 'string') return r.bowl
+  // 🚫 2026-12-03 「흰그릇으로 돌아가지않고 이벤트 그릇은 그릇채로 쓰도록」 — 예전에 고른 흰 그릇('')은 무시한다(바꾸기 단추도 뺐다)
+  if (typeof r.bowl === 'string' && r.bowl) return r.bowl
   return 고를그릇(r.id)[0]?.키 || ''
 }
