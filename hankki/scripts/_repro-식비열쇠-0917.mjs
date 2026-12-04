@@ -35,6 +35,7 @@ const c1 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: '
 await c1.addInitScript((keys) => { try { localStorage.setItem('hankki:nudge:cloudgate', '1'); keys.forEach((k) => localStorage.setItem(k, '1')) } catch { /* noop */ } }, Object.values(COACH))
 let p = await 열기('http://127.0.0.1:4539/hankki/', c1)
 본다('유저 화면에도 식비 칸이 있다', await p.locator('.segment .seg').filter({ hasText: '가계부' }).count() === 1)
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(800)   // 🧊 리스트는 장보기 탭
 await p.locator('input[aria-label="살 재료 적기"]').first().fill('두부'); await p.keyboard.press('Enter'); await p.waitForTimeout(400)
 본다('값 칸도 같이 있다', await p.locator('button[aria-label*="금액 적기"]').count() === 1)
 본다('장보기 리스트는 그대로 뜬다', await p.locator('.shop-row').count() === 1)
@@ -43,6 +44,7 @@ const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: '
 await c2.addInitScript((keys) => { try { localStorage.setItem('hankki:nudge:cloudgate', '1'); keys.forEach((k) => localStorage.setItem(k, '1')) } catch { /* noop */ } }, Object.values(COACH))
 p = await 열기('http://127.0.0.1:4539/hankki/?%EC%8B%9D%EB%B9%84=0', c2)
 본다('?식비=0 으로 끈다', await p.locator('.segment .seg').filter({ hasText: '가계부' }).count() === 0)
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(800)
 await p.locator('input[aria-label="살 재료 적기"]').first().fill('대파'); await p.keyboard.press('Enter'); await p.waitForTimeout(400)
 본다('끄면 값 칸도 없다', await p.locator('button[aria-label*="금액 적기"]').count() === 0)
 // ③ 끈 폰에서 «주소 없이» 다시 열어도 꺼져 있나

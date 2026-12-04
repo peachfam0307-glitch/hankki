@@ -134,11 +134,13 @@ await p.evaluate(() => {
 const 보낸것 = () => p.evaluate(() => window.__보낸것 || [])
 // 🎴 레꾸자랑 → 그 레시피 → 「내가 꾸민 표지 그대로」
 const 한바퀴 = async (몇번째) => {
-  await p.getByRole('button', { name: /레꾸자랑/ }).first().click()
-  await p.waitForTimeout(700)
-  await p.getByRole('button', { name: new RegExp(`${꾸민.title} 자랑하기`) }).first().click()
-  await p.waitForTimeout(500)
-  await p.getByText('내가 꾸민 표지 그대로', { exact: false }).first().click()
+  // 🧊 [2026-12-04] 레꾸자랑 탭이 빠졌다 → 유저 길 = 레시피 화면 「레시피 공유」 → 「내가 꾸민 표지로」 (같은 shareDecoratedCover 를 탄다)
+  if (!(await p.getByRole('button', { name: '친구와 레시피 공유하기' }).count())) {
+    await p.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click(); await p.waitForTimeout(900)
+    await p.getByText(꾸민.title, { exact: true }).first().click(); await p.waitForTimeout(1200)
+  }
+  await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click(); await p.waitForTimeout(500)
+  await p.getByText('내가 꾸민 표지로', { exact: false }).first().click()
   // ⏳ 표지 캡처는 몇 초 걸린다 — 「나간 것이 늘었나」로 기다린다(⛔고정 대기 금지)
   const 전 = (await 보낸것()).length
   for (let i = 0; i < 60; i++) {
@@ -224,11 +226,14 @@ const 카드한바퀴 = async (몇번째) => {
   const 공유단추 = p.getByRole('button', { name: /^공유하기$/ }).first()
   if (!(await 공유단추.count())) {
     // 아직 카드 화면이 아니면 들어간다
-    await p.getByRole('button', { name: /레꾸자랑/ }).first().click().catch(() => {})
-    await p.waitForTimeout(700)
-    await p.getByRole('button', { name: new RegExp(`${꾸민.title} 자랑하기`) }).first().click().catch(() => {})
+    // 🧊 [2026-12-04] 레꾸자랑 탭이 빠졌다 → 레시피 화면 「레시피 공유」 → 「랜덤 카드 뽑기」
+    if (!(await p.getByRole('button', { name: '친구와 레시피 공유하기' }).count())) {
+      await p.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click(); await p.waitForTimeout(900)
+      await p.getByText(꾸민.title, { exact: true }).first().click(); await p.waitForTimeout(1200)
+    }
+    await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click().catch(() => {})
     await p.waitForTimeout(500)
-    await p.getByText('랜덤 카드로 뽑기', { exact: false }).first().click().catch(() => {})
+    await p.getByText('랜덤 카드 뽑기', { exact: false }).first().click().catch(() => {})
     await p.waitForTimeout(1500)
   }
   // ⛔ 눌리지 않으면 «조용히 넘기지 않는다» — 그게 「안 나간다」로 잘못 읽힌 이유였다

@@ -46,7 +46,8 @@ async function 새판({ 폭 = 390, 높이 = 844, 심기 = null, 세션 = null } 
 const 탭 = async (p, 이름) => { await p.locator('.bottom-nav .nav-item').filter({ hasText: 이름 }).first().click({ force: true }); await p.waitForTimeout(1000) }
 const 찍 = (p, n) => p.screenshot({ path: join(밖, n + '.png'), fullPage: false })
 import { todayKST } from '../src/today.js'
-const 하루 = (n) => { const [y, m, d] = todayKST().split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10) }
+// 📅 오늘(KST)에서 n일 뒤 — 날짜 객체를 새로 만들지 않고 달력 셈만 한다(check-kst 규칙)
+const 하루 = (n) => { let [y, m, d] = todayKST().split('-').map(Number); d += n; const 달길이 = (y, m) => [31, (y % 4 === 0 && y % 100) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; while (d > 달길이(y, m)) { d -= 달길이(y, m); m++; if (m > 12) { m = 1; y++ } } return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` }
 
 // ── A. 처음 쓰는 사람(빈 냉장고·빈 가계부)
 { const { ctx, p, 오류 } = await 새판()

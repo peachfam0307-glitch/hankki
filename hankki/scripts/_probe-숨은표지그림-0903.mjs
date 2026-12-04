@@ -96,7 +96,7 @@ await p.waitForTimeout(1000)
 
 console.log('\n── 숨은 캡처 레이어가 창고 그림을 꺼내나 ──')
 // 🎴 레꾸자랑 → 그 레시피 탭 (시트가 열리면 숨은 레이어가 붙는다)
-await p.getByRole('button', { name: /레꾸자랑/ }).first().click()
+await p.evaluate(() => sessionStorage.setItem('hankki:tab', 'brag')); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2600)   // 🧊 2026-12-04 레꾸자랑 탭 빠짐 → 화면은 기억값으로 연다
 await p.waitForTimeout(700)
 await p.getByRole('button', { name: new RegExp(`${꾸민.title} 자랑하기`) }).first().click()
 await p.waitForTimeout(2500)   // 창고에서 꺼낼 시간을 넉넉히 준다

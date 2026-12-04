@@ -79,7 +79,7 @@ const 바뀐비율 = async (a, b) => page.evaluate(async ([A, B]) => {
 
 // ══ ① 자랑카드를 «진짜로» 표지에 저장한다 ══
 console.log('\n① 레꾸자랑 카드를 표지로 저장')
-await page.getByText('레꾸자랑', { exact: true }).last().click()
+await (async () => { await page.evaluate(() => sessionStorage.setItem('hankki:tab', 'brag')); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(2600) })()   /* 🧊 2026-12-04 레꾸자랑 탭 빠짐 */
 await page.waitForTimeout(1200)
 await page.locator('.grid-card button').first().click()
 await page.waitForTimeout(600)
@@ -126,7 +126,7 @@ console.log('\n①-b 카드를 올린 «뒤» 저장된 값 — 스티커는 비
     localStorage.setItem('hankki:v1', JSON.stringify(s))
   }, 카드주인.id)
   await page.goto(url); await page.waitForTimeout(1600)
-  await page.getByText('레꾸자랑', { exact: true }).last().click(); await page.waitForTimeout(1200)
+  await (async () => { await page.evaluate(() => sessionStorage.setItem('hankki:tab', 'brag')); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(2600) })()   /* 🧊 2026-12-04 레꾸자랑 탭 빠짐 */; await page.waitForTimeout(1200)
   await page.locator('.grid-card').filter({ hasText: 카드주인.title }).first().locator('button').first().click()
   await page.waitForTimeout(600)
   await page.getByText('랜덤 카드로 뽑기').click(); await page.waitForTimeout(2500)
