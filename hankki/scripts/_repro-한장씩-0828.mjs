@@ -76,11 +76,10 @@ const 눌러 = (page, 글) => page.evaluate((t) => {
 }, 글)
 
 const 자랑탭열기 = async (page) => {
-  await page.evaluate(() => {
-    const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
-    bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레꾸자랑'))?.click()
-  })
-  await page.waitForTimeout(700)
+  // 🧊 [2026-12-04] 레꾸자랑 탭이 아래 탭에서 빠졌다(화면은 남음) → 지난 탭 기억(hankki:tab)으로 연다
+  await page.evaluate(() => sessionStorage.setItem('hankki:tab', 'brag'))
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(2600)
+  await 공유흉내(page)   // 새로고침하면 흉내가 지워진다 — 다시 건다
   return page.evaluate(() => /레꾸자랑/.test(document.body.innerText || ''))
 }
 

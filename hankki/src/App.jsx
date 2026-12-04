@@ -60,7 +60,10 @@ const DiaryScreen = 조각(() => import('./screens/DiaryScreen'))
 //    ⭐ 새 화면을 안 만든다 — 달력·목록이 이미 그 화면에 있다. «어디서 시작하나»만 다르다.
 //    ⚠️ 아래 렌더에 key={tab} 이 있어 탭이 바뀌면 다시 마운트된다 → initView 가 그대로 먹는다.
 const DiaryLogScreen = () => <MyRecipesScreen initView="log" />
-const TABS = { home: HomeScreen, search: SearchScreen, myrecipes: MyRecipesScreen, log: DiaryLogScreen, shop: ShopScreen, brag: BragScreen, profile: ProfileScreen }
+// 🧊 [2026-12-04 창업자 「레꾸자랑탭을 없애고」 · 「탭 2개에 분배」] 냉장고 탭 = 장보기 화면을 mode='fridge' 로 연다(새 화면을 안 만든다)
+//    ⭐ brag 는 TABS 에 «남긴다» — 옛 링크·알림이 brag 로 와도 빈 화면이 안 되게(아래 탭바에서만 뺐다).
+const FridgeScreen = () => <ShopScreen mode="fridge" />
+const TABS = { home: HomeScreen, search: SearchScreen, myrecipes: MyRecipesScreen, log: DiaryLogScreen, shop: ShopScreen, fridge: FridgeScreen, brag: BragScreen, profile: ProfileScreen }
 
 // 홈에서 뒤로가기를 두 번 눌러 나가는 창(ms). 안드로이드 앱들이 쓰는 그 방식.
 const EXIT_WINDOW_MS = 2000

@@ -1218,8 +1218,12 @@ function reducer(state, action) {
       const nowDone = item && !item.done
       let pantry = state.pantry
       if (nowDone && item && !pantry.some((p) => p.name === item.name)) {
-        pantry = [{ id: newId(), name: item.name, icon: null, expiry: null, addedAt: Date.now() }, ...pantry]
+        // 🏷 fromShop = 「이 체크가 넣었다」 표식 — 체크를 풀 때 «이것만» 되돌리려고 붙인다(2026-12-04)
+        pantry = [{ id: newId(), name: item.name, icon: null, expiry: null, addedAt: Date.now(), fromShop: item.id }, ...pantry]
       }
+      // 🐛 [2026-12-04 시뮬레이션으로 찾음 · _sim-장보기냉장고-1204] 실수로 체크했다가 풀어도 냉장고에 남았다 → 안 산 재료가 쌓였다.
+      //   ✅ 체크를 풀면 «그 체크가 넣은» 재료만 뺀다. 원래 있던 재료·유저가 고친 재료(updatePantry 가 표식을 뗀다)는 안 건드린다.
+      if (!nowDone && item) pantry = pantry.filter((p) => p.fromShop !== item.id)
       return {
         ...state,
         shoppingList: state.shoppingList.map((i) =>
@@ -1366,7 +1370,8 @@ function reducer(state, action) {
     case 'updatePantry': {
       return {
         ...state,
-        pantry: state.pantry.map((p) => (p.id === action.id ? { ...p, ...action.patch } : p)),
+        // 🏷 유저가 고친 재료는 «내 재료»다 → fromShop 표식을 뗀다(장보기 체크를 풀어도 안 빠지게 · 2026-12-04)
+        pantry: state.pantry.map((p) => (p.id === action.id ? { ...p, ...action.patch, fromShop: undefined } : p)),
       }
     }
     case 'removePantry': {

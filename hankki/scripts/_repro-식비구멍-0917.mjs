@@ -23,8 +23,8 @@ p.on('pageerror', (e) => 오류.push(String(e)))
 p.on('console', (m) => { if (m.type() === 'error' && !/net::|ERR_TUNNEL/.test(m.text())) 오류.push(m.text()) })
 async function 치우기() { for (let i = 0; i < 12; i++) { const 것 = p.locator('.sheet-mask button, [aria-label="다음 안내 보기"], button:has-text("건너뛰기"), button:has-text("시작하기")').first(); if (await 것.count() === 0 || !(await 것.isVisible().catch(() => false))) break; try { await 것.click({ timeout: 1500 }); await p.waitForTimeout(400) } catch { break } } }
 async function 식비로() {
-  await p.locator('.bottom-nav .nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(800); await 치우기()
-  await p.locator('.segment .seg').filter({ hasText: '식비' }).first().click(); await p.waitForTimeout(600)
+  await p.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).first().click(); await p.waitForTimeout(800); await 치우기()   // 🧊 2026-12-04
+  await p.locator('.segment .seg').filter({ hasText: '가계부' }).first().click(); await p.waitForTimeout(600)
 }
 const 판 = () => p.evaluate(() => JSON.parse(localStorage.getItem('hankki:v1') || '{}'))
 
@@ -77,7 +77,7 @@ await p.keyboard.press('Escape'); await p.waitForTimeout(400)
 // ⑧-0 [2026-09-18] 「두부 1990」 한 번에 치기 — 창업자 «값을 눌러 또 금액을 적고 좀 번거로워»
 //   ⛔ 시트가 열려 있으면 뒤 화면을 못 누른다 — 먼저 닫는다(sheet-mask 가 손가락을 막는다)
 for (let i = 0; i < 4; i++) { const 막 = p.locator('.sheet-mask'); if (!(await 막.count())) break; await 막.last().click({ position: { x: 5, y: 5 } }); await p.waitForTimeout(450) }
-await p.locator('.segment .seg').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(600)
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(600); await 치우기()   // 첫 방문 안내가 덮는다
 const 담기 = p.locator('input[placeholder*="살 재료"], input[placeholder*="두부"]').first()
 // ⛔ 앞 단계에서 두부·대파는 «식비로 옮겨져» 목록에서 빠졌다 — 다시 담아야 여기서 잰다
 for (const 글 of ['두부 1990', '돼지고기 600g', '양파 3', '대파 1,500']) { await 담기.fill(글); await p.keyboard.press('Enter'); await p.waitForTimeout(400) }
@@ -100,7 +100,7 @@ d = await 판()
 await 칸.fill('두부'); await p.keyboard.press('Enter'); await p.waitForTimeout(500)
 d = await 판()
 본다('숫자를 빼고 저장하면 값이 지워진다', !(d.shoppingList || []).find((i) => i.name === '두부')?.won)
-await p.locator('.segment .seg').filter({ hasText: '식비' }).first().click(); await p.waitForTimeout(500)
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).first().click(); await p.waitForTimeout(600); await p.locator('.segment .seg').filter({ hasText: '가계부' }).first().click(); await p.waitForTimeout(500)
 
 // ⑧ 날짜 거꾸로 고르기 (까지 < 부터)
 await p.evaluate(() => {

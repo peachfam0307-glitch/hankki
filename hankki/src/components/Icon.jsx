@@ -133,6 +133,14 @@ const PATHS = {
       <circle cx="19" cy="12" r="1.3" />
     </>
   ),
+  // 🧊 냉장고 탭(2026-12-04) — 위아래 두 칸 냉장고 ＋ 손잡이
+  fridge: (
+    <>
+      <rect x="6" y="3" width="12" height="18" rx="2" />
+      <path d="M6 10h12" />
+      <path d="M9 6v2M9 13v3" />
+    </>
+  ),
   cart: (
     <>
       <path d="M4 5h2l2 11h9l2-8H7" />

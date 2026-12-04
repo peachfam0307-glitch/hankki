@@ -175,18 +175,22 @@ const 내레시피수 = async (page) => myRecipeCount(await page.evaluate(() => 
 
 // ─── ㉠ 레꾸자랑 길 ──────────────────────────────────────────
 const 자랑탭열기 = async (page) => {
-  await page.evaluate(() => {
-    const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
-    bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레꾸자랑'))?.click()
-  })
-  await page.waitForTimeout(700)
-  return page.evaluate(() => /레꾸자랑/.test(document.body.innerText || ''))
+  // 🧊 [2026-12-04] 레꾸자랑 탭이 빠졌다 → 공유의 문 = 레시피 화면 「레시피 공유」. 첫 레시피를 연다.
+  //    ⛔ 새로고침으로 옛 화면을 열지 않는다 — 이 판은 reload 금지(위 63줄) · 흉내가 지워진다
+  // 이미 레시피 화면(공유 단추가 보이는 곳)이면 그대로 쓴다 — 카드를 닫고 «돌아온» 자리가 여기다
+  if (await page.locator('button[aria-label="친구와 레시피 공유하기"]').filter({ visible: true }).count()) return true
+  for (let i = 0; i < 3 && !(await page.locator('.bottom-nav').isVisible().catch(() => false)); i++) { await page.goBack().catch(() => {}); await page.waitForTimeout(600) }
+  await page.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click(); await page.waitForTimeout(900)
+  const 꽂기 = page.getByRole('button', { name: /해볼 것에 꽂기$/ }).first()
+  const 이름 = ((await 꽂기.getAttribute('aria-label').catch(() => '')) || '').replace(/ 해볼 것에 꽂기$/, '')
+  if (이름) { await page.getByText(이름, { exact: true }).first().click(); await page.waitForTimeout(1200) }
+  return (await page.locator('button[aria-label="친구와 레시피 공유하기"]').count()) > 0
 }
 
 // 레시피 하나 → 선택 시트 → 「랜덤 카드로 뽑기」 → 자랑 카드
 const 자랑카드열기 = async (page) => {
   await page.evaluate(() => {
-    const t = [...document.querySelectorAll('button[aria-label$="자랑하기"]')][0]
+    const t = [...document.querySelectorAll('button[aria-label="친구와 레시피 공유하기"]')][0]
     t?.click()
   })
   // ⛔⛔ [2026-08-28] 여기가 «고정 대기»라 스모크에서 흔들렸다 — 세 번 중 두 번 죽었다.
@@ -196,11 +200,11 @@ const 자랑카드열기 = async (page) => {
   //    ✅ 잣대는 시간이 아니라 «그려졌나» 다 — 단추가 나타날 때까지 기다린다.
   //    🧪 규칙 12 = 1500 → 150 으로 줄이면 32/33 으로 죽는다(스모크에서 죽은 그 칸과 같다).
   await page.waitForFunction(
-    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('랜덤 카드로 뽑기')),
+    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('랜덤 카드 뽑기')),
     null, { timeout: 20000 },
   ).catch(() => {})
   await page.evaluate(() => {
-    const t = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('랜덤 카드로 뽑기'))
+    const t = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('랜덤 카드 뽑기'))
     t?.click()
   })
   await page.waitForFunction(
@@ -214,7 +218,9 @@ const 자랑카드열기 = async (page) => {
 //    ⛔ 흉내는 «브라우저가 하는 일»까지다. 앱이 그 뒤에 무엇을 하는지는 앱 코드가 그대로 판정한다.
 //    ⭐ 부른 «횟수»와 «보낸» 횟수를 갈라 센다 — 안 그러면 「부르지도 않았는데 안 떴다」를
 //       「안 보냈으니 안 떴다」로 잘못 읽는다(④⑤가 아무것도 안 재고 초록불이 된다).
-const 공유흉내 = (page, 보내지나) => page.evaluate((ok) => {
+// 🧊 [2026-12-04] 레꾸자랑 화면을 새로고침으로 열게 됐다 → 새로고침 뒤 다시 걸도록 마지막 값을 기억한다
+let 마지막흉내 = new WeakMap()
+const 공유흉내 = (page, 보내지나) => (마지막흉내.set(page, 보내지나), page.evaluate((ok) => {
   navigator.canShare = () => true
   navigator.share = () => {
     window.__부름 = (window.__부름 || 0) + 1
@@ -222,7 +228,7 @@ const 공유흉내 = (page, 보내지나) => page.evaluate((ok) => {
     window.__보냄 = (window.__보냄 || 0) + 1
     return Promise.resolve()
   }
-}, 보내지나)
+}, 보내지나))
 
 // 「공유하기」 → 카드 캡처(최대 35초)를 «기다린다»
 //    ⛔ 고정 대기(2.5초)로는 캡처가 안 끝나 한 번도 안 불렸다 — 그러고도 뒤 칸이 초록불이었다.
@@ -457,18 +463,18 @@ console.log('\n⑦ 🚨 「내가 꾸민 표지 그대로」로 보내도 뜨나
   await 공유흉내(page, true)
   chk('레꾸자랑 탭이 열렸다', await 자랑탭열기(page))
   // 레시피 하나 → 선택 시트
-  await page.evaluate(() => { [...document.querySelectorAll('button[aria-label$="자랑하기"]')][0]?.click() })
+  await page.evaluate(() => { [...document.querySelectorAll('button[aria-label="친구와 레시피 공유하기"]')][0]?.click() })
   await page.waitForFunction(
-    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지 그대로')),
+    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지로')),
     null, { timeout: 20000 },
   ).catch(() => {})
   const 주인공있나 = await page.evaluate(() =>
-    [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지 그대로')))
+    [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지로')))
   chk('선택 시트에 «주인공» 단추가 있다', 주인공있나)
 
   const 전 = await page.evaluate(() => window.__보냄 || 0)
   await page.evaluate(() => {
-    [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('내가 꾸민 표지 그대로'))?.click()
+    [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('내가 꾸민 표지로'))?.click()
   })
   // ⛔ 고정 대기로 재지 않는다 — 표지 캡처가 오래 걸린다. «보냈나»가 늘 때까지 기다린다
   await page.waitForFunction((n) => (window.__보냄 || 0) > n, 전, { timeout: 45000 }).catch(() => {})
@@ -508,13 +514,13 @@ console.log('\n⑧ 🚨 허가가 끊겨 「지금 보내기」로 나간 경우
     }
   })
   chk('레꾸자랑 탭이 열렸다', await 자랑탭열기(page))
-  await page.evaluate(() => { [...document.querySelectorAll('button[aria-label$="자랑하기"]')][0]?.click() })
+  await page.evaluate(() => { [...document.querySelectorAll('button[aria-label="친구와 레시피 공유하기"]')][0]?.click() })
   await page.waitForFunction(
-    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지 그대로')),
+    () => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').includes('내가 꾸민 표지로')),
     null, { timeout: 20000 },
   ).catch(() => {})
   await page.evaluate(() => {
-    [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('내가 꾸민 표지 그대로'))?.click()
+    [...document.querySelectorAll('button')].find((x) => (x.innerText || '').includes('내가 꾸민 표지로'))?.click()
   })
   // ⭐ 여기가 이 칸의 «전제» — 허가가 끊겨 「지금 보내기」 시트가 떠야 한다.
   //   ⛔ 안 뜨면 아래 두 칸은 아무것도 안 재고 초록불이 된다(규칙 18 ⓘ) → 전제부터 잰다.

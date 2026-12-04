@@ -643,17 +643,8 @@ export default function RecipeDetailScreen({ id }) {
               유저는 "삭제가 어디 있는지 모르겠다"만 됐다(창업자 제보 "점세개 안에 있어 불편").
               휴지통 아이콘으로 바로 보여주고, 확인 시트는 그대로라 실수 방지도 유지된다(탭 3→2회). */}
           <button className="bar-btn" onClick={del} aria-label="레시피 삭제"><Icon name="trash" size={20} /></button>
-          {/* 공유 — 눈에 띄게 채움색(포인트 브라운) 알약. 바이럴 진입점이라 강조. */}
-          <button
-            className="press"
-            onClick={onShare}
-            data-coach="share"
-            aria-label="친구와 레시피 공유하기"
-            // 삭제 바로 옆이라 오탭 안 나게 간격을 벌려둔다(삭제엔 확인 시트도 그대로 있음)
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 36, marginLeft: 10, padding: '0 15px', background: 'var(--brown)', color: '#fffdf8', fontSize: 16.5, fontWeight: 800, borderRadius: 999, border: 'none' }}
-          >
-            <Icon name="share" size={17} color="#fffdf8" stroke={2.3} /> 공유
-          </button>
+          {/* 🔁 [2026-12-04 창업자 「레시피꾸미기 옆에 레시피공유버튼」 · 위 공유 단추 «빼기»] 공유는 표지 아래 「레시피 공유」(코랄) 하나로 옮겼다.
+              ⭐ 레꾸자랑 탭이 빠져 공유의 «유일한» 문이 됐다 — 꾸미기 바로 옆이라 꾸미고 → 보내기가 한 줄에 있다. */}
         </div>
       </div>
 
@@ -694,14 +685,15 @@ export default function RecipeDetailScreen({ id }) {
              (여태 갤러리 글리프였다 — 2026-07-28 에 «연결»만 픽커로 바꾸고 그림은 안 바꾼 흔적).
           ⚠️ 채움색은 오른쪽만 — 주 동작은 어디까지나 「레시피 꾸미기」다(위계 유지).
           ✅ 캡처 제외 표시(`data-nocapture`)가 필요 없어졌다 — 캡처는 위 `coverRef` 안만 찍는다. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 그릇칸 ? 6 : 8, alignItems: 'center', padding: 그릇칸 ? '12px 14px 0' : '12px 20px 0' }}>
+      {/* 🧡 [2026-12-04] 세 단추 한 줄(아이콘 바꾸기 · 레시피 꾸미기 · 레시피 공유) — 실측 390px 한 줄 · 320px 은 아이콘을 빼야 들어간다(styles.css .cover-acts) */}
+      <div className="cover-acts" style={{ display: 'flex', flexWrap: 'nowrap', gap: 6, alignItems: 'center', padding: 그릇칸 ? '12px 14px 0' : '12px 20px 0' }}>
         <button
           className="press"
           onClick={() => setIconSheet(true)}
           aria-label="표지 아이콘 바꾸기"
           style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, background: 'var(--cream)', color: 'var(--brown)', fontSize: 그릇칸 ? 14 : 15.5, fontWeight: 800, padding: 그릇칸 ? '0 10px 0 7px' : '0 13px 0 9px', borderRadius: 999, border: 'none' }}
         >
-          <FoodIcon name={r.icon || guessFoodIcon(r.title)} size={20} />
+          <span className="ca-ic" style={{ display: 'inline-flex' }}><FoodIcon name={r.icon || guessFoodIcon(r.title)} size={20} /></span>
           아이콘 바꾸기
         </button>
         <button
@@ -711,8 +703,20 @@ export default function RecipeDetailScreen({ id }) {
           aria-label="레시피 꾸미기"
           style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, background: 'var(--brown)', color: '#fff', fontSize: 그릇칸 ? 14 : 15.5, fontWeight: 800, padding: 그릇칸 ? '0 10px' : '0 13px', borderRadius: 999, border: 'none' }}
         >
-          <Icon name="palette" size={14} />
+          <span className="ca-ic" style={{ display: 'inline-flex' }}><Icon name="palette" size={14} /></span>
           레시피 꾸미기
+        </button>
+        {/* 🧡 [2026-12-04 창업자 「버튼색도 눈에 띄는 색이나 디자인으로 · 입체감있게」 → 「코랄」 · 「레시피 공유」]
+            ⭐ 위 밝고 아래 진한 코랄 ＋ 바닥 진한 그림자(눌리는 단추처럼) · aria-label 은 옛 위 단추와 «같게» 둔다(점검판들이 이 이름으로 찾는다) */}
+        <button
+          className="press"
+          onClick={onShare}
+          data-coach="share"
+          aria-label="친구와 레시피 공유하기"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, background: 'linear-gradient(180deg,#ff9a7a 0%,#f0644e 100%)', color: '#fff', fontSize: 그릇칸 ? 14 : 15.5, fontWeight: 800, padding: 그릇칸 ? '0 10px' : '0 13px', borderRadius: 999, border: 'none', boxShadow: '0 3px 0 #b8402f, 0 6px 12px rgba(240,100,78,.3), inset 0 1px 0 rgba(255,255,255,.55)' }}
+        >
+          <span className="ca-ic" style={{ display: 'inline-flex' }}><Icon name="share" size={14} color="#fff" stroke={2.3} /></span>
+          레시피 공유
         </button>
         {/* 🚫 그릇 바꾸기 단추 = 2026-12-03 뺐다 · 이벤트 그릇은 그릇째로 쓴다(흰 그릇으로 안 돌아감)
             📮 창업자 「그릇바꾸기단추를 아예 다 뺄까싶은데」·「흰그릇으로 돌아가지않고 이벤트 그릇은 그릇채로 쓰도록」 */}

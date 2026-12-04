@@ -106,23 +106,32 @@ async function 레시피열기() {
   }],
   ['레꾸자랑 카드', async () => {
     await p.goto(주소, { waitUntil: 'domcontentloaded' }); await p.locator('.bottom-nav .nav-item').first().waitFor({ timeout: 초(30) })
-    await 탭('레꾸자랑')
-    await p.getByRole('button', { name: /자랑하기$/ }).first().click({ timeout: 초(10) }); await p.waitForTimeout(1000)
-    await 누름('랜덤 카드로 뽑기')
+    // 🧊 [2026-12-04] 레꾸자랑 탭이 빠졌다 → 레시피 화면 「공유」 → 「랜덤 카드 뽑기」 로 같은 카드를 띄운다.
+    //    ⭐ 아이폰 옛 판(탭이 남은 판)도 함께 재므로 «탭이 있으면» 옛 길로 간다.
+    if (await p.locator('.bottom-nav .nav-item').filter({ hasText: '레꾸자랑' }).count()) {
+      await 탭('레꾸자랑')
+      await p.getByRole('button', { name: /자랑하기$/ }).first().click({ timeout: 초(10) }); await p.waitForTimeout(1000)
+      await 누름('랜덤 카드로 뽑기')
+    } else {
+      await 레시피열기()
+      await 누름('친구와 레시피 공유하기')
+      await p.getByText('랜덤 카드 뽑기').filter({ visible: true }).first().click({ timeout: 초(10) }); await p.waitForTimeout(1000)
+    }
     await p.getByRole('button', { name: '공유하기' }).first().waitFor({ timeout: 초(15) })
     const 그림 = await p.locator('img[src^="blob:"]:visible, img[src^="data:"]:visible, canvas:visible').count()
     if (!그림) throw new Error('카드 그림이 안 그려졌다')
   }],
   ['장보기 담기', async () => {
     await 탭('장보기')
-    await 누름('장보기')
+    if (await p.getByRole('button', { name: '장보기', exact: true }).filter({ visible: true }).count()) await 누름('장보기')   // 옛 판만 칸이 있다
     const 담기 = 단추(/^담기$/)
     await 담기.click({ timeout: 초(10) }); await p.waitForTimeout(1200)
     if (사진폴더) await p.screenshot({ path: join(사진폴더, '담은뒤-' + 엔진이름 + '.png') })
   }],
   ['식비 가계부 적기', async () => {
-    await 탭('장보기')
-    await 누름('식비')
+    // 🧊 [2026-12-04] 가계부(식비)가 냉장고 탭으로 옮겼다 — 옛 판(장보기 탭 「식비」)도 같이 잰다
+    if (await p.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).count()) { await 탭('냉장고'); await 누름('가계부') }
+    else { await 탭('장보기'); await 누름('식비') }
     await 누름('외식·배달 적기')
     for (const n of ['1', '000']) await p.getByRole('button', { name: n, exact: true }).filter({ visible: true }).first().click({ timeout: 초(10) })
     await 누름('적었어요')
