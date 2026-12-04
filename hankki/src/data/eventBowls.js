@@ -129,6 +129,7 @@ export const 이벤트그릇 = {
       'basic-maesaengi-juk-kds': 1, // 매생이죽(양붓 · 1/4)
       'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개(양붓 · 1/11 · 창업자 12/03 「1월이니까 양그릇으로」 · 크리스마스 그릇에서 옮김)
       'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
+      'basic-gul-maesaengi-tteokguk': 1, // 굴 매생이 떡국(양사발 · job d78f5766 · 새해 샘플 꾸미기 · 창업자 12/04 「양 그릇에 담긴 음식으로」·「좋아. 이대로 하자」)
     },
   },
 }

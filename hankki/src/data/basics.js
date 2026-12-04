@@ -4807,6 +4807,17 @@ const RAW_BASICS = [
     made: '창업자', // 🧑‍🍳 창업자가 «직접 만든» 레시피 — 뱃지 대상 (창업자 확인 · 2026-09-27)
     id: 'basic-gul-maesaengi-tteokguk',
     title: '굴 매생이 떡국', from: '2026-10-26',
+    sample: true,
+    decorBg: 'cream',
+    decor: [
+      { id: 'nyo-a1', type: 'sticker', key: 'nyi02', x: 0.5084, y: 0.1044, s: 0.40, r: 0 },
+      { id: 'nyo-a2', type: 'sticker', key: 'nyf01', x: 0.5000, y: 0.4900, s: 0.86, r: 0 },
+      { id: 'nyo-a3', type: 'sticker', key: 'nyi01', x: 0.8788, y: 0.2510, s: 0.171, r: 8 },
+      { id: 'nyo-a4', type: 'sticker', key: 'nys06', x: 0.2120, y: 0.9200, s: 0.18, r: 0 },
+      { id: 'nyo-a5', type: 'sticker', key: 'nyi03', x: 0.1584, y: 0.7828, s: 0.275, r: -6, motion: 'tilt', fx: 'spark' },
+      { id: 'nyo-a6', type: 'sticker', key: 'nys05', x: 0.2973, y: 0.9195, s: 0.139, r: -7 },
+      { id: 'nyo-a7', type: 'sticker', key: 'nyb_peng_bok', x: 0.7781, y: 0.8242, s: 0.315, r: -2, motion: 'tilt', fx: 'spark' },
+    ],
     origin: '창업자',   // 📮 창업자가 «직접 쓴» 레시피 (원래 이름 「굴매생이떡국」)
     review: '창업자',   // ✅ 2026-08-18 검수판 통과
     icon: 'gr_315',
