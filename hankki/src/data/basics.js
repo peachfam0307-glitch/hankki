@@ -4811,7 +4811,7 @@ const RAW_BASICS = [
     decorBg: 'cream',
     decor: [
       { id: 'nyo-a1', type: 'sticker', key: 'nyi02', x: 0.5084, y: 0.1044, s: 0.40, r: 0 },
-      { id: 'nyo-a2', type: 'sticker', key: 'nyf01', x: 0.5000, y: 0.4900, s: 0.86, r: 0 },
+      { id: 'nyo-a2', type: 'sticker', key: 'nyf01', x: 0.5000, y: 0.4500, s: 0.94, r: 0 },
       { id: 'nyo-a3', type: 'sticker', key: 'nyi01', x: 0.8788, y: 0.2510, s: 0.171, r: 8 },
       { id: 'nyo-a4', type: 'sticker', key: 'nys06', x: 0.2120, y: 0.9200, s: 0.18, r: 0 },
       { id: 'nyo-a5', type: 'sticker', key: 'nyi03', x: 0.1584, y: 0.7828, s: 0.275, r: -6, motion: 'tilt', fx: 'spark' },
