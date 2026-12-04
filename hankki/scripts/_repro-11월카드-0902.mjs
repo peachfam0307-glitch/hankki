@@ -119,9 +119,21 @@ async function 방(그날, 스킨) {
   const p = await ctx.newPage()
   await p.goto(`http://127.0.0.1:${PORT}/${스킨 ? `?card=${스킨}` : ''}`)
   await p.waitForTimeout(1300)
-  await p.getByText('레꾸자랑', { exact: true }).last().click().catch(() => {})
-  await p.waitForTimeout(800)
-  await p.locator('.grid-card button, .grid-card').first().click().catch(() => {})
+  // v15.17: 레꾸자랑 탭이 빠졌다 → 유저 실제 길(레시피 상세 → 레시피 공유 → 랜덤 카드 뽑기)
+  //   옛 판(탭이 있는 판)이면 옛 길로 간다
+  if (await p.getByText('레꾸자랑', { exact: true }).count()) {
+    await p.getByText('레꾸자랑', { exact: true }).last().click().catch(() => {})
+    await p.waitForTimeout(800)
+    await p.locator('.grid-card button, .grid-card').first().click().catch(() => {})
+  } else {
+    await p.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click().catch(() => {})
+    await p.waitForTimeout(900)
+    await p.locator('.grid-card').first().click().catch(() => {})
+    await p.waitForTimeout(1200)
+    await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click().catch(() => {})
+    await p.waitForTimeout(500)
+    await p.getByText('랜덤 카드 뽑기', { exact: false }).first().click().catch(() => {})
+  }
   await p.waitForTimeout(1000)
   return { ctx, p }
 }
