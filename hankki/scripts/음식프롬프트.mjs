@@ -32,7 +32,9 @@ const 끝 = 'Noodles, strands and greens are simply scooped in loose natural clu
 // ⛔⛔ [절대원칙 · 창업자 2026-11-29 11:31 「내가 면이랑 밥 프롬프트 줬자나 저장안했어? 그물격자모양금지 손으로담은것처럼. 시오콘부너무두꺼워. 밥알 꽃모양 뭉친모양금지. 실제음식 사직찍은것처럼. 다 절대원칙이야 안지키면 뽑지마」]
 //    뿌리 = 플래그(--밥·--나물)를 «내가 손으로» 켜야 해서 빼먹었다(콩나물잡채에 나물 문장 없이 뽑음 → 격자) → 음식 설명 «글자»를 보고 저절로 켠다(끌 수 없다)
 //    + 밥은 한 덩어리로 보이게(알갱이·꽃·뭉친 모양 ✗) · 시오콘부는 머리카락처럼 가늘게
-const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture.'
+const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture. The rice surface is smooth and soft like real cooked rice, never bumpy, scaly or studded, never like a pinecone, a scored squid, corn kernels or rows of round pellets.'   // ➕ 창업자 2026-12-03 「밥 프롬프트좀 수정해서 저장해놔. 계속 솔방울 오징어처럼 나오니까」(파인애플 볶음밥 1판 = 알알이 구슬)
+// 🍳 볶음밥 = 밥이 «소스에 버무려져» 촉촉하게 엉겨 붙은 모양 — 볶음밥은 알이 살아 있다는 말을 넣으면 알갱이 구슬이 된다(12/03 파인애플 볶음밥 1판)
+const 볶음밥 = 'The fried rice looks like real home-cooked fried rice made with leftover rice: soft, moist and slightly sticky, coated in sauce, sticking together in loose irregular clumps that were turned over and lightly pressed with a spatula, some soft broken grains, with a gentle oily sheen. It is never dry and separate grain by grain, never every grain round and outlined.'
 const 시오콘부 = 'Shio kombu is thin short dark shreds about 3 mm wide, like real packaged shio kombu, never thick ribbons or wide strips. Each shred is dry and slightly crinkled like kelp stir-fried until all moisture is gone, irregular natural curls, with no ridges, grooves or screw-like spiral pattern on the surface, lightly sprinkled with very fine tiny pale specks of powder, never visible sugar crystals or grains.'   // ➕ 창업자 12:13 「나사모양처럼 균일 … 표면에 모양없이」 · 12:17 실사(마른 결·하얀 가루) + 「설탕 모양없이 작은입자가 흩뿌려지게」 · 레시피 = 꼬독꼬독 볶아 마스코바도 뿌림   // ✍️ 창업자 11:40 「머리카락처럼 가늘게는 아니야 한3mm정도?」
 export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 밥임 = false, 국임 = false, 데침임 = false, 나물임 = false, 김밥임 = false, 소면임 = false, 면임 = false } = {}) {
   const 글 = 음식.toLowerCase()
@@ -48,7 +50,7 @@ export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 
   if (/glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu/.test(글) && !소면임 && !면임) 나물임 = true
   if (/noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen/.test(글) && !나물임 && !소면임) 면임 = true
   if (김밥임) 밥임 = true
-  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? 밥 + ' ' + 밥2 : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
+  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? 밥 + ' ' + 밥2 + (/fried rice|bokkeumbap|볶음밥/.test(글) ? ' ' + 볶음밥 : '') : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
 }
 
 if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {

@@ -903,7 +903,9 @@ export default function ProfileScreen() {
                 `1fr`(＝`minmax(auto, 1fr)`)이면 **안 끊기는 낱말이 칸을 벌려 좌우가 짝짝이가 된다**(v11.24 사고 그대로).
              ⭐ 테마가 더 늘어도 저절로 2·3·4·… 줄로 쌓인다 — 다음에 또 안 고친다. */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-            {[...(철칸 ? [{ key: '__철', label: 철칸.label, desc: '12월 한정 · 쿠키 마을', bg: 'linear-gradient(160deg,#f6e3cc,#e9cdb0)', point: '#c8402f' }] : []), ...THEMES].map((t) => {
+            {[...(철칸 ? [철칸.key === 'newyear'
+              ? { key: '__철', label: 철칸.label, desc: '1~2월 한정 · 양띠 마을', bg: 'linear-gradient(160deg,#eef2e4,#d3e2d6)', point: '#c8402f' }
+              : { key: '__철', label: 철칸.label, desc: '12월 한정 · 쿠키 마을', bg: 'linear-gradient(160deg,#f6e3cc,#e9cdb0)', point: '#c8402f' }] : []), ...THEMES].map((t) => {
               const on = t.key === '__철' ? 철켬 : (!철켬 && theme === t.key)
               return (
                 <button

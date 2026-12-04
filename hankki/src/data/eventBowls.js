@@ -38,6 +38,7 @@ export const 이벤트그릇 = {
       'basic-haemul-oil-pasta': 1, // 해물오일파스타
       'basic-bibim-gim-guksu': 1, // 비빔김국수
       'basic-samchi-ganjang-jorim': 1, // 삼치 간장조림
+      'basic-gaji-gangjeong': 1, // 가지강정 — 12/21 한끼 레시피 · 분홍 오벌 (창업자 12/03 「그럼 이대로 가」)
       'basic-sogogi-mechurial-jorim': 1, // 소고기메추리알조림
       'basic-chadol-yukgaejang': 1, // 초간단 육개장
       'basic-gul-baechu-guk': 1, // 굴 배춧국
@@ -72,7 +73,6 @@ export const 이벤트그릇 = {
       'basic-eomuk-tang': 1, // 어묵탕
       'basic-sukiyaki': 1, // 스키야키
       // ➕ 2026-11-29 12월 새 편 28장(12/7~12/18 · 창업자 판정 · 집에서 만드는 시오콘부 뺌)
-      'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개
       'basic-phyllo-choco-ribbon': 1, // 1분 리본 초코 페스츄리
       'basic-phyllo-jambon-cheese': 1, // 필로 잠봉 치즈 계란구이
       'basic-phyllo-sausage-roll': 1, // 필로 소세지빵
@@ -111,6 +111,25 @@ export const 이벤트그릇 = {
       'basic-dandy-banh-xeo': 1, // 라이스페이퍼 반쎄오(2026-12-03 · n3177)
       'basic-ildeung-jijunghae-salad': 1, // 지중해식 샐러드(2026-12-03 · n3178)
       'basic-yunmom-lemon-ganjang-oi': 1, // 레몬간장오이(2026-12-03 · n3179)
+    },
+  },
+  // 🐑 2027 정미년(양띠) 1월 그릇 — 창업자 2026-12-03 「양띠 괜찮은데」·「1번으로하자」(하늘색 사발·분홍 오벌·흰 붓그림 사발·크림 접시)
+  //    그림 = public/ev/newyear/<id>.webp · 1월 편은 이 그릇 한 장만(흰 짝판 없음)
+  newyear: {
+    이름: '새해 양 그릇',
+    열쇠: '새해그릇',
+    from: '2027-01-01',
+    레시피: {
+      'basic-danbaek-gan-jjajang': 1, // 짜파게티 간짜장(양붓 · n3180)
+      'basic-leekumkee-pineapple-bokkeumbap': 1, // 파인애플 볶음밥(양오벌 · n3181)
+      'basic-bbangi-diet-cheesecake': 2, // 다이어트 치즈케이크(양접시 · n3182) · 2판 = 12/03 「양 크기 작게·귀엽게」 새 접시
+      'basic-maesaengi-gulguk-kds': 1, // 매생이굴국(양사발 · 1/4)
+      'basic-maesaengi-jeon-0cal': 1, // 매생이전(새 양접시 3판 · 1/4)
+      'basic-maesaengi-muchim-yir': 1, // 매생이무침(양오벌 4판 · 고명 뺌 · 1/4)
+      'basic-maesaengi-juk-kds': 1, // 매생이죽(양붓 · 1/4)
+      'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개(양붓 · 1/11 · 창업자 12/03 「1월이니까 양그릇으로」 · 크리스마스 그릇에서 옮김)
+      'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
+      'basic-gul-maesaengi-tteokguk': 1, // 굴 매생이 떡국(양사발 · job d78f5766 · 새해 샘플 꾸미기 · 창업자 12/04 「양 그릇에 담긴 음식으로」·「좋아. 이대로 하자」)
     },
   },
 }

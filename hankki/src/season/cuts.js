@@ -51,9 +51,27 @@ import xg06 from '../assets/stickers/season/xg06.webp'
 import xg07 from '../assets/stickers/season/xg07.webp'
 import xg08 from '../assets/stickers/season/xg08.webp'
 import xg09 from '../assets/stickers/season/xg09.webp'
+// 🐑 [창업자 2026-12-04 확정] 새해 — 한지 양 마을 ＋ 소품 6종(복주머니·매화·방패연·떡국·붉은조끼양·엽전)
+import newyear_village from '../assets/season/newyear-village.webp'
+import nyp01 from '../assets/stickers/season/nyp01.webp'
+import nyp02 from '../assets/stickers/season/nyp02.webp'
+import nyp03 from '../assets/stickers/season/nyp03.webp'
+import nyp04 from '../assets/stickers/season/nyp04.webp'
+import nyp05 from '../assets/stickers/season/nyp05.webp'
+import nyp06 from '../assets/stickers/season/nyp06.webp'
+// 🐑 새해 한복 컷(창업자 확정 그림 2026-12-04 — 정본 장부 hankki/scripts/정본.json · 설날4컷·카롱·뾰미·꼬비)
+import nyc_karong from '../assets/stickers/season/nyc_karong.webp'
+import nyc_gom_tteok from '../assets/stickers/season/nyc_gom_tteok.webp'
+import nyc_ppyomi from '../assets/stickers/season/nyc_ppyomi.webp'
+import nyc_kkobi from '../assets/stickers/season/nyc_kkobi.webp'
+import nyc_duo_sebae from '../assets/stickers/season/nyc_duo_sebae.webp'
+import nyc_gom_yang from '../assets/stickers/season/nyc_gom_yang.webp'
+import nyc_peng_bok from '../assets/stickers/season/nyc_peng_bok.webp'
 
 export default {
   xmas_house, xmas_house_night,
+  newyear_village, nyp01, nyp02, nyp03, nyp04, nyp05, nyp06,
+  nyc_karong, nyc_gom_tteok, nyc_ppyomi, nyc_kkobi, nyc_duo_sebae, nyc_gom_yang, nyc_peng_bok,
   xk_n09_03, xk_n05_02, xk_c02_01, xk_n012_02, xk_c02_05, xk_n012_03, xk_n05_05, xk_c02_02, xk_c02_03, xk_five_01,
   xg01, xg02, xg03, xg04, xg06, xg07, xg08, xg09,
   추석소품01, duo301, duo401, duo101, 거미줄02, 거미줄03,

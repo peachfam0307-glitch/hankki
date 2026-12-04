@@ -31,8 +31,16 @@ const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식
   오벌: { id: '701b6f07-778d-4fd0-8271-fd185bc6f4c1', 말: 'pink oval ceramic plate with raised 3D decorations on the rim' },
   국: { id: 'd92b36f5-3383-4ba5-8b48-f148bad1e268', 말: 'deep Christmas soup bowl with thin white icing and raised 3D gingerbread and holly on the side' },
   호랑: { id: 'd4191628-692e-4e9a-9652-859137849427', 말: 'ceramic plate with raised 3D holly leaves and red berries on the rim' },
+  // 🐑 [창업자 2026-12-03 「1월 한달 그릇」·「양띠 괜찮은데」·「왼쪽 그릇4개에 오른쪽 크림 그릇추가」·금선 접시 뺌] 1월 = 양 그릇 4개(매끈한 양각 · 클레이 ✗)
+  양사발: { id: '521ca3ce-68c7-4e92-8f5d-e099faf3aa09', 말: 'pale sky-blue round porcelain bowl with two cute white baby lambs in smooth relief on the outer wall' },
+  양오벌: { id: '5ea0b7fd-d9f2-4435-a372-9e3a85f8d5ce', 말: 'pale blush-pink oval porcelain platter with one cute sleeping white baby lamb in smooth relief at one end of the rim' },
+  양붓: { id: 'ef232e51-9187-4b2f-ac01-953f4c5d7fc7', 말: 'white porcelain bowl with three cute baby lambs hand-painted in soft blue lines on the inner wall and a thin blue rim line' },
+  // 🔁 12/03 창업자 「양 크기를 좀 작게」→「조금더 귀엽게」→「이게 더 귀엽다」 = aea8b7c6(옛 fdf1a84a)
+  양접시: { id: 'aea8b7c6-8512-479c-8a39-5a9bd42c4780', 말: 'cream round porcelain plate with a thin muted gold rim and three tiny chubby round cute white baby lambs with sleepy smiling faces and rosy cheeks in smooth relief on the flat rim' },
 }
 const 밥참고 = '7c3791d1-b50c-4ddd-92fe-2f18db817c1d'   // 11/26 유부주먹비빔밥 2판(창업자 「2번 밥알이 제일 덜ai같아」) · ⛔ 실사 밥 사진 ✗
+// 🍳 [창업자 2026-12-03 「계란볶음밥 참고로 3판 뽑아」] 볶음밥은 흰 밥 참고로 뽑으면 알알이 구슬(솔방울·오징어)이 됐다 → 11/29 확정 계란볶음밥(「나쁘지않아」)을 밥 참고로
+const 볶음밥참고 = '919dcd2d-24ca-4bd8-948e-136e8e800fa8'   // 크리스마스그릇-뽑는법-2026-11-26.md:67
 const 면참고 = ['15fc9427-7340-43e5-bb80-1a4e99faeaa6', '8a34d582-169e-4dfc-815b-c669c92643e2', 'b5e4a267-3be6-4cef-ad01-ad1790bad351']   // 창업자 실사 파스타 3장
 // ⛔ 창업자 「면, 고기, 밥 무늬나 쌓기 유의점」 — 음식 설명에 들어가면 그림이 쌓이고 격자로 나온다
 const 금지 = /\b(stack(ed|ing)?|layer(ed|s)? of|layered|tower|tiered|lattice|grid|crisscross|criss-cross|weave|woven|interlac\w*|mesh|neatly arranged|arranged in rows|rows? of|piled|heaped|nest(s|ed)?|fanned|overlapping)\b/i
@@ -106,15 +114,17 @@ const 짝 = 값('--짝')   // 🤝 12월 레시피의 «흰 그릇 짝판»(앱 
 if (십이월 && (!그릇 || 그릇 === '흰') && !짝) { console.error(`⛔ 12월 레시피 = 크리스마스 그릇에 «처음부터» (창업자 11/29 「크레딧 낭비하지말고 바로 뽑지말고 크리스마스 그릇에」) → --그릇 ${Object.keys(그릇들).join('|')}  (국·탕=국 · 볶음·전·구이=오벌 · 밥·면=진저/호랑 · 음식 색에 맞게)`); process.exit(2) }
 if (그릇 !== '흰' && !그릇들[그릇]) { console.error(`⛔ 그릇 = ${Object.keys(그릇들).join('|')}|흰`); process.exit(1) }
 // 🔧 [감사 8] 뽑는법 5번 「국·탕 = 국그릇」 — 국물 요리는 국그릇, 국물 없는 요리는 국그릇 ✗ (나머지는 창업자 「색감에 맞게 네가 골라서」)
-const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프)$/.test(r.title)
-if (그릇 !== '흰' && 국물 && 그릇 !== '국') { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
+// 술밥 = 찌개를 밥에 얹는 요리지만 그림은 찌개만(12/03 차돌된장술밥 썸네일) → 국물로 본다
+const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프|술밥)$/.test(r.title)
+// 1월 = 양사발·양붓(깊은 사발)이 국그릇 몫
+if (그릇 !== '흰' && 국물 && !['국', '양사발', '양붓'].includes(그릇)) { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 if (그릇 === '국' && !국물) { console.error('⛔ 국그릇은 국물 요리만 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 const 최근 = 장부줄.filter((x) => x.그릇 !== '흰').slice(-3).map((x) => x.그릇)
 if (그릇 !== '흰' && 최근.length === 3 && 최근.every((g) => g === 그릇)) console.log(`   ⚠️ 최근 3장이 다 «${그릇}» 그릇 — 창업자 「너무 똑같은 것만 쓰지말고」`)
 
 // ④ 참고 그림 + 프롬프트
 const 낮 = (음식 + ' ' + r.title).toLowerCase()
-const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮)
+const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮) && !/술밥$/.test(r.title)
 // 🔧 [감사 9] 면 참고 사진 3장 = 창업자 «실사 파스타» → 파스타·우동·라면류에만(소면·잡채·냉면에 파스타 사진 ✗)
 const 면임 = /pasta|spaghetti|fettuccine|udon|ramen|파스타|우동|라면/.test(낮) && !/somen|소면|국수|잡채|냉면/.test(낮)
 const 참고 = []
@@ -129,7 +139,7 @@ if (그릇 === '흰') {
 // 🔧 [감사 11] 뽑는법 「앱 그림을 참고 ①로 넣으면 밥알 구슬까지 따라온다 → 밥 요리는 «그릇 + 각도» 참고만」 — 12/02 비빔밥 흰 짝판에서 실제로 구슬이 되돌아왔다 → 밥 요리 짝판엔 짝 그림을 넣지 않는다(밥 참고만)
 if (짝 && !밥임) { 참고.push(짝); 꼬리 += ` The food itself looks exactly like the food in reference image ${참고.length}; copy only the food, not that decorated plate.` }
 if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥 구슬이 따라온다) · 그릇·각도·밥 참고만 넣는다')
-if (밥임) { 참고.push(밥참고); 꼬리 += ` The rice has the same soft natural real rice look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
+if (밥임) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
 if (면임) { const n = 참고.length; 참고.push(...면참고); 꼬리 += ` The noodles look like the real noodles in reference images ${n + 1} to ${n + 3}; copy only the noodle look, not their plates, toppings or watermarks.` }
 꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^캡처:\s*/, '')}.`
 // 음식프롬프트.mjs --레시피 와 같은 «제목·걸음» 자동 켜기(데침·김밥·나물·소면·면·국)
