@@ -87,7 +87,7 @@ console.log('\n── 🧊🔴 장보기 탭 점 · 냉장고 ② ──')
   const 홈글 = await pg.evaluate(() => document.body.innerText)
   칸(!/유통기한 (지난|임박)|지나는 재료|오늘까지인 재료/.test(홈글), '① 홈에 유통기한 «글줄»은 없다(점만)')
   await pg.screenshot({ path: (process.env.SHOT_OUT || '/tmp') + '/탭점-1-홈.png' })
-  await pg.getByRole('button', { name: '장보기', exact: true }).first().click({ force: true })
+  await pg.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).first().click({ force: true })   // 🧊 2026-12-04 냉장고가 아래 탭으로
   await pg.waitForTimeout(900)
   칸((await 숫자(pg)) === '3', '② 장보기 화면 「냉장고 3」 — 참기름(D-20)·소금(기한 없음)은 안 센다', await 숫자(pg))
   await pg.screenshot({ path: (process.env.SHOT_OUT || '/tmp') + '/탭점-2-장보기.png' })

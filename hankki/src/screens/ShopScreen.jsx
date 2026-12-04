@@ -26,9 +26,9 @@ import CoachMarks, { needsCoach } from '../components/CoachMarks'
 
 // 장보기 탭 첫 방문 코치마크 — 숨은 기능 안내(창업자 딸 아이디어 ⭐)
 const SHOP_COACH_KEY = COACH.shop
+// 🧊 [2026-12-04] 냉장고가 아래 탭으로 나가서 이 탭엔 «냉장고» 짚을 자리가 없다 → 그 칸을 뺐다
 const SHOP_COACH_STEPS = [
   { sel: '[data-coach="curation"]', label: '주부의 장바구니', desc: '18년차 주부가 엄선한 식재료 · 담고 바로 사러 가요' },
-  { sel: '[data-coach="pantry"]', label: '냉장고', desc: '재료를 넣으면 유통기한 챙기고, 그 재료로 만들 요리도 추천해요' },
 ]
 import TextTile from '../components/TextTile'
 import EmojiPicker from '../components/EmojiPicker'
@@ -83,7 +83,11 @@ function buyUrlFor(item, shops) {
 // 섹션 헤더의 '편집 / 접기·펼치기' 버튼 — 손가락으로 누르기 쉽게 살짝 키운 알약 버튼.
 const secBtnStyle = { fontSize: 16.5, fontWeight: 700, color: 'var(--brown)', background: 'var(--cream)', padding: '7px 14px', borderRadius: 999 }
 
-export default function ShopScreen() {
+// 🧊🛒 [2026-12-04 창업자 「장바구니 가계부 냉장고 장보기를 탭 2개에」 · 「필요한 기능만 심플하게 넣고, 버그 고쳐서 올려」]
+//   mode='shop'   = 장보기 탭(사기 전) — 장보기 리스트 ＋ 주부의 장바구니 ＋ 쇼핑몰 바로가기
+//   mode='fridge' = 냉장고 탭(산 뒤) — 냉장고 ＋ 가계부(식비)
+//   ⭐ 화면 조각(PantryView · FoodCostView · Curation · 리스트)은 «그대로» 쓴다 — 저장 모양을 안 바꿔 기록이 안 샌다.
+export default function ShopScreen({ mode = 'shop' }) {
   const store = useStore()
   const { shops, shoppingList, pantry } = store
   const expN = pantryExpiryCount(pantry)
@@ -92,9 +96,12 @@ export default function ShopScreen() {
   const [shopForm, setShopForm] = useState(null) // null | {} (new) | shop (edit)
   // 냉장고/장보기 하위 화면 선택은 기억해 둔다 — 냉장고에서 추천 레시피를 보고
   // 돌아왔을 때 장보기(영수증) 쪽으로 튕기지 않도록.
-  const [view, setViewState] = useState(() => {
-    try { return sessionStorage.getItem('hankki:shopView') || 'shop' } catch { return 'shop' }
+  //   🧊 [2026-12-04] 냉장고 탭 안의 «냉장고 / 가계부» 고름만 기억한다(장보기 탭은 고를 게 없다).
+  //   ⛔ 옛 값 'shop' 이 남아 있을 수 있다 → 냉장고 탭은 pantry·cost 만 받는다.
+  const [fridgeView, setViewState] = useState(() => {
+    try { return sessionStorage.getItem('hankki:shopView') === 'cost' ? 'cost' : 'pantry' } catch { return 'pantry' }
   })
+  const view = mode === 'fridge' ? fridgeView : 'shop'
   const setView = (v) => {
     setViewState(v)
     try { sessionStorage.setItem('hankki:shopView', v) } catch { /* noop */ }
@@ -137,9 +144,9 @@ export default function ShopScreen() {
                  상단바까지 꼬르곰이면 한 화면에 같은 애가 둘 → 펭펭을 올려 둘 다 나오게 했다.
               🧍‍♀️ [2026-08-14 확정] 캐릭터는 **글자 «왼쪽»** — 창업자 *"캐릭터는 같은방향에넣자.왼쪽으로"* */}
           {/* 🎑🎃 명절엔 명절 컷으로 바뀐다. ⭐장보기와 냉장고는 «다른 컷»이다(같은 화면이지만 보는 게 다르다). */}
-          <SeasonHeadCut 탭={view === 'pantry' ? 'fridge' : 'shop'} 기본={uiPengShop}
+          <SeasonHeadCut 탭={mode === 'fridge' ? 'fridge' : 'shop'} 기본={uiPengShop}
             폭={34} 높이={45} 여백={-6} 모션="hk-m-tongtong" />
-          <div className="h-title">장보기</div>
+          <div className="h-title">{mode === 'fridge' ? '냉장고' : '장보기'}</div>
           <TabTips tab="shop" />
         </div>
       </div>
@@ -148,18 +155,17 @@ export default function ShopScreen() {
       <TabTalk tab="shop" />
 
       <div className="pad">
-        {/* 장보기가 주(첫인상), 냉장고는 옆 토글(부). 냉장고 기능은 유지하되 앞으로 안 내세운다. */}
+        {/* 🧊 [2026-12-04 창업자 「탭 2개에 분배」] 장보기 탭(사기 전) · 냉장고 탭(산 뒤 = 냉장고 ＋ 가계부)
+              ⭐ 장보기 리스트의 「식비에 넣기」 → 가계부 흐름은 그대로(store.shopToFoodCost) — 단추가 그 길을 토스트로 알려 준다. */}
+        {mode === 'fridge' && (
         <div className="segment" style={{ marginTop: 4 }}>
-          <button type="button" className={`seg ${view === 'shop' ? 'on' : ''}`} onClick={() => setView('shop')}>장보기</button>
-          {/* 💰 [2026-09-17 시제품] 식비 — ⭐«장보기 다음» 자리다(창업자 확정 2026-09-17 *"탭이 장보기-식비-냉장고여야해"*).
-                장을 보고 «바로» 값을 적는 흐름이라 둘이 붙어 있어야 한다. 냉장고는 그 뒤.
-                ⭐«쌓이지» 않는다: 여기 오면 장보기 리스트·주부의 장바구니는 안 그린다(냉장고와 같은 규칙). */}
-          {식비켬 && <button type="button" className={`seg ${view === 'cost' ? 'on' : ''}`} onClick={() => setView('cost')}>식비</button>}
           {/* 🔴 「냉장고 ②」 — 임박·지난 재료 개수. 탭바 점과 같은 셈(`pantryExpiry.js`). 0 이면 숫자가 없다. (창업자 확정 2026-09-06) */}
           <button type="button" className={`seg ${view === 'pantry' ? 'on' : ''}`} data-coach="pantry" onClick={() => setView('pantry')}>
             냉장고{expN > 0 && <span className="seg-count" data-testid="pantry-exp-count">{expN}</span>}
           </button>
+          {식비켬 && <button type="button" className={`seg ${view === 'cost' ? 'on' : ''}`} onClick={() => setView('cost')}>가계부</button>}
         </div>
+        )}
 
         {view === 'pantry' && <PantryView />}
         {식비켬 && view === 'cost' && <FoodCostView />}
@@ -212,7 +218,7 @@ export default function ShopScreen() {
         ) : (
           shoppingList.map((it) => (
             <div key={it.id} className="shop-row">
-              <button className="check-box press" data-on={it.done} onClick={() => { const was = it.done; store.toggleShopItem(it.id); if (!was) nav.showToast('샀어요! 냉장고에 넣어뒀어요') }}>
+              <button className="check-box press" data-on={it.done} onClick={() => { const was = it.done; store.toggleShopItem(it.id); nav.showToast(was ? '체크를 풀었어요' : '샀어요! 냉장고에 넣어뒀어요') }}>
                 {it.done && <Icon name="check" size={15} color="#fff" stroke={2.4} />}
               </button>
               {/* ✏️✏️ **누르면 그 자리에서 고친다** — 창업자 2026-08-16
@@ -313,8 +319,8 @@ export default function ShopScreen() {
             </div>
             {/* ⛔ 예전엔 «체크한 줄»만 옮기면서도 늘 「적었어요」라고 말했다 — 창업자가 값만 적고 눌렀을 때 아무 일도 안 났다.
                   ✅ 이제 값이 적힌 줄을 전부 옮기고, 실제로 옮긴 «개수와 금액»을 말한다. */}
-            <button className="press sum-btn" onClick={() => { store.shopToFoodCost(); 식비적음('shop'); nav.showToast(`식비에 적었어요 · ${값있는수}개 ${합계.toLocaleString('ko-KR')}원`) }}>
-              식비에 넣기
+            <button className="press sum-btn" onClick={() => { store.shopToFoodCost(); 식비적음('shop'); nav.showToast(`가계부에 적고 냉장고에 넣었어요 · ${값있는수}개 ${합계.toLocaleString('ko-KR')}원`) }}>
+              가계부에 넣기
             </button>
           </div>
         )}
@@ -363,7 +369,7 @@ export default function ShopScreen() {
             <div key={s.id} style={{ position: 'relative' }}>
               <button
                 className="shop-chip press"
-                onClick={() => (editShops ? setShopForm(s) : openUrl(s.url))}
+                onClick={() => { if (editShops) { setShopForm(s); return } 사러나감('mall'); openUrl(s.url) }}
               >
                 {s.iconType === 'label' ? (
                   <TextTile text={s.name} size={64} radius={16} />

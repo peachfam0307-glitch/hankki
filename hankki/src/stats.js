@@ -698,7 +698,7 @@ export function 홈누름(자리) {
 export function 만드는법봄() { 지난화면 = null; 행동보내기('detail_steps') }
 
 export function 사러나감(자리) {
-  if (!['pick_detail', 'pick_shop', 'cart'].includes(자리)) return
+  if (!['pick_detail', 'pick_shop', 'cart', 'mall'].includes(자리)) return   // 🛍 mall = 쇼핑몰 바로가기(2026-12-04 · 그 전엔 안 셌다)
   지난화면 = null
   행동보내기(`buy_${자리}`)
 }

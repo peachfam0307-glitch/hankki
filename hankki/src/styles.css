@@ -5082,3 +5082,12 @@ html, body { overscroll-behavior: none; }
   .weekly-row.rail > .mini-card { flex-basis: 150px; }
 }
 .gate-preview::-webkit-scrollbar { display: none; }
+
+/* 🧡 [2026-12-04] 레시피 표지 아래 세 단추(아이콘 바꾸기 · 레시피 꾸미기 · 레시피 공유) — 한 줄을 지킨다
+   실측 = 390px 은 그대로 한 줄 · 320px 은 아이콘까지 넣으면 글자가 잘린다 → 좁은 폰에서만 아이콘을 빼고 글자를 줄인다 */
+.cover-acts > button { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; }
+.cover-acts .ca-ic { flex: 0 0 auto; }   /* 실측 390px: 줄이 빠듯하면 음식 아이콘이 먼저 쪼그라들었다 → 아이콘은 안 줄인다 */
+@media (max-width: 379px) {   /* 실측 360px 도 아이콘을 넣으면 글자가 단추 끝에 붙었다 → 380 아래는 글자만 */
+  .cover-acts .ca-ic { display: none !important; }
+  .cover-acts > button { font-size: 13.5px !important; padding: 0 6px !important; }
+}

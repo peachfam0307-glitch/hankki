@@ -37,7 +37,8 @@ const ITEMS = [
   //    ⭐ 새 화면이 아니다 — 레시피 화면을 `initView='log'` 로 열 뿐이다(달력·목록이 거기 있다).
   { key: 'log', label: '일기', icon: 'diary' },
   { key: 'shop', label: '장보기', icon: 'cart' },
-  { key: 'brag', label: '레꾸자랑', icon: 'share' },
+  // 🧊 [2026-12-04 창업자 「레꾸자랑탭을 없애고, 레시피 화면에서 바로 공유」] 레꾸자랑 자리 → 냉장고(냉장고 ＋ 가계부)
+  { key: 'fridge', label: '냉장고', icon: 'fridge' },
 ]
 
 // 🧭 안내코치가 짚을 자리 — 탭 키 → 코치 앵커 이름.
@@ -45,7 +46,7 @@ const ITEMS = [
 //       2026-08-08 창업자 지적 *"안내코치에도 한끼일기 넣어야 하지 않아?"*. 일기 탭은 v9.94 에 생겼는데
 //       코치는 v8.60 것 그대로라 **탭은 있는데 아무도 안 짚어주는 상태**였다.
 //    📌 표로 두면 «빠뜨린 것»이 눈에 보인다.
-const COACH_ANCHOR = { log: 'nav-diary', shop: 'nav-shop', brag: 'nav-brag' }
+const COACH_ANCHOR = { log: 'nav-diary', shop: 'nav-shop', fridge: 'nav-fridge' }
 
 export default function BottomNav({ active, onChange, onImport }) {
   // 🔴 장보기 탭 점 — 냉장고에 유통기한 임박(D-3 이내)·지난 재료가 있으면 카트 아이콘에 점 하나 (창업자 확정 2026-09-06)
@@ -89,7 +90,7 @@ export default function BottomNav({ active, onChange, onImport }) {
                 color={on ? 'var(--brown)' : 'var(--text-sub)'}
               />
               {/* ⛔ aria-label 을 붙이면 탭의 «이름»이 「장보기 유통기한 임박…」이 돼서 재현판들의 '장보기' 찾기가 다 깨진다(실측) → 장식으로 */}
-              {it.key === 'shop' && expN > 0 && <span className="nav-dot" data-testid="pantry-exp-dot" aria-hidden="true" />}
+              {it.key === 'fridge' && expN > 0 && <span className="nav-dot" data-testid="pantry-exp-dot" aria-hidden="true" />}
             </span>
             <span style={{ color: on ? 'var(--brown)' : 'var(--text-sub)', fontWeight: on ? 700 : 500 }}>
               {it.label}

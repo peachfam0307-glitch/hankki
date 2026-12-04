@@ -17,7 +17,7 @@ import { useEffect, useRef } from 'react'
 //    ⑷ 손가락이 둘 이상일 때(꼬집기)
 //
 // 📌 「가져오기」는 화면이 아니라 «단추»라 순서에서 뺀다 — 밀어서 갈 데가 없다.
-const ORDER = ['home', 'myrecipes', 'log', 'shop', 'brag']
+const ORDER = ['home', 'myrecipes', 'log', 'shop', 'fridge']   // 🧊 2026-12-04 레꾸자랑 → 냉장고
 
 // 🔢 값은 흔한 기준으로 잡았다 — 「살짝 스쳤다」와 「밀었다」를 가르는 선.
 const MIN_X = 60        // 이만큼은 가야 넘긴다(px)

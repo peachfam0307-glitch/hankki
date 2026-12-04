@@ -64,10 +64,10 @@ const 빈값글 = ((await p.locator('.shop-row').filter({ hasText: '대파' }).f
 본다('금액 안 적은 줄은 「＋ 금액」이라고 말한다', 빈값글 === '＋ 금액', 빈값글)
 
 // 식비로 옮기기
-await p.locator('button:has-text("식비에 넣기")').first().click()
+await p.locator('button:has-text("가계부에 넣기")').first().click()
 await p.waitForTimeout(900)
-await p.locator('.seg', { hasText: '식비' }).first().click().catch(() => {})
-await p.locator('button.seg:has-text("식비")').first().click().catch(() => {})
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).first().click().catch(() => {}); await p.waitForTimeout(600)
+await p.locator('button.seg:has-text("가계부")').first().click().catch(() => {})
 await p.waitForTimeout(900)
 본다('식비에 한 줄 생겼다', await p.locator('.fc-row').count() === 1, `${await p.locator('.fc-row').count()}줄`)
 
@@ -96,9 +96,9 @@ const 줄글 = ((await p.locator('.fc-row').first().innerText()) || '').replace(
 
 // 새로고침해도 남나
 await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2600); await 치우기()
-await p.locator('.bottom-nav .nav-item').filter({ hasText: '장보기' }).first().click()
+await p.locator('.bottom-nav .nav-item').filter({ hasText: '냉장고' }).first().click()
 await p.waitForTimeout(900); await 치우기()
-await p.locator('button.seg:has-text("식비")').first().click().catch(() => {})
+await p.locator('button.seg:has-text("가계부")').first().click().catch(() => {})
 await p.waitForTimeout(800)
 본다('새로고침 뒤에도 고친 값이 남는다', ((await p.locator('.fc-row').first().innerText()) || '').includes('5,500'))
 
