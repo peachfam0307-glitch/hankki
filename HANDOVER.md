@@ -1,5 +1,5 @@
 # HANDOVER
-마지막 정리: 2026-12-04 20:1x (KST · 웹 v15.17 배포 success · 아이폰 109판 v15.17 TestFlight success · 15.12(110) 심사 중 · 옛 HANDOVER 전문 = hankki/docs/세션기록/HANDOVER-옮김-2026-12-02.md · 그 앞 정리 이력 = hankki/docs/세션기록/마지막정리-이력.md)
+마지막 정리: 2026-12-04 20:1x (KST · 웹 v15.17 배포 success · 아이폰 109판 v15.17 TestFlight success → 창업자 애플 심사 제출(12/04 20:2x) · 옛 HANDOVER 전문 = hankki/docs/세션기록/HANDOVER-옮김-2026-12-02.md · 그 앞 정리 이력 = hankki/docs/세션기록/마지막정리-이력.md)
 
 ⛔ **이 파일은 「지금 이어서 할 것」만 담는다.** 끝난 일·옛 줄은 세션기록으로 옮긴다(지우지 않는다).
 
