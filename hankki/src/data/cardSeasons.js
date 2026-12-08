@@ -134,4 +134,7 @@ export const SEASON_CUTS = [
     gom: ['xk_n012_03', 'xk_n012_02', 'xk_n09_01', 'xk_n09_02', 'xk_n09_04'], peng: ['xk_n05_02', 'xk_n05_01'], duo: ['xk_c02_01', 'xk_c04_01',
       // 🎄 [창업자 2026-11-14 「레꾸자랑에도」] 다섯 친구 장면 8컷 — 크리스마스 4 · 겨울 4
       'xk_s05', 'xk_s06', 'xk_s07', 'xk_s08', 'xk_s01', 'xk_s02', 'xk_s03', 'xk_s04'] },
+  // 🐑 [창업자 2026-12-04 「2월은 업뎃없이 1월에 1-2종 추가」] 새해 카드 — 홈 새해 테마와 «같은 창»(1/1~2/28) · 한끼 친구들의 새해 7컷(한복)
+  { key: 'ny', label: '새해', from: '2027-01-01', win: ['01-01', '02-28'],
+    gom: ['nyb_gom_tteok', 'nyb_gom_yang'], peng: ['nyb_peng_bok'], duo: ['nyb_duo_sebae', 'nyb_karong', 'nyb_ppyomi', 'nyb_kkobi'] },
 ]
