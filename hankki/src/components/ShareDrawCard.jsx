@@ -61,6 +61,10 @@ import XM_HOUSE from '../assets/season/xmas-house.webp'
 import XM_TOP_N from '../assets/season/xmas-top-night.webp'
 import XM_HOUSE_N from '../assets/season/xmas-house-night.webp'
 const XMF = Object.values(import.meta.glob('../assets/stickers/season/xg0*.webp', { eager: true, query: '?url', import: 'default' }))
+// 🐑 [창업자 2026-12-04] 새해 카드 2종 — 바탕 = 새해 홈 한지 양 마을(같은 그림) · 소품 = 1월 레꾸 새해 스티커 · 옷 = 한복(nyb_) 새해 카드에서만
+const NEWYEAR = /^nyb_/
+import NY_VILLAGE from '../assets/season/newyear-card-village.webp'
+const NYF = Object.values(import.meta.glob('../assets/stickers/photo/nys0[12456].png', { eager: true, query: '?url', import: 'default' }))
 // 🏮 추석 카드 배경 — 창업자 2026-08-03 *"이쁘게 만들어줘 카드 추석자랑카드에 조각보넣던가.."*
 //   ⭐ 조각보는 **무료 드립 배경**이라 유료팩 누수 걱정이 없다(배경 README 배정표).
 //      핼러윈이 펠트면 추석은 조각보 — 둘 다 «천 소재»라 계절 카드끼리 결이 맞는다.
@@ -182,8 +186,9 @@ const seasonCuts = (kind) => SEASON_CUTS
 //      코스튬은 여기서 걸러 **펠트 배경 핼러윈 카드에서만** 나오게 한다.
 // ⛔ 계절 «옷»(한복·코스튬)은 사철 카드로 안 나간다 — 각자 전용 카드에서만.
 //   안 막으면 추석 창(9/1~10/15)과 핼러윈 창(10/1~11/2)이 15일 겹쳐 한복과 해골이 뒤섞인다.
-const notHw = (a) => a.filter((e) => !HALLOWEEN.test(e.name) && !HANBOK.test(e.name) && !XMAS.test(e.name))
+const notHw = (a) => a.filter((e) => !HALLOWEEN.test(e.name) && !HANBOK.test(e.name) && !XMAS.test(e.name) && !NEWYEAR.test(e.name))
 const xmOnly = (kind) => seasonCuts(kind).filter((e) => XMAS.test(e.name))
+const nyOnly = (kind) => seasonCuts(kind).filter((e) => NEWYEAR.test(e.name))
 const gomPool = () => [...GOM, ...notHw(seasonCuts('gom'))]
 const pengPool = () => [...PENG, ...notHw(seasonCuts('peng'))]
 const duoPool = () => [...DUO, ...notHw(seasonCuts('duo'))]
@@ -240,20 +245,21 @@ function drawState(첫판 = false) {
   // 🎃 핼러윈도 여름과 같은 «한정 한 장» — 창이 열린 동안만 뽑기 풀에 얹는다.
   //    창은 `cardSeasons.js` 의 hw(10-01~11-02)를 그대로 쓴다 ⛔날짜를 여기 또 적지 말 것(어긋난다)
   const seasonOpen = (k) => SEASON_CUTS.some((s) => s.key === k && inCardWindow(s))
-  const hwOpen = seasonOpen('hw'), csOpen = seasonOpen('cs'), xmOpen = seasonOpen('xm')
+  const hwOpen = seasonOpen('hw'), csOpen = seasonOpen('cs'), xmOpen = seasonOpen('xm'), nyOpen = seasonOpen('ny')
   const pool = ['warm', 'panel', 'pola', 'mag', 'arch', 'night',
     // 🍂 `isPeakSeason` = 전환기 겹침을 «안» 센다 → **9/1 에 여름 스킨이 바로 빠진다**
     //    (창업자 확정 2026-08-29 = *"9월1일에 빼야지 가을시작이니까."* · ⛔`isSeason` 이면 9/14 까지 남는다)
     ...(isPeakSeason('summer') ? ['summer'] : []),
     ...(hwOpen ? ['halloween', 'hwn_poster', 'hwn_moon', 'hwn_invite'] : []), ...(csOpen ? ['chuseok'] : []),
     ...(xmOpen ? ['xmas', 'xmas_night'] : []),   // 🎄 12/01~12/31
+    ...(nyOpen ? ['newyear', 'newyear_night'] : []),   // 🐑 01/01~02/28
     // 🍂🍂 **[창업자 확정 2026-09-02] 11월엔 «둘 다» 얹는다** — *"11월은 둘가추가하자."*
     //   ⭐ 11/3 부터 덤(추석·핼러윈)이 다 빠져 **기본 6장만 남던 자리**다. 이제 11월이 **8장**이 된다.
     //   ⛔ 날짜를 여기 또 적지 «않는다» — `isLateAutumn`(LATE_AUTUMN_MONTH) 한 곳이 늦가을의 유일한 정의다.
     //      그래서 **옷(늦가을)과 뼈대(둘)가 «같은 날» 같이 온다** — 11월 1일에 화면이 확 바뀐다.
     //   🔢 뽑기 확률 = 6장 각 16.7% → **8장 각 12.5%**(창업자가 그 값을 보고 「둘 다」로 정했다)
     ...(isLateAutumn() ? ['post', 'ticket'] : [])]
-  const 첫판들 = 첫판 && hwOpen ? ['halloween', 'hwn_poster', 'hwn_moon', 'hwn_invite'] : 첫판 && xmOpen ? ['xmas', 'xmas_night'] : null   // 🎄 크리스마스도 «맨 앞에»
+  const 첫판들 = 첫판 && hwOpen ? ['halloween', 'hwn_poster', 'hwn_moon', 'hwn_invite'] : 첫판 && xmOpen ? ['xmas', 'xmas_night'] : 첫판 && nyOpen ? ['newyear', 'newyear_night'] : null   // 🎄 크리스마스도 «맨 앞에»
   const key = (() => {
     try { const v = new URLSearchParams(location.search).get('card'); if (v && SKINS[v]) return v } catch { /* noop */ }
     return rnd(첫판들 || pool)
@@ -267,6 +273,7 @@ function drawState(첫판 = false) {
     : (key === 'halloween' || key === 'halloween_night' || key.startsWith('hwn_')) ? [hwOnly('gom'), hwOnly('peng'), hwOnly('duo')]
       : key === 'chuseok' ? [csOnly('gom'), csOnly('peng'), csOnly('duo')]
       : key.startsWith('xmas') ? [xmOnly('gom'), xmOnly('peng'), xmOnly('duo')]
+      : key.startsWith('newyear') ? [nyOnly('gom'), nyOnly('peng'), nyOnly('duo')]
       : [gomPool(), pengPool(), duoPool()]
   const 씬 = scenesNow()   // 🏖 여름 씬은 여름에만 (위 `scenesNow` 주석 참고)
   const cat = key === 'pola' && 씬.length && r < 0.65 ? 씬     // 폴라로이드는 씬 사진 위주
@@ -274,7 +281,7 @@ function drawState(첫판 = false) {
       // ⛔ **펭 자리도 비어 있을 수 있다** — 2026-09-02 에 옛 펭펭을 다 내려서 사철 펭 = 0 이 됐다.
       //    안 막으면 `rnd([])` → 아래 마지막 줄의 폴백이 «전체 풀»로 새어 **방금 내린 컷이 되살아난다.**
       ? (r < 0.5 ? g : r < 0.78 ? (p.length ? p : (d.length ? d : g)) : (d.length ? d : g))
-      : (key === 'halloween' || key === 'halloween_night' || key.startsWith('hwn_') || key === 'chuseok' || key.startsWith('xmas'))
+      : (key === 'halloween' || key === 'halloween_night' || key.startsWith('hwn_') || key === 'chuseok' || key.startsWith('xmas') || key.startsWith('newyear'))
         // 곰·펭·콤비 골고루 — ⚠️ **콤비가 없으면 그 몫을 곰에게 몰지 말고 반반으로 나눈다.**
         //   안 그러면 곰 65% · 펭 35% 가 된다(추석은 콤비가 없어서 실제로 5판 중 4판이 곰이었다).
         //   📌 「명단이 2:2니까 반반이겠지」는 «명단»이지 «확률»이 아니다. 뽑아 보고 세야 안다.
@@ -307,7 +314,8 @@ const SKINS = {
   summer: { key: 'summer' },
   halloween: { key: 'halloween' },
   halloween_night: { key: 'halloween_night' },
-  xmas: { key: 'xmas' }, xmas_night: { key: 'xmas_night' },   // 🎄 [창업자 2026-11-10] 밝은 · 코코아 밤
+  xmas: { key: 'xmas' }, xmas_night: { key: 'xmas_night' },
+  newyear: { key: 'newyear' }, newyear_night: { key: 'newyear_night' },   // 🐑 [창업자 2026-12-04] 한지 낮 · 저녁   // 🎄 [창업자 2026-11-10] 밝은 · 코코아 밤
   hwn_poster: { key: 'hwn_poster' }, hwn_moon: { key: 'hwn_moon' }, hwn_invite: { key: 'hwn_invite' },   // 🧪 시안 셋(풀 밖 · ?card= 로만)   // 🌙 [창업자 2026-09-29] 같은 창에 얹는 어두운 한 장   // 🎃 10/01~11/02 에만 얹는 한 장 (펠트 배경 ＋ 핼러윈 애들만)
   chuseok: { key: 'chuseok' },       // 🏮 09/01~10/15 에만 얹는 한 장 (조각보 배경 ＋ 한복만)
   // 🍂❄️ **11월 뼈대 시안 셋 (2026-09-02 · ⏳창업자 판정 대기)**
@@ -864,6 +872,38 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
       {hero({ right: 24, bottom: 210, height: 540, filter: die8('#ffffff') })}
       {밤 ? veil('58,47,43') : veil('253,241,225')}
       {more(진, 밤 ? '#e9d6c4' : '#8a5a3c')}{foot(진, 밤 ? '#e9d6c4' : '#8a5a3c')}
+    </>)
+  }
+  // 🐑 [창업자 2026-12-04] 새해 2종 — 크리스마스 크림 판 뼈대 그대로 · 바탕 = 새해 홈 한지 하늘 ＋ 양 마을(아래)
+  //    저녁 판 = 홈 어두운 테마와 같은 색(#5f6c64) · 마을은 같은 그림을 어둡게(홈 .ny-village 와 같은 값)
+  if (K.key === 'newyear' || K.key === 'newyear_night') {
+    const 밤 = K.key === 'newyear_night'
+    const hs = headSize([l1, l2], 132, 1080 - PAD * 2 - 40)
+    const 진 = 밤 ? '#f3f1e6' : '#3f4a3e'
+    return shell(밤 ? '#5f6c64' : '#eef0e4', <>
+      <div style={{ position: 'absolute', inset: 0, background: 밤 ? 'linear-gradient(#55625a, #66736b 60%, #6f7c74)' : 'linear-gradient(#ecefe2, #f1f2e7 60%, #f4f3ea)' }} />
+      <img src={NY_VILLAGE} alt="" crossOrigin="anonymous" style={{ position: 'absolute', left: 0, bottom: 0, width: 1080, filter: 밤 ? 'brightness(.72) saturate(.9)' : 'none', WebkitMaskImage: 'linear-gradient(transparent, #000 14%)', maskImage: 'linear-gradient(transparent, #000 14%)' }} />
+      {brand(진, { textShadow: 밤 ? '0 2px 10px rgba(30,40,35,.8)' : '0 2px 10px rgba(250,250,240,.9)' })}
+      <div style={{ position: 'absolute', top: 84, right: PAD, transform: 'rotate(-7deg)', fontFamily: 'Jua, sans-serif', fontSize: 31, color: '#fff', background: 'linear-gradient(180deg,#d65a4b,#b8382d)', padding: '13px 28px', borderRadius: 18, boxShadow: '0 10px 18px -6px rgba(120,30,20,.45), inset 0 2px 0 rgba(255,236,200,.45)', zIndex: 9 }}>Happy New Year</div>
+      <div style={{ position: 'absolute', left: PAD - 6, right: PAD - 6, top: 300, padding: '34px 38px 40px', borderRadius: 34, background: 'rgba(253,252,246,.94)', boxShadow: '0 18px 40px -18px rgba(50,70,60,.45)', zIndex: 6 }}>
+        <div style={{ fontFamily: 'Gaegu, sans-serif', fontWeight: 700, fontSize: 44, color: '#b8382d' }}>새해엔, 이 한 끼</div>
+        <div style={{ marginTop: 4, fontFamily: 'Jua, sans-serif', fontSize: hs, lineHeight: 0.99, letterSpacing: -3, color: '#33402f', wordBreak: 'keep-all' }}>
+          {l1}{l2 && <><br />{l2}</>}
+        </div>
+        <div style={{ marginTop: 26 }}>{chips('rgba(90,150,135,.22)', '#2f6b5c')}</div>
+        {(() => {
+          const pick = [...NYF].sort(() => Math.random() - 0.5).slice(0, 2)
+          const spot = [{ left: -64, bottom: -54, size: 150, rot: -14 }, { right: -40, top: -50, size: 128, rot: 12 }]
+          return pick.map((u, i) => { const s = spot[i]; return <img key={i} src={u} alt="" crossOrigin="anonymous" style={{ position: 'absolute', ...s, width: s.size, height: s.size, objectFit: 'contain', transform: 'rotate(' + s.rot + 'deg)', filter: 'drop-shadow(0 10px 14px rgba(50,70,60,.3))' }} /> })
+        })()}
+      </div>
+      {/* 🐑 폭도 묶는다 — 세배 둘 컷(가로로 넓다)이 칩 「2인분」을 덮었다(12/09 캡처) */}
+      {hero({ right: 24, bottom: 210, height: 540, width: 560, objectPosition: 'right bottom', filter: die8('#ffffff') })}
+      {/* 🐑 「레시피 보러가기」 글자 뒤 받침 — 지붕·등이 글자와 겹쳐 안 읽혔다(12/09 캡처) */}
+      <div style={{ position: 'absolute', left: -60, bottom: 40, width: 620, height: 380, zIndex: 5, pointerEvents: 'none', background: `radial-gradient(closest-side, rgba(${밤 ? '70,82,75' : '246,246,238'},.92), rgba(${밤 ? '70,82,75' : '246,246,238'},.7) 55%, rgba(${밤 ? '70,82,75' : '246,246,238'},0))` }} />
+      {/* 🐑 마을(양)이 덮이지 않게 «얇은» 덮개 — 글자 줄(맨 아래 150px)만 받친다 */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 230, zIndex: 5, pointerEvents: 'none', background: `linear-gradient(180deg, rgba(${밤 ? '70,82,75' : '244,244,236'},0) 0%, rgba(${밤 ? '70,82,75' : '244,244,236'},.55) 55%, rgba(${밤 ? '70,82,75' : '244,244,236'},.85) 100%)` }} />
+      {more(진, 밤 ? '#dfe3d6' : '#5d6b58')}{foot(진, 밤 ? '#dfe3d6' : '#5d6b58')}
     </>)
   }
   if (K.key === 'halloween' || K.key === 'halloween_night') {
