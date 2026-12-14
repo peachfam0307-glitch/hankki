@@ -83,7 +83,9 @@ for g, md in 글들:
     m = re.search(r'isolated:(.*?)(?:Looks exactly|$)', g, re.S)
     l = (m.group(1) if m else g).lower()
     # 🔧 [2026-12-02] 죽(rice porridge)은 «죽 문장»이 따로 있다(창업자 확정 11/23) → 밥 한 덩어리 문장을 요구하지 않는다(매생이죽 헛막힘)
-    if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and not re.search(r'porridge|\bjuk\b', l) and 'one soft glossy mass' not in g:
+    # 🔧 [2026-12-15] 솥밥·볶음밥은 전용 문장(창업자 「좋아」 12-15) → 그 문장이 있으면 한 덩어리 문장 안 요구
+    전용밥 = ('pot rice (sotbap) looks like real freshly cooked' in g) or ('just tossed in a hot pan' in g)
+    if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and not re.search(r'porridge|\bjuk\b', l) and 'one soft glossy mass' not in g and not 전용밥:
         없는.append('밥 = 한 덩어리로(one soft glossy mass · 알갱이·꽃·뭉친 모양 ✗)')
     if re.search(r'glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu', l) and 'picked up once with chopsticks' not in g:
         없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
