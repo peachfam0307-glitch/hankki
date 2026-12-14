@@ -93,6 +93,26 @@ if (영상) {
     if (!existsSync(p)) { try { execFileSync('curl', ['-sf', '-o', p, `https://i.ytimg.com/vi/${영상}/${f}.jpg`]) } catch { /* 없는 크기 */ } }
     if (existsSync(p)) console.log(`   🖼 완성 이미지(썸네일): ${p}`)
   }
+} else if (/instagram\.com\/(p|reel|reels|tv)\//.test(r.sourceUrl || '')) {
+  // ➕ 2026-12-14 인스타 편 = 게시물 «표지»(og:image)를 받는다 — 49편을 창업자 캡처로 받을 수는 없다(창업자 「한번에 한달치」)
+  //   ⚠️ 표지가 완성 모양이 아닐 수 있다(손질 장면·글자만) → 클로드가 «눈으로 보고» 아니면 그때만 창업자에게 청한다
+  const 코드 = r.sourceUrl.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/)[1]
+  const 폴더 = join(받는곳, 코드)
+  mkdirSync(폴더, { recursive: true })
+  const p = join(폴더, '완성-인스타표지.jpg')
+  if (!existsSync(p)) {
+    // ⚠️ 인스타는 연달아 부르면 가끔 빈 쪽을 준다(12/14 실측 2번 중 1번) → 3번까지 쉬었다 다시
+    for (let 번 = 0; 번 < 3 && !existsSync(p); 번++) {
+      try {
+        if (번) execFileSync('sleep', [String(3 * 번)])
+        const h = execFileSync('curl', ['-s', '-m', '20', '-A', 'Mozilla/5.0', r.sourceUrl], { encoding: 'utf8', maxBuffer: 1 << 24 })
+        const m = h.match(/"og:image" content="([^"]+)"/)
+        if (m) execFileSync('curl', ['-sf', '-m', '20', '-o', p, m[1].split('&amp;').join('&')])
+      } catch { /* 다음 번 */ }
+    }
+  }
+  if (existsSync(p)) console.log(`   🖼 완성 이미지(인스타 표지): ${p}`)
+  else console.log(`   📸 인스타 표지를 못 받았다(${r.sourceUrl}) → 완성 모양 캡처를 창업자에게 청한다`)
 } else console.log(`   📸 유튜브가 아니다(${r.sourceUrl || '출처 없음'}) → 완성 모양 캡처를 창업자에게 청한다`)
 
 const 본것 = 값('--완성봄')
