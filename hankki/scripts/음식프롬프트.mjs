@@ -41,7 +41,8 @@ export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 
   if (/\brice\b(?! paper)|gimbap|donburi|fried rice/.test(글)) 밥임 = true
   // ⛔ 창업자 2026-11-29 12:15 「내가 말한 모든 규칙은 다 자동으로 적용되게 넣어」 → 손으로 켜던 플래그 전부 글자로 저절로 켠다(끌 수 없다)
   if (/porridge|\bjuk\b/.test(글)) 죽임 = true
-  if (/minced|ground (beef|pork|meat|chicken)/.test(글)) 다짐임 = true
+  // 🔧 2026-12-14 「minced garlic」에도 다진고기 문장이 붙어 오이탕탕이에 고기 알갱이가 나왔다 → 고기일 때만
+  if (/(minced|ground) (beef|pork|meat|chicken)/.test(글)) 다짐임 = true
   if (/soup|stew|\btang\b|jjigae|jeongol|hot pot|hotpot|broth/.test(글)) 국임 = true
   if (/blanch|boiled|parboil|wilted|steamed greens/.test(글)) 데침임 = true
   if (/gimbap|kimbap/.test(글)) 김밥임 = true

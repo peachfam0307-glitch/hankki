@@ -50,7 +50,8 @@ const 값 = (k) => { const i = 인자.indexOf(k); return i >= 0 ? 인자[i + 1] 
 const 이름 = 값('--레시피')
 if (!이름) { console.error('⛔ --레시피 <이름> 이 먼저다 (완성 모양을 연다)'); process.exit(1) }
 const { 레시피들 } = await import('./recipe.mjs')
-const 후보 = 레시피들().filter((x) => x.title.includes(이름))
+// ➕ 2026-12-14 id(basic-…)로도 고른다 · 이름이 «똑같은» 편이 있으면 그것 하나 — 「오징어볶음」 「충무김밥」처럼 같은 이름이 다른 편 이름 안에 들어 있으면 못 골랐다
+const 후보 = (() => { const 다 = 레시피들(); const id = 다.filter((x) => x.id === 이름); if (id.length) return id; const 같음 = 다.filter((x) => x.title === 이름); return 같음.length === 1 ? 같음 : 다.filter((x) => x.title.includes(이름)) })()
 if (후보.length !== 1) { console.error(`⛔ «${이름}» 레시피 ${후보.length}개 — 하나로 좁힌다: ${후보.map((x) => x.title).join(' · ')}`); process.exit(1) }
 const r = 후보[0]
 const 글 = (s) => (typeof s === 'string' ? s : s?.text || s?.name || '')
@@ -119,7 +120,9 @@ const 본것 = 값('--완성봄')
 if (!본것) { console.error('\n⛔ 위 완성 이미지를 «눈으로 보고» --완성봄 "<본 완성 모양 한 줄>" 을 붙여 다시 부른다 (창업자 「완성이미지 확인하고 부합하는 그림」)'); process.exit(2) }
 if (/아님|안 보|못 봄|얼굴|글씨뿐/.test(본것) && !/^캡처/.test(본것)) { console.error('⛔ 썸네일이 완성 모양이 아니면 창업자 캡처를 받는다 → --완성봄 "캡처: <본 것>"'); process.exit(2) }
 // 🔧 [감사 7] 유튜브가 아니면 썸네일이 없다 → 창업자 캡처를 본 것만 받는다 · 한 단어짜리 「x」 같은 건 본 게 아니다
-if (!영상 && !/^캡처:/.test(본것)) { console.error('⛔ 유튜브 편이 아니다 → 창업자에게 완성 모양 캡처를 받고 --완성봄 "캡처: <본 것>"'); process.exit(2) }
+// ➕ 2026-12-14 인스타 표지를 받아 «눈으로 본» 편도 통과(창업자 「1번 ㄱㄱ」 = 썸네일·표지의 실제 완성 모양)
+const 인스타표지 = /instagram\.com\//.test(r.sourceUrl || '') && existsSync(join(받는곳, (r.sourceUrl.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/) || [])[1] || '-', '완성-인스타표지.jpg'))
+if (!영상 && !인스타표지 && !/^캡처:/.test(본것)) { console.error('⛔ 유튜브 편이 아니다 → 창업자에게 완성 모양 캡처를 받고 --완성봄 "캡처: <본 것>"'); process.exit(2) }
 if (본것.replace(/^캡처:\s*/, '').trim().split(/\s+/).length < 6) { console.error('⛔ --완성봄 은 «본 완성 모양»을 영어 6낱말 이상으로(담음새·위에 올린 것·색) — 한두 낱말은 본 게 아니다'); process.exit(2) }
 
 // ⑤ 음식 설명 검사
