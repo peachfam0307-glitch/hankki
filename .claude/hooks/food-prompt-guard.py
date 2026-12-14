@@ -93,7 +93,8 @@ for g, md in 글들:
         없는.append('시오콘부 = 3mm 정도로(about 3 mm wide · 창업자 11/29 11:40)')
     # ⛔ 창업자 2026-11-29 12:15 「내가 말한 모든 규칙은 다 자동으로」 — 손 플래그였던 것도 글자로 강제
     if re.search(r'porridge|\bjuk\b', l) and 'individual grains are barely visible' not in g: pass  # 위에서 이미 검사
-    if re.search(r'minced|ground (beef|pork|meat|chicken)', l) and 'tiny loose flecks' not in g:
+    # 2026-12-14 「minced garlic」은 고기가 아니다(오이탕탕이에 고기 알갱이가 나온 사고) → 고기일 때만
+    if re.search(r'(minced|ground) (beef|pork|meat|chicken)', l) and 'tiny loose flecks' not in g:
         없는.append('다진 고기 = 잘게 흩어진 조각(tiny loose flecks)')
     if re.search(r'soup|stew|\btang\b|jjigae|jeongol|hot pot|hotpot|broth', l) and 'long diagonal bias' not in g:
         없는.append('국·탕 = 파 어슷썰기(long diagonal bias)')
