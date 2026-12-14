@@ -258,6 +258,18 @@ export const WEEKLY = [
     why: '매생이는 한겨울 잠깐만 나요. 끓이고 부치고 쑤고 무치는 네 가지로.',
     ids: ['basic-maesaengi-gulguk-kds', 'basic-maesaengi-jeon-0cal', 'basic-maesaengi-juk-kds', 'basic-maesaengi-muchim-yir'],
   },
+  {
+    // 🌊 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」·「톳으로 더 찾아도 좋고」 (문구 = 클로드 초안)
+    from: '2027-01-18', title: '톳', kicker: '이번 주 재료',
+    why: '톳은 겨울에서 봄 사이가 제철이에요. 오독오독 무치고 밥에도 지어 보는 네 가지로.',
+    ids: ['basic-tot-namul-muchim-biryong', 'basic-tot-dubu-muchim-jecheol', 'basic-tot-bap-0cal', 'basic-tot-bap-jilee'],
+  },
+  {
+    // 🌿 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」 (문구 = 클로드 초안)
+    from: '2027-01-25', title: '더덕', kicker: '이번 주 재료',
+    why: '향긋한 더덕을 굽고, 볶고, 찧어서 무치는 네 가지로.',
+    ids: ['basic-deodeok-muchim-tooktak', 'basic-deodeok-muchim-biryong', 'basic-deodeok-muchim-kimsunyoung', 'basic-deodeok-muchim-gui-aato'],
+  },
   // 📋 다음에 채울 곳 = **2027-01-11 부터** (창업자 「좋아」 = 1/11 대구 · 1/18 톳 · 1/25 더덕).
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
   //    ⚠️ 51 묵은지는 11/30 에 «먼저 써버렸다» — 12월엔 다른 것으로.
