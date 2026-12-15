@@ -160,6 +160,9 @@ if (그릇 === '흰') {
   꼬리 = `The dish is served in exactly the bowl from the first reference image (${그릇들[그릇].말}) — keep the bowl design identical. Camera angle and framing exactly like the white bowl in the second reference image.`
 }
 // 🔧 [감사 11] 뽑는법 「앱 그림을 참고 ①로 넣으면 밥알 구슬까지 따라온다 → 밥 요리는 «그릇 + 각도» 참고만」 — 12/02 비빔밥 흰 짝판에서 실제로 구슬이 되돌아왔다 → 밥 요리 짝판엔 짝 그림을 넣지 않는다(밥 참고만)
+// ➕ 2026-12-15 창업자 「우리 레시피에 나물있잖아 손으로 담은것같은거. 그런거 견본하나주고」(오늘꺼 말고) → 12월 확정 양파 무나물 그림 = 담음새만 따라 하는 견본
+const 담음새 = 값('--담음새견본')
+if (담음새) { 참고.push(담음새); 꼬리 += ` Place the food exactly the way the food is placed in reference image ${참고.length}: the same casual, natural hand-served arrangement and the same soft real texture; copy only how it is placed, not that food, its colors or that decorated plate.` }
 if (짝 && !밥임) { 참고.push(짝); 꼬리 += ` The food itself looks exactly like the food in reference image ${참고.length}; copy only the food, not that decorated plate.` }
 if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥 구슬이 따라온다) · 그릇·각도·밥 참고만 넣는다')
 // ➕ 2026-12-15 창업자 「밥 견본 빼고 한 장 더 뽑아줘」(미나리볶음밥 = 볶음밥 견본이 송이 뭉침을 끌고 오는 듯) → --밥견본없이
