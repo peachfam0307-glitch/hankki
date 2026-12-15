@@ -261,8 +261,9 @@ export const WEEKLY = [
   {
     // 🌊 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」·「톳으로 더 찾아도 좋고」 (문구 = 클로드 초안)
     from: '2027-01-18', title: '톳', kicker: '이번 주 재료',
-    why: '톳은 겨울에서 봄 사이가 제철이에요. 오독오독 무치고 밥에도 지어 보는 네 가지로.',
-    ids: ['basic-tot-namul-muchim-biryong', 'basic-tot-dubu-muchim-jecheol', 'basic-tot-bap-0cal', 'basic-tot-bap-jilee'],
+    // ✂️ 창업자 2026-12-15 「톳은 2개만 넣자」·「톳밥1 무침1」 → 톳두부무침(그림 5판 실패)·바지락 톳밥 뺌
+    why: '톳은 겨울에서 봄 사이가 제철이에요. 오독오독 무치고 밥에도 지어 보는 두 가지로.',
+    ids: ['basic-tot-namul-muchim-biryong', 'basic-tot-bap-0cal'],
   },
   {
     // 🌿 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」 (문구 = 클로드 초안)
