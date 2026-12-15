@@ -184,7 +184,16 @@ const 켬 = {
 }
 켬.면임 = !켬.소면임 && /파스타|우동|라면|짬뽕|볶음면|칼국수/.test(r.title)
 console.log(`   🧩 켠 규칙: ${Object.entries(켬).filter(([, v]) => v).map(([k]) => k.replace('임', '')).join('·') || '기본(면·고기·밥 무늬·쌓기 금지는 늘)'}`)
-const 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
+let 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
+// 🧪 2026-12-15 창업자 「응 33번 시험해봐」 — 나물 금지 문장(격자·그물·엇갈림 낱말)이 오히려 지그재그를 부르는지 시험 → --긍정나물 = 금지 낱말 빼고 «해야 할 모양»만
+if (process.argv.includes('--긍정나물')) {
+  const 긍정 = 'The shreds look like one small pinch picked up once with chopsticks and set down into the dish: a low soft relaxed heap, strands clinging together in one loose bundle and mostly running the same direction, natural and casual like real Korean banchan in a home photo.'
+  프롬프트 = 프롬프트
+    .replace(/The noodles or namul look picked up once[^.]*\.( Julienned vegetables[^.]*\.)?/, 긍정)
+    .replace('Noodles, strands and greens are simply scooped in loose natural clumps, no stacking, no lattice or crisscross, no repeating texture. ', '')
+    .replace(/Anything long and thin \(namul[^)]*\) lies in soft bunches[^.]*\. /, '')
+  if (!프롬프트.includes(긍정)) 프롬프트 = 프롬프트.replace('Show only this one dish', 긍정 + ' Show only this one dish')
+}
 
 // 🎫 발급표 — 관문(food-prompt-guard.py)은 이 표에 «있는» 프롬프트만 통과시킨다(손으로 쓴 프롬프트·표식만 베낀 것 ✗ · 창업자 12/02 「내 지시가 없어도 완벽하게 돌아가야해」)
 // 🔧 [감사 5·6] 공백·유니코드 차이로 정상본이 막히지 않게 «정규화 뒤» 해시 · 참고 그림(medias)까지 묶어 바꿔치기 ✗ · 시각을 적어 관문이 24시간 지난 건 버린다
