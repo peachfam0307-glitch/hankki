@@ -162,7 +162,8 @@ if (그릇 === '흰') {
 // 🔧 [감사 11] 뽑는법 「앱 그림을 참고 ①로 넣으면 밥알 구슬까지 따라온다 → 밥 요리는 «그릇 + 각도» 참고만」 — 12/02 비빔밥 흰 짝판에서 실제로 구슬이 되돌아왔다 → 밥 요리 짝판엔 짝 그림을 넣지 않는다(밥 참고만)
 if (짝 && !밥임) { 참고.push(짝); 꼬리 += ` The food itself looks exactly like the food in reference image ${참고.length}; copy only the food, not that decorated plate.` }
 if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥 구슬이 따라온다) · 그릇·각도·밥 참고만 넣는다')
-if (밥임) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
+// ➕ 2026-12-15 창업자 「밥 견본 빼고 한 장 더 뽑아줘」(미나리볶음밥 = 볶음밥 견본이 송이 뭉침을 끌고 오는 듯) → --밥견본없이
+if (밥임 && !process.argv.includes('--밥견본없이')) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
 if (면임) { const n = 참고.length; 참고.push(...면참고); 꼬리 += ` The noodles look like the real noodles in reference images ${n + 1} to ${n + 3}; copy only the noodle look, not their plates, toppings or watermarks.` }
 꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^캡처:\s*/, '')}.`
 // 음식프롬프트.mjs --레시피 와 같은 «제목·걸음» 자동 켜기(데침·김밥·나물·소면·면·국)
