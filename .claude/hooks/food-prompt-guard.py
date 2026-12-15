@@ -74,7 +74,7 @@ for g, md in 글들:
     if 'real food' not in g.lower() and 'food photograph' not in g.lower():
         continue
     # 🧪 [2026-12-15] 창업자 「응 33번 시험해봐」 — 그림뽑기 --긍정나물 판은 격자 금지 낱말 대신 «한 번 집은 한 더미» 긍정 문장(도구 발급본만 통과)
-    긍정나물 = 'one small pinch picked up once with chopsticks and set down into the dish' in g
+    긍정나물 = ('one small pinch picked up once with chopsticks and set down into the dish' in g) or ('simply grabbed by hand and dropped into the dish without any plating' in g)
     없는 = [뜻 for 말, 뜻 in 필수.items() if 말 not in g and not (말 == 'never like uniform beads' and not any(w in g.lower() for w in ('rice', 'gimbap', 'porridge'))) and not (긍정나물 and 말 in ('no lattice or crisscross', 'never crossing in a grid, net, mesh or crisscross of sticks'))]
     if 'porridge' in g.lower() and 'individual grains are barely visible' not in g:
         없는.append('죽 = 매끈하게(individual grains are barely visible)')
@@ -89,7 +89,7 @@ for g, md in 글들:
     전용밥 = ('pot rice (sotbap) looks like real freshly cooked' in g) or ('just tossed in a hot pan' in g)
     if re.search(r'\brice\b(?! paper)|gimbap|fried rice', l) and not re.search(r'porridge|\bjuk\b', l) and 'one soft glossy mass' not in g and not 전용밥:
         없는.append('밥 = 한 덩어리로(one soft glossy mass · 알갱이·꽃·뭉친 모양 ✗)')
-    if re.search(r'glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu', l) and 'picked up once with chopsticks' not in g:
+    if re.search(r'glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu', l) and 'picked up once with chopsticks' not in g and not 긍정나물:
         없는.append('나물·잡채 = 손으로 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
     if re.search(r'noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen', l) and not any(k in g for k in ('picked up once with chopsticks', 'soft twisted ropes', 'somen')):
         없는.append('면 = 굵게 몇 가닥 묶음 또는 한 더미(격자·거미줄 ✗)')
