@@ -73,7 +73,9 @@ for g, md in 글들:
         continue
     if 'real food' not in g.lower() and 'food photograph' not in g.lower():
         continue
-    없는 = [뜻 for 말, 뜻 in 필수.items() if 말 not in g and not (말 == 'never like uniform beads' and not any(w in g.lower() for w in ('rice', 'gimbap', 'porridge')))]
+    # 🧪 [2026-12-15] 창업자 「응 33번 시험해봐」 — 그림뽑기 --긍정나물 판은 격자 금지 낱말 대신 «한 번 집은 한 더미» 긍정 문장(도구 발급본만 통과)
+    긍정나물 = 'one small pinch picked up once with chopsticks and set down into the dish' in g
+    없는 = [뜻 for 말, 뜻 in 필수.items() if 말 not in g and not (말 == 'never like uniform beads' and not any(w in g.lower() for w in ('rice', 'gimbap', 'porridge'))) and not (긍정나물 and 말 in ('no lattice or crisscross', 'never crossing in a grid, net, mesh or crisscross of sticks'))]
     if 'porridge' in g.lower() and 'individual grains are barely visible' not in g:
         없는.append('죽 = 매끈하게(individual grains are barely visible)')
     # ⛔⛔ 창업자 2026-11-29 11:31 「그물격자모양금지 손으로담은것처럼. 시오콘부너무두꺼워. 밥알 꽃모양 뭉친모양금지 … 안지키면 뽑지마」
