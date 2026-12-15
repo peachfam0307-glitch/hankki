@@ -187,7 +187,8 @@ console.log(`   🧩 켠 규칙: ${Object.entries(켬).filter(([, v]) => v).map(
 let 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
 // 🧪 2026-12-15 창업자 「응 33번 시험해봐」 — 나물 금지 문장(격자·그물·엇갈림 낱말)이 오히려 지그재그를 부르는지 시험 → --긍정나물 = 금지 낱말 빼고 «해야 할 모양»만
 if (process.argv.includes('--긍정나물')) {
-  const 긍정 = 'The shreds look like one small pinch picked up once with chopsticks and set down into the dish: a low soft relaxed heap, strands clinging together in one loose bundle and mostly running the same direction, natural and casual like real Korean banchan in a home photo.'
+  // ✍️ 창업자 21:21 「그냥 손으로 집어서 그릇에 담은 것 처럼 … 오목하게 안담아도 돼 작위적으로 담음새 연출하지말고」
+  const 긍정 = 'The food was simply grabbed by hand and dropped into the dish without any plating: it lies flat and loose where it fell, not shaped into a mound or dome, no arranged styling, just like an everyday home side dish served in a hurry.'
   프롬프트 = 프롬프트
     .replace(/The noodles or namul look picked up once[^.]*\.( Julienned vegetables[^.]*\.)?/, 긍정)
     .replace('Noodles, strands and greens are simply scooped in loose natural clumps, no stacking, no lattice or crisscross, no repeating texture. ', '')
