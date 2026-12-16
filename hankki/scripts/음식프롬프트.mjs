@@ -34,14 +34,16 @@ const 끝 = 'Noodles, strands and greens are simply scooped in loose natural clu
 //    + 밥은 한 덩어리로 보이게(알갱이·꽃·뭉친 모양 ✗) · 시오콘부는 머리카락처럼 가늘게
 const 밥2 = 'The rice looks like one soft glossy mass in a real phone photo, individual grains not visible, no flower, petal, cluster or rosette shapes, no grainy bead texture. The rice surface is smooth and soft like real cooked rice, never bumpy, scaly or studded, never like a pinecone, a scored squid, corn kernels or rows of round pellets.'   // ➕ 창업자 2026-12-03 「밥 프롬프트좀 수정해서 저장해놔. 계속 솔방울 오징어처럼 나오니까」(파인애플 볶음밥 1판 = 알알이 구슬)
 // 🍳 볶음밥 = 밥이 «소스에 버무려져» 촉촉하게 엉겨 붙은 모양 — 볶음밥은 알이 살아 있다는 말을 넣으면 알갱이 구슬이 된다(12/03 파인애플 볶음밥 1판)
-const 볶음밥 = 'The fried rice looks like real home-cooked fried rice made with leftover rice: soft, moist and slightly sticky, coated in sauce, sticking together in loose irregular clumps that were turned over and lightly pressed with a spatula, some soft broken grains, with a gentle oily sheen. It is never dry and separate grain by grain, never every grain round and outlined.'
+const 볶음밥 = 'The fried rice looks like real home-cooked fried rice just tossed in a hot pan: cooked rice lightly coated in oil and sauce, loosely scattered on the plate with soft natural unevenness and a gentle oily sheen, a few grains separate and some lying together, never pressed into lumps or a sticky mass, rice never clumps into flower, petal, rosette, cluster or snowflake shapes, never like uniform beads, dots or a repeating pattern, never every grain round and outlined.'   // 🔧 창업자 2026-12-15 「밥종류는 둘다 별로네」(미나리볶음밥 2판 = 떡진 구슬덩이) → 뭉침·끈적 빼고 팬에 볶은 결
+const 솥밥 = 'The pot rice (sotbap) looks like real freshly cooked rice from a pot: fluffy and glossy, the surface gently loosened with a rice paddle so it is soft and slightly uneven, rice still holding its shape, never soupy, never mushy or watery, never pressed into a cake, never like uniform beads, dots, a pinecone or a repeating pattern, grains never individually drawn or outlined.'   // ➕ 창업자 2026-12-15 「좋아」(전복솥밥 2판 = 죽 같음 → 솥밥 문장 따로)
 const 시오콘부 = 'Shio kombu is thin short dark shreds about 3 mm wide, like real packaged shio kombu, never thick ribbons or wide strips. Each shred is dry and slightly crinkled like kelp stir-fried until all moisture is gone, irregular natural curls, with no ridges, grooves or screw-like spiral pattern on the surface, lightly sprinkled with very fine tiny pale specks of powder, never visible sugar crystals or grains.'   // ➕ 창업자 12:13 「나사모양처럼 균일 … 표면에 모양없이」 · 12:17 실사(마른 결·하얀 가루) + 「설탕 모양없이 작은입자가 흩뿌려지게」 · 레시피 = 꼬독꼬독 볶아 마스코바도 뿌림   // ✍️ 창업자 11:40 「머리카락처럼 가늘게는 아니야 한3mm정도?」
 export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 밥임 = false, 국임 = false, 데침임 = false, 나물임 = false, 김밥임 = false, 소면임 = false, 면임 = false } = {}) {
   const 글 = 음식.toLowerCase()
   if (/\brice\b(?! paper)|gimbap|donburi|fried rice/.test(글)) 밥임 = true
   // ⛔ 창업자 2026-11-29 12:15 「내가 말한 모든 규칙은 다 자동으로 적용되게 넣어」 → 손으로 켜던 플래그 전부 글자로 저절로 켠다(끌 수 없다)
   if (/porridge|\bjuk\b/.test(글)) 죽임 = true
-  if (/minced|ground (beef|pork|meat|chicken)/.test(글)) 다짐임 = true
+  // 🔧 2026-12-14 「minced garlic」에도 다진고기 문장이 붙어 오이탕탕이에 고기 알갱이가 나왔다 → 고기일 때만
+  if (/(minced|ground) (beef|pork|meat|chicken)/.test(글)) 다짐임 = true
   if (/soup|stew|\btang\b|jjigae|jeongol|hot pot|hotpot|broth/.test(글)) 국임 = true
   if (/blanch|boiled|parboil|wilted|steamed greens/.test(글)) 데침임 = true
   if (/gimbap|kimbap/.test(글)) 김밥임 = true
@@ -50,7 +52,7 @@ export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 
   if (/glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu/.test(글) && !소면임 && !면임) 나물임 = true
   if (/noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen/.test(글) && !나물임 && !소면임) 면임 = true
   if (김밥임) 밥임 = true
-  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? 밥 + ' ' + 밥2 + (/fried rice|bokkeumbap|볶음밥/.test(글) ? ' ' + 볶음밥 : '') : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
+  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? (/sotbap|pot rice|솥밥/.test(글) ? 솥밥 : /fried rice|bokkeumbap|볶음밥/.test(글) ? 볶음밥 : 밥 + ' ' + 밥2) : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
 }
 
 if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
