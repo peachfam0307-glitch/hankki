@@ -7,6 +7,8 @@ import { 주목록, 굽기, 줄만들기, 폰트, 앱아이콘, 스티커, md, �
 const 여기 = decodeURIComponent(new URL('.', import.meta.url).pathname)
 export const 사진 = (k) => `data:image/png;base64,${readFileSync(join(DATA, `src/assets/stickers/photo/${k}.png`)).toString('base64')}`
 export const 시즌 = (k) => 스티커(k)
+// 앱 그림 아무거나(배포판 src/assets 아래 경로) — 냉장고 재료·장바구니 제품·주방 친구들
+export const 자산 = (rel) => `data:image/${rel.endsWith('.webp') ? 'webp' : 'png'};base64,${readFileSync(join(DATA, 'src', 'assets', rel)).toString('base64')}`
 const 마을 = `data:image/webp;base64,${readFileSync(join(DATA, 'src/assets/season/newyear-card-village.webp')).toString('base64')}`
 export const C = { 바탕: '#eff1e5', 바탕2: '#e4e9da', 청자: '#3f6457', 청자연: '#8aa597', 빨: '#b8402f', 종이: '#fbfaf3', 잉크: '#2f2a24', 금: '#b89656' }
 
@@ -78,7 +80,7 @@ ${o.배경더 || ''}
 <div id="갈래"><div class="작">${o.갈래작}</div><div class="큰"></div><div class="선"></div></div>
 <div id="큰"><div class="위"></div><div class="번"></div><div class="접시"><img><div class="자"></div></div><div class="이름"></div></div>
 <div id="모음"></div>
-<div id="끝"><div class="작1">${o.끝작}</div><div class="말">${o.끝말}</div><img class="애" src="${스티커(o.끝그림)}"><img class="앱" src="${앱아이콘}"><div class="큰">한끼 레시피북</div><div class="작">매주 새 레시피가 열려요</div><div class="스">${스토어}</div></div>
+<div id="끝"><div class="작1">${o.끝작}</div><div class="말">${o.끝말}</div><img class="애" src="${o.끝그림.startsWith('data:') ? o.끝그림 : 스티커(o.끝그림)}"><img class="앱" src="${앱아이콘}"><div class="큰">한끼 레시피북</div><div class="작">매주 새 레시피가 열려요</div><div class="스">${스토어}</div></div>
 <script>${이즈JS}
 const 등장='${o.등장}'
 const 장면=${JSON.stringify(줄.장면.map((s) => ({ ...s, 편: s.편 ? { 이름: s.편.이름, i: 편들.indexOf(s.편) } : undefined, 편들: s.편들 ? s.편들.map((p) => ({ 이름: p.이름, 작게: p.작게 || '', i: 편들.indexOf(p) })) : undefined })))}
