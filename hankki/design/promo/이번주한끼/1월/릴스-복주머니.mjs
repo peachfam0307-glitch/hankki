@@ -41,7 +41,7 @@ body:before{content:'';position:absolute;inset:0;background:repeating-linear-gra
 #머리{position:absolute;left:0;right:0;top:118px;text-align:center}
 #머리 .작{font-size:34px;letter-spacing:10px;color:${C.청자}}
 #머리 .큰{font-size:112px;font-weight:700;color:${C.잉크};margin-top:18px;letter-spacing:4px}
-#머리 .낙{position:absolute;left:878px;top:150px;width:74px;height:74px;border:4px solid ${C.빨};border-radius:10px;color:${C.빨};font-size:30px;font-weight:700;line-height:30px;padding:5px 0;writing-mode:vertical-rl;text-align:center;transform:rotate(6deg)}
+#머리 .낙{position:absolute;left:878px;top:150px;width:74px;height:74px;border:4px solid ${C.빨};border-radius:10px;color:${C.빨};font-size:30px;font-weight:700;line-height:30px;padding:3px 0;text-align:center;transform:rotate(6deg)}
 #표{position:absolute;left:0;right:0;top:560px;height:900px}
 #표 img.주{position:absolute;left:330px;top:70px;width:420px;filter:drop-shadow(0 18px 18px rgba(60,40,20,.18))}
 #표 img.매{position:absolute;left:40px;top:10px;width:260px;transform:rotate(-12deg)}
@@ -75,7 +75,7 @@ body:before{content:'';position:absolute;inset:0;background:repeating-linear-gra
 #끝 .큰{font-size:66px;font-weight:700;margin-top:28px}#끝 .작{font-size:38px;color:${C.청자};margin-top:10px}#끝 .스{font-size:32px;margin-top:24px;letter-spacing:4px;color:${C.청자연}}
 </style>
 <img id="마을" src="${마을}">
-<div id="머리"><div class="작">${md(월)} – ${md(목.일)} · 1월 ${주차} 주</div><div class="큰">이번 주 한끼</div><div class="낙">한끼</div></div>
+<div id="머리"><div class="작">${md(월)} – ${md(목.일)} · 1월 ${주차} 주</div><div class="큰">이번 주 한끼</div><div class="낙">한<br>끼</div></div>
 <div class="괘" id="괘1" style="top:330px"></div>
 <div id="표"><img class="매" src="${사진('nyi02')}"><img class="연" src="${사진('nyi03')}"><img class="주" src="${주머니}"><div class="말">복주머니마다 <b>${목.레시피수}가지</b> 레시피</div></div>
 <div id="갈래"><div class="작">새해 복주머니</div><div class="큰"></div><div class="선"></div></div>
