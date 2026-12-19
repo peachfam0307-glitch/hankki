@@ -20,7 +20,7 @@ await 만들기({
 #표 .말{color:#f4ecd8}#표 .말 b{color:#e0b25c}
 #끝{background:#141a30;color:#f4ecd8}#끝 .작1{color:#e0b25c}#끝 .작{color:#c9b27a}#끝 .스{color:#8d97b3}
 #표 img{position:absolute;filter:drop-shadow(0 0 40px rgba(255,190,100,.55))}`,
-  표지: `<img src="${시즌('nyc_karong')}" style="left:110px;top:120px;width:420px"><img src="${시즌('nyc_kkobi')}" style="left:560px;top:110px;width:400px"><img src="${사진('nys10')}" style="left:470px;top:0px;width:130px">`,
+  표지: `<img src="${시즌('nyc_karong')}" style="left:300px;top:90px;width:480px"><img src="${사진('nys10')}" style="left:700px;top:20px;width:130px">`,
   표지말: (n) => `마을 창마다 <b>${n}가지</b> 레시피`,
   끝작: '눈 오는 밤에도', 끝말: '따뜻한 한끼 드세요', 끝그림: 'nyc_gom_yang',
   js: `const 눈=[...document.querySelectorAll('#눈 i')].map(e=>({e,y:parseFloat(e.style.top),x:parseFloat(e.style.left),v:+e.dataset.v,dx:+e.dataset.x}))
