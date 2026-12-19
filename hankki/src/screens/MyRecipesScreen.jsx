@@ -346,7 +346,7 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
   //      여기는 글자를 다 쳐야 했다. **같은 기능인데 탭마다 다르면 「되나 안 되나」를 매번 시험하게 된다.**
   const query = q.trim().toLowerCase()
   const hit = (r) =>
-    matchKo([r.title, r.category, r.folder, ...(r.tags || []), ...(r.ingredients || [])].filter(Boolean).join(' '), query)
+    matchKo([r.title, r.folder].filter(Boolean).join(' '), query)   // 🔍 [창업자 2026-12-19] 제목(＋내 폴더 이름)만 · 재료 속 「굴소스」로 굴 레시피가 섞이던 것
   const list = query
     ? sorted.filter(hit)
     : folder === '전체' ? sorted

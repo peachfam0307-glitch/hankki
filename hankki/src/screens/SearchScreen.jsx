@@ -96,7 +96,8 @@ export default function SearchScreen() {
     }
     const k = query.toLowerCase()
     return recipes.filter((r) => {
-      const hay = [r.title, r.category, ...(r.tags || []), ...(r.ingredients || [])].join(' ').toLowerCase()
+      // 🔍 [창업자 2026-12-19 「굴을 치면 제목에 굴이 들어간 레시피가 나와야 하는데 굴소스 레시피도 다 나와」] 제목만 본다(재료·태그·분류 ✗)
+      const hay = String(r.title || '').toLowerCase()
       return 새검색 ? matchKo(hay, k) : hay.includes(k)
     })
   }, [query, recipes, 새검색, 테마켬])
