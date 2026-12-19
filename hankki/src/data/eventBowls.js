@@ -130,6 +130,7 @@ export const 이벤트그릇 = {
       'basic-cafedongi-dongtae-jjigae': 1, // 동태찌개(양붓 · 1/11 · 창업자 12/03 「1월이니까 양그릇으로」 · 크리스마스 그릇에서 옮김)
       'basic-jhy-chadol-doenjang-sulbap': 1, // 차돌된장술밥(양사발 · n3183)
       'basic-gul-maesaengi-tteokguk': 1, // 굴 매생이 떡국(양사발 · job d78f5766 · 새해 샘플 꾸미기 · 창업자 12/04 「양 그릇에 담긴 음식으로」·「좋아. 이대로 하자」)
+      'basic-mulmiyeok-muchim-kds': 1, // 물미역무침(양붓 · n3255 · 1/11 미역 칸 · 2026-12-19)
       // ➕ 2026-12-16 1월 새 편 71장(창업자 12/15 확정 · 양 그릇 4종 · 배경 지움 cut.py)
       'basic-ig-dcizozmivpa': 1, // 미즈컨테이너 스타일 샐러드파스타(양오벌 · n3184)
       'basic-ig-ddi0duv3b': 1, // 매콤 치킨윙(양접시 · n3185)
