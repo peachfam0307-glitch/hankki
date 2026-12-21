@@ -60,6 +60,10 @@ await p.getByText(/레시피 \d+개가 담긴 백업/).waitFor({ timeout: 60000 
 await p.getByRole('button', { name: '불러오기', exact: true }).last().click(); await 쉼(5000)
 console.log('  📦 백업 불러옴 →', 백업.split('/').pop())
 await p.goto(URL0, { waitUntil: 'networkidle' }); await 쉼(1200)
+// 🎬 아무거나 릴스(2026-12-21) — 홈 「이번 주 재료」 칸(그 주 월요일에 열린 4편)
+await 탭('홈'); await 맨위(); await 쉼(1000)
+const 주칸 = p.locator('.week-pair').first()
+if (await 주칸.count()) { await 보이게(주칸, 'start'); await p.evaluate(() => window.scrollBy(0, -140)); await 쉼(600); await 찍('d-홈-이번주재료') }
 // 🎬 추억 릴스(2026-12-21) — 12월 기록을 채운 백업으로 「일기 달력 · 그날 기록」을 찍는다
 await 탭('일기'); await 맨위(); await 쉼(1000)
 const 달력 = p.locator('[data-coach="cal"]').first()
