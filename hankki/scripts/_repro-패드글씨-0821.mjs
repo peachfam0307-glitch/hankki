@@ -175,7 +175,10 @@ const px재기 = async (W, H, 어느탭) => {
       const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
       bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes(T))?.click()
     }, 어느탭)
-    await p.waitForTimeout(700)
+    // ⏳ [2026-12-22] 정해진 0.7초 대신 «그 탭의 칸이 뜰 때까지» — CI 가 바쁘면 안 떠서 null 이 나왔다(run 51054989390 · .seg·.pill·.date)
+    const 기다릴 = 클래스.filter((c) => c.탭 === 어느탭).map((c) => c.sel)
+    await p.waitForFunction((sels) => sels.some((s) => document.querySelector(s)), 기다릴, { timeout: 20000 }).catch(() => {})
+    await p.waitForTimeout(300)
   }
   // ⛔⛔ `querySelector(s)` 로 «첫 놈»을 잡으면 안 된다 — 규칙 12 로 확인하다 걸렸다.
   //    홈의 첫 `.t-sub` 는 **`.news-sub` 도 같이 달고 있어서**, `.t-sub` 규칙을 꺼도

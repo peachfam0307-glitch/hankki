@@ -259,6 +259,12 @@ export const WEEKLY = [
     ids: ['basic-maesaengi-gulguk-kds', 'basic-maesaengi-jeon-0cal', 'basic-maesaengi-juk-kds', 'basic-maesaengi-muchim-yir'],
   },
   {
+    // 🌊 창업자 2026-12-19 「11일에 다른 레시피로 채우자」 → 미역(1월 제철 달력) · 「미역레시피를 하나 찾아서」 → 물미역무침 새 편 (문구 = 클로드 초안)
+    from: '2027-01-11', title: '미역', kicker: '이번 주 재료',
+    why: '미역은 한겨울이 제철이에요. 끓이고 볶고 무치고 샐러드로 먹는 네 가지로.',
+    ids: ['basic-miyeokguk', 'basic-miyeokjulgi-bokkeum', 'basic-munueo-oi-naengchae', 'basic-mulmiyeok-muchim-kds'],
+  },
+  {
     // 🌊 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」·「톳으로 더 찾아도 좋고」 (문구 = 클로드 초안)
     from: '2027-01-18', title: '톳', kicker: '이번 주 재료',
     // ✂️ 창업자 2026-12-15 「톳은 2개만 넣자」·「톳밥1 무침1」 → 톳두부무침(그림 5판 실패)·바지락 톳밥 뺌

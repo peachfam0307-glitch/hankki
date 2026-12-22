@@ -180,16 +180,19 @@ await page.addInitScript((s) => {
   localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1')
 }, state)
 await page.goto('http://127.0.0.1:4483/hankki/', { waitUntil: 'networkidle' })
-await page.waitForTimeout(900)
+await page.waitForFunction(() => document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button').length > 0, null, { timeout: 20000 }).catch(() => {})
+await page.waitForTimeout(300)
 
 // 레시피 탭 → 「곁말시험」 열기
 await page.evaluate(() => {
   const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
   bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레시피'))?.click()
 })
-await page.waitForTimeout(500)
+// ⏳ [2026-12-22] 정해진 시간 대신 «뜰 때까지» 기다린다 — CI 가 바쁘면 0.5초 안에 목록이 안 떠서 누르기가 헛돌았다(run 51054989390 · ④⑤ 0개)
+await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').trim().startsWith('곁말시험')), null, { timeout: 20000 }).catch(() => {})
 await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim().startsWith('곁말시험'))?.click())
-await page.waitForTimeout(700)
+await page.waitForFunction(() => document.querySelectorAll('.step').length > 0, null, { timeout: 20000 }).catch(() => {})
+await page.waitForTimeout(300)
 
 console.log('\n  ── ④ 화면 (레시피 상세) ──')
 const 상세 = await page.evaluate(() => {
@@ -226,9 +229,10 @@ chk('④-6 ⛔ 화면 글자에 「※」가 «없다»', !상세.화면글.incl
 // ── 요리 모드 ──
 console.log('\n  ── ⑤ 화면 (요리 모드) ──')
 await page.evaluate(() => document.querySelector('[data-coach="cook"]')?.click())
-await page.waitForTimeout(600)
+await page.waitForFunction(() => [...document.querySelectorAll('.cook-navbtn')].some((x) => /시작 →|다음 →/.test(x.innerText || '')), null, { timeout: 20000 }).catch(() => {})
 await page.evaluate(() => [...document.querySelectorAll('.cook-navbtn')].find((x) => /시작 →|다음 →/.test(x.innerText || ''))?.click())
-await page.waitForTimeout(500)
+await page.waitForFunction(() => !!document.querySelector('.cook-steptext'), null, { timeout: 20000 }).catch(() => {})
+await page.waitForTimeout(300)
 const 요리 = await page.evaluate(() => {
   const el = document.querySelector('.cook-steptext')
   if (!el) return { 도착: false }
