@@ -10,6 +10,46 @@ import './styles.css'
 // 🪞🍎 아이폰 «앱» 안에서만 — 본체가 «키째» 없으면 문서 폴더의 거울로 되살린다(첫 그리기 «전» · 2026-09-08 큰 틀 5)
 import { 거울되살리기, 거울귀기울이기 } from './mirror'
 
+// 🩺 [2026-12-21 창업자 「원인확실히재는걸로만들어」] 켜짐 기록 — 시작은 index.html 첫 스크립트가 적는다
+//   단계 = html(첫 줄) → js(이 파일 실행 = 프로그램 다 받음) → render(그리기 시작) → paint(첫 그림) → done
+//   ⭐ 멈춘 켜짐은 «다음 켜짐»의 index.html 이 hankki:bootStuck 로 옮겨 두고, 여기서 오류 보고(「켜짐」)로 보낸다
+//   ⭐ 원인 가르기에 쓰는 값 = 마지막 단계 · 걸린 ms · 서비스워커가 잡고 있었나(sw) · HTML·프로그램이 캐시/인터넷 어디서 왔나 · 인터넷 상태
+function 켜짐(단계) {
+  try {
+    const b = JSON.parse(localStorage.getItem('hankki:boot') || 'null')
+    if (!b || b.done) return
+    b.at = b.at || {}; b.at[단계] = Math.round(performance.now()); b.last = 단계
+    if (단계 === 'js') {
+      const nav = performance.getEntriesByType?.('navigation')?.[0]
+      if (nav) b.html = { ms: Math.round(nav.responseEnd), kb: Math.round((nav.transferSize || 0) / 1024), 캐시: (nav.transferSize || 0) === 0 }
+      const js = (performance.getEntriesByType?.('resource') || []).find((r) => /\/assets\/index-[^/]+\.js/.test(r.name))
+      if (js) b.js = { ms: Math.round(js.responseEnd), kb: Math.round((js.transferSize || 0) / 1024), 캐시: (js.transferSize || 0) === 0 }
+    }
+    if (단계 === 'done') b.done = 1
+    localStorage.setItem('hankki:boot', JSON.stringify(b))
+  } catch { /* 기록이 실패해도 앱은 그대로 켜진다 */ }
+}
+켜짐('js')
+function 켜짐보고() {
+  try {
+    const 줄 = (b) => {
+      const at = b.at || {}, 끝 = Math.max(...Object.values(at))
+      return `마지막=${b.last} ${끝}ms · sw=${b.sw ? '있음' : '없음'} · 망=${b.online === false ? '끊김' : (b.net || '?')}${b.save ? '·절약' : ''}${b.hidden ? ` · 숨김 ${b.hidden}ms` : ''}`
+        + (b.html ? ` · html ${b.html.ms}ms ${b.html.캐시 ? '캐시' : b.html.kb + 'KB'}` : '')
+        + (b.js ? ` · js ${b.js.ms}ms ${b.js.캐시 ? '캐시' : b.js.kb + 'KB'}` : '')
+    }
+    const 멈춤 = JSON.parse(localStorage.getItem('hankki:bootStuck') || '[]')
+    const 지금 = JSON.parse(localStorage.getItem('hankki:boot') || 'null')
+    localStorage.removeItem('hankki:bootStuck')
+    if (멈춤.length) {
+      오류보내기({ message: `켜짐 멈춤 ${멈춤.length}번: ` + 멈춤.map(줄).join(' / ') + (지금 ? ` → 이번 정상: ${줄(지금)}` : ''), stack: '' }, '켜짐')
+      localStorage.removeItem('hankki:bootStuck')
+    } else if (지금?.at?.paint > 8000) {
+      오류보내기({ message: `켜짐 느림: ${줄(지금)}`, stack: '' }, '켜짐')
+    }
+  } catch { /* noop */ }
+}
+
 // 저장된 테마 적용(인라인 부팅 스크립트와 동일 결과 — 상태바 색까지 확실히 동기화)
 applyTheme(getTheme())
 
@@ -102,6 +142,9 @@ window.addEventListener('resize', setAppHeight)
 window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 200))
 
 function 그리기 () {
+  켜짐('render')
+  // 첫 그림이 실제로 화면에 나온 뒤(두 프레임 뒤) paint · done 을 찍고, 보고는 오류받기가 켜진 뒤에 보낸다
+  requestAnimationFrame(() => requestAnimationFrame(() => { 켜짐('paint'); 켜짐('done'); setTimeout(켜짐보고, 3000) }))
   createRoot(document.getElementById('root')).render(
     <React.StrictMode>
       {/* 🛟 울타리는 «맨 바깥»에 — 저장소(StoreProvider)보다 밖이라야 그 안에서 뭐가 터져도 잡는다 */}

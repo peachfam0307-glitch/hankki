@@ -8,6 +8,33 @@
     <!-- interactive-widget=resizes-content: 키보드가 올라오면 화면이 줄어들어 입력칸 아래 내용도 스크롤로 볼 수 있게 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#FDFBF7" />
+    <!-- 🩺 [2026-12-21 창업자 「원인확실히재는걸로만들어」] 켜짐 기록 — 곰 화면(TWA 대기 화면)에서 안 넘어간 판을 «다음 켜짐»에 보고한다
+         ① 여기(HTML 첫 줄) = 이번 켜짐 시작을 적는다 · 지난 켜짐이 «끝(done)»을 못 찍었으면 멈춤 목록으로 옮긴다
+         ② src/main.jsx = 프로그램 도착(js) · 첫 그림(paint) · 끝(done) 을 찍고, 멈춤 목록이 있으면 오류 보고(「켜짐」)로 보낸다
+         ⭐ 이 기록조차 없으면 = HTML 자체를 못 받은 것(인터넷·서버) — 그것도 판정의 한 칸이다 -->
+    <script>
+      (function () {
+        try {
+          var K = 'hankki:boot', S = 'hankki:bootStuck'
+          var prev = JSON.parse(localStorage.getItem(K) || 'null')
+          if (prev && !prev.done) {
+            var stuck = JSON.parse(localStorage.getItem(S) || '[]')
+            stuck.push(prev); if (stuck.length > 6) stuck = stuck.slice(-6)
+            localStorage.setItem(S, JSON.stringify(stuck))
+          }
+          var c = navigator.connection || {}
+          localStorage.setItem(K, JSON.stringify({
+            t0: Date.now(), last: 'html', at: { html: Math.round(performance.now()) },
+            sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+            online: navigator.onLine, net: c.effectiveType || '', save: !!c.saveData, hidden: document.hidden ? 1 : 0
+          }))
+          // 켜지는 도중 다른 앱으로 넘어가면 첫 그림이 안 찍힌다 → «숨김»으로 표시해 멈춤과 가른다
+          document.addEventListener('visibilitychange', function () {
+            try { if (!document.hidden) return; var b = JSON.parse(localStorage.getItem(K) || 'null'); if (b && !b.done && !b.hidden) { b.hidden = Math.round(performance.now()); localStorage.setItem(K, JSON.stringify(b)) } } catch (e) {}
+          })
+        } catch (e) {}
+      })()
+    </script>
     <!-- 저장된 테마를 첫 페인트 전에 적용해 깜빡임(FOUC) 방지 -->
     <script>
       (function () {

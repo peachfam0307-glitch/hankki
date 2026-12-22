@@ -166,6 +166,9 @@ jobs:
               loc=str(e.get('위치') or '').splitlines()[:1]
               f=[e.get('날',''),e.get('몇번',''),e.get('판',''),e.get('기기',''),e.get('화면',''),e.get('종류',''),(loc[0] if loc else '')[:120]]
               print('ERRSUM|'+'|'.join(str(x).replace('|','/') for x in f))
+              # 🩺 [2026-12-22] 「켜짐」 보고는 메시지까지 — src/main.jsx 켜짐보고() 가 «숫자만»으로 만든다(유저 글 없음)
+              if e.get('종류')=='켜짐':
+                  print('ERRBOOT|'+str(e.get('날',''))+'|'+str(e.get('판',''))+'|'+str(e.get('기기',''))+'|'+str(e.get('메시지',''))[:300].replace('|','/'))
           PY
           # 📮 창업자 2026-11-04 「고장났을때는 오고 · 일주일에 한번씩 정상이라고 오고(매일 검사는 하지만)」 → 「일요일말고 수요일에」
           dow=$(TZ=Asia/Seoul date +%u)   # 3 = 수요일
