@@ -1983,9 +1983,9 @@ export const STICKER_GROUPS = [
   { key: 'tape_winter', tab: 'tape', from: '2027-01-01', label: '겨울', items: ['xt01', 'xt02', 'xt03', 'xt04', 'xt05'] },
   // 🐑 [창업자 2026-12-04 「일꾸를 뽑지말고 레꾸를」 · 「프레임은 1.3.4번만」 · 「좋아 이렇게 하자」] 1월 레꾸 — 1/1 열림 · 2월은 추가 없음
   //    그림 = design/promo/새해홈-2612/레꾸1월(4k 키운 시트에서 cut.py) · 소품 = 새해 홈 소품 6종 · 친구들 = 새해 홈 한복 컷 7장
-  { key: 'frame_newyear', tab: 'frame', from: '2027-01-01', label: '새해 프레임', items: ['nyf01', 'nyf03', 'nyf04'] },
-  { key: 'deco_newyear', tab: 'deco', from: '2027-01-01', label: '새해 소품', items: ['nyi01', 'nyi02', 'nyi03', 'nyi04', 'nyi05', 'nyi06', 'nys01', 'nys02', 'nys04', 'nys05', 'nys06', 'nys11', 'nys12', 'nys08', 'nys09', 'nys10'] },
-  { key: 'buddies_newyear', tab: 'buddies', bigCell: true, from: '2027-01-01', label: '한끼 친구들의 새해', items: ['nyb_duo_sebae', 'nyb_gom_tteok', 'nyb_gom_yang', 'nyb_peng_bok', 'nyb_karong', 'nyb_ppyomi', 'nyb_kkobi'] },
+  { key: 'frame_newyear', 명절: 'newyear', tab: 'frame', from: '2027-01-01', label: '새해 프레임', items: ['nyf01', 'nyf03', 'nyf04'] },
+  { key: 'deco_newyear', 명절: 'newyear', tab: 'deco', from: '2027-01-01', label: '새해 소품', items: ['nyi01', 'nyi02', 'nyi03', 'nyi04', 'nyi05', 'nyi06', 'nys01', 'nys02', 'nys04', 'nys05', 'nys06', 'nys11', 'nys12', 'nys08', 'nys09', 'nys10'] },
+  { key: 'buddies_newyear', 명절: 'newyear', tab: 'buddies', bigCell: true, from: '2027-01-01', label: '한끼 친구들의 새해', items: ['nyb_duo_sebae', 'nyb_gom_tteok', 'nyb_gom_yang', 'nyb_peng_bok', 'nyb_karong', 'nyb_ppyomi', 'nyb_kkobi'] },
   { key: 'deco_dish_halloween', 명절: 'hw', tab: 'frame', key열쇠: '할로윈', 열쇠까지: '2026-10-16', bigCell: true, from: '2026-01-01', label: '보랏빛 핼러윈 식탁', hint: '직접 찍은 음식 사진을 접시에 담아보세요', items: ['pf_hw01', 'pf_hw04', 'pf_hw09', 'pf_hw10'] },
   // 🍽 [창업자 2026-09-21] 기본 그릇 8컷 — 늘 열려 있다. 사진 표지에 프레임을 «안» 얹으면 갈래별 기본 그릇(`기본그릇키`)이 저절로 깔리고, 여기서 직접 고르면 그게 이긴다.
   // 🔒🔒 [창업자 2026-09-22 14:38 *"빼 · 음식 종류에 맞게 기본값으로 네가 넣어주는 그릇이니까 · 빼고 안 보이게 하는 게 맞아 · 아예 삭제하라는 게 아니라"*]
