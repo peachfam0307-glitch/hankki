@@ -47,7 +47,8 @@ export async function 주목록(월) {
     .filter((p) => p.from && p.from >= 더(월, -1) && p.from <= 더(월, 5)).sort((a, b) => (a.from < b.from ? -1 : 1))
     .map((p) => ({ 이름: p.이름, 작게: `${요일(p.from)} ${md(p.from)}${p.brand ? ' · ' + p.brand : ''}`, src: 그림파일(join(DATA, `src/assets/curation/${p.icon}.png`)), 장: true }))
   if (장.length) 묶음.push({ 갈래: '주부의 장바구니', 짧게: '장바구니', 편: 장 })
-  return { 월, 일, 묶음, 레시피수: 묶음.filter((g) => g.갈래 !== '주부의 장바구니').reduce((s, g) => s + g.편.length, 0), 장수: 장.length }
+  // 🔢 [2026-12-25] 같은 편이 두 갈래(월요일 집밥·한끼 레시피)에 나오면 한 번만 센다 — 12/28 판이 19라고 적었는데 실제는 15편
+  return { 월, 일, 묶음, 레시피수: new Set(묶음.filter((g) => g.갈래 !== '주부의 장바구니').flatMap((g) => g.편.map((p) => p.이름))).size, 장수: 장.length }
 }
 
 // 굽기 — render(t) 가 있는 html 을 24fps 로 찍어 mp4 · PREVIEW=초,초 면 그 장면만 png
