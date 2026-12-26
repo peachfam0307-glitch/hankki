@@ -488,7 +488,7 @@ const CURATION_ALL = [
   {
     cat: '샐러드', group: '간편식·간식', emoji: '🥗', icon: 'cu_salad',
     items: [
-      { name: '그레인보우 닭가슴살', brand: '청정원', matches: ['닭가슴살샐러드'], benefit: '따뜻하게 먹는 웜 샐러드예요. 그레인보우 종류가 많은데 전 닭가슴살이 제일 맛있었어요. 한 끼 정도 가볍게 먹고 싶다면 추천해요', q: '청정원 그레인보우 닭가슴살', mall: 'kurly', from: '2027-01-09' },
+      { name: '그레인보우 닭가슴살', brand: '청정원', matches: ['닭가슴살샐러드'], benefit: '따뜻하게 먹는 웜 샐러드예요. 그레인보우 종류가 많은데 전 닭가슴살이 제일 맛있었어요. 한 끼 정도 가볍게 먹고 싶다면 추천해요', ingredients: '현미(국산), 닭가슴살(국산), 고구마(인도네시아산), 당근, 애호박, 찰흑미, 케일, 브로콜리, 연근, 귀리, 컬리플라워, 검정콩, 대두유, 퀴노아, 양조간장, 정제소금, 두류가공품, 소스, 향미증진제 2종, 기타가공품', allergen: '대두, 밀, 닭고기, 게, 조개류(굴) 함유', nutrition: '400g(200g × 2봉) · 1봉(200g)당 245kcal · 나트륨 320mg · 탄수화물 44g · 당류 3g · 식이섬유 7g · 지방 4.0g · 트랜스지방 0g · 포화지방 0.9g · 콜레스테롤 25mg · 단백질 12g', ingWho: '창업자', checked: '2026-12-27', q: '청정원 그레인보우 닭가슴살', mall: 'kurly', from: '2027-01-09', url: 'https://www.kurly.com/goods/1000242164' },
       { name: '메밀면 샐러드', brand: '세끼판다', matches: ['메밀면'], benefit: '메밀면 좋아해서 생각날 때마다 담아두는 샐러드예요. 들기름 막국수랑 돌아가면서 한 번씩 구입해요', q: '세끼판다 메밀면 샐러드', mall: 'coupang', from: '2027-01-16', url: 'https://link.coupang.com/a/gRZTAzw6Ka' },
       { name: '야키토리 샐러드', brand: '샐러딩', benefit: '샐러딩 샐러드 중에 저는 야키토리가 제일 맛있었어요. 샐러드 소스 간도 세지 않고, 깔끔한 맛', q: '샐러딩 야키토리 샐러드', mall: 'coupang', from: '2027-01-23', url: 'https://link.coupang.com/a/gR1i3KemiG' },
     ],
@@ -496,7 +496,7 @@ const CURATION_ALL = [
   {
     cat: '커피·차', group: '음료', emoji: '☕', icon: 'cu_coffee',
     items: [
-      { name: '레드블랜드 원두', brand: '페이브', matches: ['원두'], benefit: '산미 없고 고소하고 묵직한 거 좋아하는데, 딱 제 취향이었어요. 비슷한 원두 좋아하시면 컬리 쇼핑할 때 담아보세요', q: '페이브 레드블랜드 원두', mall: 'kurly', from: '2027-01-16' },
+      { name: '레드블랜드 원두', brand: '페이브', matches: ['원두'], benefit: '산미 없고 고소하고 묵직한 거 좋아하는데, 딱 제 취향이었어요. 비슷한 원두 좋아하시면 컬리 쇼핑할 때 담아보세요', q: '페이브 레드블랜드 원두', mall: 'kurly', from: '2027-01-16', url: 'https://www.kurly.com/goods/5060570' },
       { name: '콜롬비아 디카페인 원두', icon: 'cu_coffee_bean', brand: '그라도스커피', ingredients: '커피원두 100%(콜롬비아)', nutrition: '영양성분 표시대상 식품에 해당 없음 · 200g / 500g / 1kg', checked: '2026-10-02', ingWho: '창업자', matches: ['디카페인'], benefit: '디카페인 중에 가성비 좋고, 라떼 만들었을 때 고소하고 맛있었어요', q: '그라도스커피 콜롬비아 디카페인 원두', mall: 'coupang', from: '2026-10-24', url: 'https://link.coupang.com/a/gR1lBuWHdI' },
       { name: '유기농 타타리메밀차', icon: 'cu_tea', brand: '평창다원', matches: ['메밀차'], benefit: '성분 좋고 고소하고 맛있어요. 가격이 좀 있지만, 메밀차 좋아하는 분들 추천합니다', q: '평창다원 유기농 타타리메밀차', mall: 'coupang', from: '2027-02-06', url: 'https://link.coupang.com/a/gR1mVwLGk8' },
     ],
@@ -519,7 +519,7 @@ const CURATION_ALL = [
   {
     cat: '계란', group: '고기·해산물', emoji: '🥚', icon: 'cu_egg',
     items: [
-      { name: '난백 (흰자)', brand: '요리란', matches: ['난백', '계란흰자'], benefit: '저희 집 부녀는 계란후라이에 노른자 들어간 걸 안 좋아해서 늘 흰자만 해줬는데, 너무 아까운 거예요. 컬리에서 이 제품 보고 자주 구입했었어요. 노른자 안 좋아하는 집들 추천합니다', q: '요리란 난백', mall: 'kurly', from: '2027-01-23' },
+      { name: '딸기잼 200g', brand: '다보', icon: 'cu_jam', matches: ['딸기잼'], benefit: '딸기함량이 높고, 원재료가 심플한데 너무 맛있어서 자주 사는 딸기잼이에요. 마트에서도 쉽게 구입 할 수있으니 꼭 담아보세요.', who: '창업자', ingredients: '딸기 70%, 설탕, 레몬주스농축액, 펙틴', nutrition: '200g · 100g당 150kcal · 나트륨 20mg · 탄수화물 37g · 당류 37g · 지방 0g · 트랜스지방 0g · 포화지방 0g · 콜레스테롤 0mg · 단백질 1g 미만', ingWho: '창업자', checked: '2026-12-27', q: '다보 딸기잼 200g', mall: 'coupang', from: '2027-01-23', url: 'https://link.coupang.com/a/jNGgUztj6y' },   // 🍓 창업자 12/27 「요리란 없으면 다보로 넣자」·「다보 200g짜리야」(요리란 난백은 컬리 품절)
       { name: '반숙이 6구', brand: '자연애찬', matches: ['반숙란', '반숙계란'], benefit: '계란 비린내에 좀 민감한데 이 제품은 괜찮더라구요. 자주 구입합니다', q: '자연애찬 반숙이 6구', mall: 'coupang', from: '2027-02-27' },
     ],
   },
