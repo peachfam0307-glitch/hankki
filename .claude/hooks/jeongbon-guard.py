@@ -34,6 +34,13 @@ for 누구, c in (j.get('캐릭터') or {}).items():
             print(f'⛔ {누구} 그림인데 {누구} 원본 참고 그림이 없다 → node hankki/scripts/캐릭터프롬프트.mjs {누구} "<옷>" "<장면>"', file=sys.stderr); sys.exit(2)
         if not any(c['필수문장'] in p for p in 프롬):
             print(f'⛔ {누구} 확정 문장이 빠졌거나 바뀌었다(창업자 2026-12-04 「프롬프트에 박아둬 정확하게」) → node hankki/scripts/캐릭터프롬프트.mjs 로 찍은 것 그대로', file=sys.stderr); sys.exit(2)
+# ④ 영상(움직임) — 펭펭이 나오는 장면은 얼굴 고정 문장 필수 (창업자 2026-12-27 「펭펭 얼굴 까맣게 되는거 다음에 영상만들때도 확인하도록 넣어줘」)
+#    영상 프롬프트엔 이름 대신 penguin 이라 쓰므로 그 낱말로 잡는다 · 받은 뒤엔 node hankki/scripts/영상얼굴확인.mjs 로 눈 확인
+if 'generate_video' in (d.get('tool_name') or ''):
+    펭 = (j.get('캐릭터') or {}).get('펭펭') or {}
+    문장 = 펭.get('영상필수문장')
+    if 문장 and any(re.search(r'penguin|펭펭', p, re.I) for p in 프롬) and not all(문장 in p for p in 프롬 if re.search(r'penguin|펭펭', p, re.I)):
+        print(f"⛔ 펭펭이 나오는 움직임인데 얼굴 고정 문장(「{문장}」)이 없다 — 움직이면 얼굴이 까매지고 눈이 동그래진다(12/27 실측)\n👉 \"her face exactly as in the start image the whole time - white face, sleepy half-closed eyes, never opening her eyes wide, never turning dark, never turning her head\" 를 넣고, 받은 뒤 node hankki/scripts/영상얼굴확인.mjs <mp4>", file=sys.stderr); sys.exit(2)
 if any(이름.search(p) for p in 프롬) and not any(m in 허용 for m in 미디어):
     print('⛔ 캐릭터 그림인데 정본 참고 그림이 없다 (절대원칙 · 창업자 2026-12-04)\n👉 node hankki/scripts/정본.mjs 의 허용 id 를 image_references 에 넣는다', file=sys.stderr); sys.exit(2)
 sys.exit(0)

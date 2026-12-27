@@ -31,8 +31,8 @@ for (const x of 장) {
   x.폴더 = join(작업, x.영상.replace(/[^\w]/g, '_'))
   const 원본 = join(여기, x.영상)
   if (!existsSync(원본)) { x.장수 = 0; continue }
-  if (!existsSync(x.폴더)) {
-    mkdirSync(x.폴더, { recursive: true })
+  {   // ⛔ 낱장은 «매번» 새로 푼다 — 남은 낱장을 다시 쓰다가 새 움직임 대신 옛 펭펭이 들어갔다(2026-12-27)
+    rmSync(x.폴더, { recursive: true, force: true }); mkdirSync(x.폴더, { recursive: true })
     execFileSync('ffmpeg', ['-loglevel', 'error', '-i', 원본, '-vf', `fps=${FPS},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920`, '-q:v', '3', join(x.폴더, '%04d.jpg')])
   }
   x.장수 = readdirSync(x.폴더).length

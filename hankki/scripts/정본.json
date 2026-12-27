@@ -13,7 +13,8 @@
     "549e85d2-4d51-4365-9644-5a1a5f42a07c": "⭐ 꼬비 정본 = docs/stickers/정본-5인-2026-11-04/꼬비.png",
     "11cc83c1-8ada-4737-85aa-732a206b6042": "⭐ 카롱 정본 = docs/stickers/정본-5인-2026-11-04/카롱.png",
     "5a8d7c19-f3e6-4c95-9da9-7f971dcc4c2e": "뾰미 한복 확정(2026-12-04 창업자 「확정」)",
-    "eddcbaa6-86e0-4009-a253-a9562e9d3800": "꼬비 한복 확정(2026-12-04 창업자 「확정」)"
+    "eddcbaa6-86e0-4009-a253-a9562e9d3800": "꼬비 한복 확정(2026-12-04 창업자 「확정」)",
+    "974b8c64-5936-4ee4-9cb6-0d0fe58e7933": "⭐ 펭펭 정본 = docs/stickers/정본-5인-2026-11-04/펭펭-한판에서.png (반쯤 감은 눈 · 창업자 12/27)"
   },
   "폐기": {
     "d038a58e-3670-40b0-bd8e-bbdc6ba6f863": "⛔ 옛 5인 삼각구도(머리띠 곰 같은 카롱) — 창업자 2026-12-04 「너 카롱 정본아니야」·「저거 폐기해」",
@@ -55,7 +56,13 @@
       "원본": "docs/stickers/정본-5인-2026-11-04/펭펭-한판에서.png (5인-한판에서 자름 · 힉스필드 media 974b8c64-5936-4ee4-9cb6-0d0fe58e7933)",
       "확정문장": "copy her face exactly from that image: a white face, straight black bob hair with blunt bangs, half-closed sleepy deadpan eyes with heavy upper lids, a small yellow beak, soft pink cheek blush, a chubby round body. Keep this deadpan sleepy-eyed face; never give her big round sparkly eyes.",
       "창업자": "2026-12-27 「펭펭 얼굴 원본같이 뽑아줘」·「다른 모자 씌워도 돼. 옷에 맞게」·「웃을때 귀엽게 살짝 바뀌는 건 괜찮은데 기본적인 원본 얼굴은 유지했으면 좋겠어」",
-      "뿌리": "스웨터 펭펭(ab35d41a 등 뽑은 그림)을 참고로 이어 쓰며 눈이 동그랗게 반짝이는 얼굴로 흘러감 → 원본(5인-한판)을 참고로 다시 씀"
+      "뿌리": "스웨터 펭펭(ab35d41a 등 뽑은 그림)을 참고로 이어 쓰며 눈이 동그랗게 반짝이는 얼굴로 흘러감 → 원본(5인-한판)을 참고로 다시 씀",
+      "필수참고": [
+        "974b8c64-5936-4ee4-9cb6-0d0fe58e7933"
+      ],
+      "필수문장": "half-closed sleepy deadpan eyes with heavy upper lids",
+      "영상필수문장": "never turning dark",
+      "영상주의": "창업자 2026-12-27 「펭펭 얼굴 까맣게 되는거 다음에 영상만들때도 확인하도록 넣어줘」 — 움직임(kling)이 2~3초부터 펭펭을 진짜 펭귄처럼 바꾼다(연회색 얼굴 옆이 까매짐·눈이 동그래짐·고개 돌림). ① 영상 프롬프트에 'her face exactly as in the start image the whole time - white face, sleepy half-closed eyes, never opening her eyes wide, never turning dark, never turning her head' ② 받은 뒤 node hankki/scripts/영상얼굴확인.mjs <mp4> 로 0.5초마다 펭펭 얼굴을 눈으로 본다 ③ 바뀌면 그 장면은 움직임 빼고 그림 그대로"
     }
   },
   "공통머리말": "참고 그림 속 캐릭터와 그림체·선 굵기·색칠·얼굴 생김새를 완전 똑같이. 그림체는 절대 수정X (절대 원칙). 새로 해석하지 말고 참고 그림 그대로 옮긴다.",
