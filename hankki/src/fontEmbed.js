@@ -39,7 +39,7 @@ import { getFontEmbedCSS } from 'html-to-image'
 //    (여기 없는 글꼴은 노드에서 잡혀도 안 담는다 — Pretendard 같은 바깥 글꼴이 섞이는 걸 막는다)
 export const OUR_FONTS = [
   'Jua', 'Gowun Dodum', 'Gaegu', 'Nanum Pen Script', 'Black Han Sans', 'Do Hyeon',
-  'Single Day', 'Cute Font', 'Dongle', 'Poor Story', 'Hi Melody', 'Gamja Flower', 'Pretendard Card', 'NanumSquareRound',
+  'Single Day', 'Cute Font', 'Dongle', 'Poor Story', 'Hi Melody', 'Gamja Flower', 'NanumSquareRound',
 ]
 // 액자(카드 틀)가 늘 쓰는 둘 — 노드에서 안 잡혀도 넣는다
 const ALWAYS = ['Jua', 'Gowun Dodum']

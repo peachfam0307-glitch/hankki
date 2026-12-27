@@ -250,6 +250,7 @@ function drawState(첫판 = false) {
   const seasonOpen = (k) => SEASON_CUTS.some((s) => s.key === k && inCardWindow(s))
   const hwOpen = seasonOpen('hw'), csOpen = seasonOpen('cs'), xmOpen = seasonOpen('xm'), nyOpen = seasonOpen('ny')
   const pool = ['warm', 'panel', 'pola', 'mag', 'arch', 'night',
+    'receipt', 'news', 'comic', 'board', 'award', 'game',   // 🎨 [창업자 2026-12-28 6종 다] 영수증·신문·만화·칠판·상장·게임
     // 🍂 `isPeakSeason` = 전환기 겹침을 «안» 센다 → **9/1 에 여름 스킨이 바로 빠진다**
     //    (창업자 확정 2026-08-29 = *"9월1일에 빼야지 가을시작이니까."* · ⛔`isSeason` 이면 9/14 까지 남는다)
     ...(isPeakSeason('summer') ? ['summer'] : []),
@@ -331,7 +332,7 @@ const SKINS = {
   //      지금은 `?card=post` 처럼 **주소로만** 열린다. 고른 것만 나중에 풀에 올린다.
   post: { key: 'post' },       // ✉️ 엽서 — 우표 안에 캐릭터 ＋ 소인 ＋ 주소 줄
   ticket: { key: 'ticket' },   // 🎟 티켓 — 절취선 ＋ 좌우 펀치 홈 ＋ 위 스텁
-  receipt: { key: 'receipt' }, news: { key: 'news' }, comic: { key: 'comic' }, board: { key: 'board' }, award: { key: 'award' }, game: { key: 'game' },   // 🎨 새 기본 카드 시안 6(2026-12-28 · 판정 전 · 풀 밖)
+  receipt: { key: 'receipt' }, news: { key: 'news' }, comic: { key: 'comic' }, board: { key: 'board' }, award: { key: 'award' }, game: { key: 'game' },   // 🎨 새 기본 카드 6(2026-12-28)
   snow: { key: 'snow' },       // ❄️ 첫눈 — 눈 언덕 두 겹 ＋ 밝은 하늘
 }
 
@@ -693,16 +694,17 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
   const veil = (rgb) => (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 360, zIndex: 5, pointerEvents: 'none', background: `linear-gradient(180deg, rgba(${rgb},0) 0%, rgba(${rgb},.62) 38%, rgba(${rgb},.93) 78%, rgba(${rgb},.97) 100%)` }} />
   )
-  const hero = (st) => <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', maxWidth: 'none', objectFit: 'contain', zIndex: 7, ...st }} />
+  // 🦎 [창업자 2026-12-28 「꼬비는 조금 작게 넣어줘. 원래 작은애니까」] 혼자 나오는 꼬비만 0.82배(「모든경우에」) — 발 자리는 그대로(아래 가운데 기준)
+  const 꼬비작게 = /^(kb_|nyb_kkobi)/.test(char.name || char.key || '') ? { transformOrigin: '50% 100%' } : null
+  const hero = (st) => <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', maxWidth: 'none', objectFit: 'contain', zIndex: 7, ...st, ...(꼬비작게 ? { ...꼬비작게, transform: `${st.transform || ''} scale(.82)`.trim() } : {}) }} />
   const shell = (bg, kids) => <div style={{ width: 1080, height: 1350, fontFamily: 'GowunDodum, sans-serif', position: 'relative', overflow: 'hidden', background: bg }}>{kids}</div>
 
-  // ═══════════ 🎨 새 기본 카드 시안 6 (2026-12-28 · ⏳창업자 판정 대기 — 뽑기 풀 밖 · ?card= 로만) ═══════════
+  // ═══════════ 🎨 새 기본 카드 6 (2026-12-28 · 글씨 B) ═══════════
   //   📮 창업자 「기본카드가 우리 6종밖에 없었나?? 이걸 좀 더 만들면 좋겠네」·「기본+코믹 섞어도 좋아. 새 카드시안은 지금처럼 컬러만 다르게 말고, 디자인을 좀 확 바꿔서 다양하게」
   const 이름 = `${l1} ${l2}`.trim()
   const 재료들 = (recipe?.ingredients || []).map((x) => String(x).replace(/\[[^\]]*\]/g, '').replace(/\(.*?\)/g, '').trim().split(/\s+(?=[\d~½¼])|\s+(?:약간|조금|한 줌|넉넉히|적당량)/)[0].trim()).filter((x) => x && x.length <= 9 && !/^물$/.test(x)).slice(0, 5)
-  // 🔤 창업자 07:48 「시안 글씨체를 좀 바꾸면 어떻까 지금은 너무 레트로 느낌이라」 → 블랙한산스 뺌 · 고르는 동안만 ?글꼴=1·2·3
-  const 글꼴번호 = (() => { try { return new URLSearchParams(location.search).get('글꼴') || '1' } catch { return '1' } })()
-  const BH = { 1: "'Pretendard Card', sans-serif", 2: "'NanumSquareRound', sans-serif", 3: 'Jua, sans-serif' }[글꼴번호] || "'Pretendard Card', sans-serif", 펜 = "'Nanum Pen Script', Gaegu, sans-serif"
+  // 🔤 창업자 07:48 「시안 글씨체를 좀 바꾸면 어떻까 지금은 너무 레트로 느낌이라」 → 창업자 08:24 「아 네추천은 b야? 그럼 그걸로가자」 = 글씨 B(나눔스퀘어라운드)
+  const BH = "'NanumSquareRound', sans-serif", 펜 = "'Nanum Pen Script', Gaegu, sans-serif"
   const 절 = { position: 'absolute' }
   // 굵은 글꼴 한 줄 크기 = 칸 너비에 꽉 차게(글자 0.96 · 띄어쓰기 0.32 로 셈) — headSize 는 2줄용 계단이라 긴 제목이 너무 작아진다
   const 꽉 = (s, base, avail) => Math.min(base, Math.floor(avail / [...String(s)].reduce((a, c) => a + (c === ' ' ? 0.32 : /[0-9a-zA-Z!]/.test(c) ? 0.62 : 0.96), 0)))
@@ -814,7 +816,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
         <div style={{ fontFamily: BH, fontSize: 꽉(이름, 150, 840), marginTop: 6, color: '#b5321f' }}>{이름}</div>
         <div style={{ fontFamily: 'GowunDodum, sans-serif', fontWeight: 700, fontSize: 38, lineHeight: 1.62, marginTop: 12, wordBreak: 'keep-all' }}>위 음식은 냄새 하나로 온 가족을 식탁에 불러 모았으며, 밥솥을 바닥까지 비우게 한 공이 크므로 이 상장을 드립니다.</div>
       </div>
-      {hero({ left: 84, bottom: 96, height: 560, maxWidth: 600, filter: die8('#fffdf8') })}
+      {hero({ left: 84, bottom: 96, height: 480, maxWidth: 490, filter: die8('#fffdf8') })}
       <div style={{ ...절, right: 104, bottom: 210, zIndex: 8, textAlign: 'right', color: '#3b2e18' }}>
         <div style={{ fontFamily: BH, fontSize: 50 }}>한끼 친구들</div>
         <div style={{ display: 'inline-flex', marginTop: 14, width: 132, height: 132, border: '8px solid #c8321e', borderRadius: 18, color: '#c8321e', fontFamily: BH, fontSize: 50, lineHeight: 1.05, alignItems: 'center', justifyContent: 'center', textAlign: 'center', transform: 'rotate(-7deg)' }}>한끼<br />도장</div>
@@ -915,7 +917,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
           {/* 씬 컷은 사진처럼 칸을 꽉 채우고(cover), 다이컷 캐릭터는 바닥에 세운다. */}
           <img src={char.url} alt="" crossOrigin="anonymous" style={char.scene
             ? { position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none', objectFit: 'cover' }
-            : { position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)', height: '96%', maxWidth: 'none', objectFit: 'contain' }} />
+            : { position: 'absolute', left: '50%', bottom: 0, transform: 꼬비작게 ? 'translateX(-50%) scale(.82)' : 'translateX(-50%)', transformOrigin: '50% 100%', height: '96%', maxWidth: 'none', objectFit: 'contain' }} />
         </div>
         {/* 캡션은 짧은 손글씨로 고정 — 아래 큰 제목과 같은 말이 두 번 나오면 지저분하다. */}
         <div style={{ position: 'relative', zIndex: 10, fontFamily: 'Gaegu, sans-serif', fontWeight: 700, fontSize: 46, color: W.cap, textAlign: 'center', padding: '20px 0 26px', transform: 'rotate(-.8deg)', whiteSpace: 'nowrap' }}>오늘도 한 끼, 해냈다</div>
@@ -1284,7 +1286,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
         <div style={{ position: 'absolute', inset: 18, background: `radial-gradient(120% 120% at 34% 26%,${W.blob})`, overflow: 'hidden' }}>
           <Tex k={W.tex} c={W.texC} z={1} o={0.8} />
         </div>
-        <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 26, height: 496, maxWidth: 'none', objectFit: 'contain', zIndex: 2, filter: die8('#fffdf8') }} />
+        <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', left: '50%', transform: 꼬비작게 ? 'translateX(-50%) scale(.82)' : 'translateX(-50%)', transformOrigin: '50% 100%', bottom: 26, height: 496, maxWidth: 'none', objectFit: 'contain', zIndex: 2, filter: die8('#fffdf8') }} />
         {/* 우표 액면가 — 진짜 우표엔 반드시 있다. 없으면 그냥 「네모 사진」이 된다 */}
         <div style={{ position: 'absolute', left: 30, top: 26, zIndex: 3, fontFamily: 'Jua, sans-serif', fontSize: 30, color: W.paper, textShadow: '0 2px 6px rgba(60,34,18,.5)' }}>한끼</div>
         <div style={notch('top')} /><div style={notch('bottom')} /><div style={notch('left')} /><div style={notch('right')} />

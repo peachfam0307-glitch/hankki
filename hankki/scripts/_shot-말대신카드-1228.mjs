@@ -32,8 +32,8 @@ const 한편 = async (i, 이름, 스킨, 친구) => {   // ⭐ 편마다 새 창
     await p.getByText('랜덤 카드 뽑기').first().click(); await 쉼(2200); await p.evaluate(() => document.fonts.ready)
     const 칸 = p.getByRole('button', { name: '① 카드' }).locator('xpath=../preceding-sibling::div[1]')
     if (친구) {   // 👥 창업자 07:25 「레시피카드에 다른 친구들도」·「새해 컷들있으니까」 — 그 친구가 나올 때까지 «다시 뽑기»(앱이 진짜 뽑는 카드)
-      let k = 0; while (k++ < 60 && !(await 칸.evaluate((el, c) => [...el.querySelectorAll('img')].some((x) => x.src.includes(c)), 친구))) { await p.getByRole('button', { name: /다시 뽑기/ }).first().click(); await 쉼(120) }
-      if (k > 60) throw new Error('60번 뽑아도 안 나옴 ' + 친구); await 쉼(900); console.log('  ', 친구, k + '번째')
+      let k = 0; while (k++ < 250 && !(await 칸.evaluate((el, c) => [...el.querySelectorAll('img')].some((x) => x.src.includes(c)), 친구))) { await p.getByRole('button', { name: /다시 뽑기/ }).first().click(); await 쉼(60) }
+      if (k > 250) throw new Error('250번 뽑아도 안 나옴 ' + 친구); await 쉼(900); console.log('  ', 친구, k + '번째')
     }
     // 창업자 07:23 「레시피카드에 한끼 검색 그거는 뺴줘」 — 찍을 때만 감춘다(앱은 그대로)
     await 칸.evaluate((el) => el.querySelectorAll('span,div').forEach((x) => { if (/한끼 레시피북.*검색/.test(x.textContent) && x.textContent.trim().length < 45) x.style.visibility = 'hidden' }))
