@@ -27,7 +27,8 @@ const 장 = [
 ]
 let 총 = 24.6
 // 💌 훅 뒤 2.5초 = 어디를 누르나 (창업자 07:32·07:33 「짧게 2-3초 · 바로 보이도록 강조해서(버튼)」·「훅 뒤에 나오면 좋겠어」) · 자리는 누를곳.json(잰 값)
-if (판셋) { const 더 = 2.5; 장.slice(1).forEach((x) => { x.s += 더; x.e += 더 }); 총 += 더; const 곳 = JSON.parse(readFileSync(join(여기, '보내기/누를곳.json'), 'utf8')); 장.splice(1, 0, { s: 3, e: 5.5, 보내기: [곳['1'], 곳['3']] }) }
+if (판셋) { const 더 = 4;   // 창업자 07:36 「전체 레시피 화면보여주고 그다음 버튼 … 2~3초정도로 여유」 = 전체 1.4초 → 확대 1.3초 → 카드 1.3초
+  장.slice(1).forEach((x) => { x.s += 더; x.e += 더 }); 총 += 더; const 곳 = JSON.parse(readFileSync(join(여기, '보내기/누를곳.json'), 'utf8')); 장.splice(1, 0, { s: 3, e: 7, 보내기: [곳['1'], 곳['3']] }) }
 if (판셋) ['nyb_ppyomi', 'nyb_karong', 'nyb_gom_tteok', 'nyb_peng_bok'].forEach((k, j) => { 장[j + 2].친구 = k })
 if (판둘) ['nyb_gom_yang', 'nyb_peng_bok', 'nyb_gom_tteok', 'nyb_ppyomi'].forEach((k, j) => { 장[j + 1].친구 = k })
 const 훅방 = join(작업, '훅'); rmSync(훅방, { recursive: true, force: true }); mkdirSync(훅방)
@@ -53,7 +54,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}
 .원본{position:absolute;left:0;right:0;bottom:84px;text-align:center;font-size:36px;color:#6d6a5c}
 .음식{position:absolute;right:40px;top:1290px;width:470px;filter:drop-shadow(0 16px 22px rgba(80,60,40,.28))}
 .친구{position:absolute;left:44px;top:1370px;height:390px}
-.보냄{background:#fdeee6}.보냄 .말{z-index:3}.폰{position:absolute;left:150px;top:560px;width:780px;height:1560px;border-radius:70px;overflow:hidden;background:#fff;border:14px solid #3b2f25;box-sizing:border-box;box-shadow:0 30px 80px rgba(80,50,20,.28)}
+.보냄{background:#fdeee6}.보냄 .말{z-index:3}.폰{position:absolute;left:210px;top:520px;width:660px;height:1320px;border-radius:64px;overflow:hidden;background:#fff;border:14px solid #3b2f25;box-sizing:border-box;box-shadow:0 30px 80px rgba(80,50,20,.28)}
 .화통{position:absolute;inset:0}.화통 img{position:absolute;inset:0;width:100%;height:100%}.고리{position:absolute;border-radius:999px;border:7px solid #ffd54a;box-sizing:border-box;box-shadow:0 0 0 3000px rgba(40,28,18,.5),0 0 34px 10px rgba(255,213,74,.95)}
 .손{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(255,255,255,.75);border:6px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .물음{background:#f3f6ee}.부채{position:absolute;left:290px;top:720px;width:500px;border-radius:28px;box-shadow:0 18px 44px rgba(80,60,40,.26);transform-origin:50% 130%}
@@ -69,11 +70,11 @@ window.render=async(t)=>{const 기다=[];장.forEach((x,i)=>{const el=document.g
  const q=(c)=>el.querySelector(c)
  if(x.훅){const g=q('.그림'),src='file://${훅방}/'+String(Math.min(${훅수},Math.floor(u*${FPS})+1)).padStart(4,'0')+'.jpg';if(decodeURI(g.src)!==src){g.src=src;기다.push(g.decode().catch(()=>{}))}
   const b=q('.큰');b.style.opacity=이즈((u-0.45)/0.3);b.style.transform='scale('+(0.8+0.2*통((u-0.45)/0.4))+')';return}
- if(x.보내기){const r=x.보내기[0],탭=1.15,둘=u>=탭+0.12,z=이즈((u-0.15)/0.4),c=q('.화통'),확=둘?1:1+0.75*z
-  q('.폰').style.transform='translateY('+(500*(1-통(u/0.35)))+'px)';c.style.transformOrigin=(r[0]+r[2]/2)*100+'% '+(r[1]+r[3]/2)*100+'%';c.style.transform='translate('+(둘?0:-90*z)+'px,'+(둘?0:-190*z)+'px) scale('+확+')'
+ if(x.보내기){const r=x.보내기[0],탭=2.55,둘=u>=탭+0.15,z=이즈((u-1.4)/0.45),c=q('.화통'),확=둘?1:1+0.75*z
+  q('.폰').style.transform='translateY('+(500*(1-통(u/0.35)))+'px)';c.style.transformOrigin=(r[0]+r[2]/2)*100+'% '+(r[1]+r[3]/2)*100+'%';c.style.transform='translate('+(둘?0:-78*z)+'px,'+(둘?0:-120*z)+'px) scale('+확+')'
   el.querySelectorAll('.말')[0].style.opacity=둘?0:1;el.querySelectorAll('.말')[1].style.opacity=둘?1:0;el.querySelectorAll('.말')[1].style.transform='scale('+(0.7+0.3*통((u-탭-0.12)/0.3))+')'
-  q('.ㄱ').style.opacity=둘?0:1;q('.ㄴ').style.opacity=둘?1:0;const 깜=0.72+0.28*Math.sin(u*15);q('.고0').style.opacity=둘?0:이즈((u-0.3)/0.15)*깜;q('.고0').style.transform='scale('+(1+0.05*Math.sin(u*15))+')';q('.고1').style.opacity=0
-  const h=q('.손');h.style.opacity=u>0.75&&!둘?1:0;h.style.transform='scale('+(u>탭-0.12?0.65:1.25-0.25*이즈((u-0.75)/0.25))+')';return}
+  q('.ㄱ').style.opacity=둘?0:1;q('.ㄴ').style.opacity=둘?1:0;const 깜=0.72+0.28*Math.sin(u*15);q('.고0').style.opacity=둘?0:이즈((u-0.75)/0.2)*깜;q('.고0').style.transform='scale('+(1+0.05*Math.sin(u*15))+')';q('.고1').style.opacity=0
+  const h=q('.손');h.style.opacity=u>1.95&&!둘?1:0;h.style.transform='scale('+(u>탭-0.12?0.65:1.25-0.25*이즈((u-1.95)/0.3))+')';return}
  if(x.물음){el.style.opacity=이즈(u/0.25);el.querySelectorAll('.부채').forEach((f,j)=>{const v=통((u-0.1-j*0.12)/0.5);f.style.transform='translateY('+(900*(1-v))+'px) rotate('+((j-1.5)*13*v)+'deg)'});const d=q('.댓');d.style.opacity=이즈((u-0.9)/0.3);d.style.transform='translateX(-50%) scale('+(1+0.03*Math.sin(u*7))+')'
   el.querySelectorAll('.줄 img').forEach((m,j)=>{const v=통((u-0.3-j*0.08)/0.45);m.style.transform='translateY('+(360*(1-v)-Math.abs(Math.sin(u*4+j))*14)+'px)'});return}
  if(x.끝){el.style.opacity=이즈(u/0.3);q('.알약').style.opacity=이즈((u-0.4)/0.4);return}
