@@ -192,6 +192,9 @@ const nyOnly = (kind) => seasonCuts(kind).filter((e) => NEWYEAR.test(e.name))
 const gomPool = () => [...GOM, ...notHw(seasonCuts('gom'))]
 const pengPool = () => [...PENG, ...notHw(seasonCuts('peng'))]
 const duoPool = () => [...DUO, ...notHw(seasonCuts('duo'))]
+// 👥 [창업자 2026-12-28 「기본카드에 캐릭터가 애들도 골고루들어가면 좋겠다는 뜻이었어」] 카롱·뾰미·꼬비 = 평상복 단독컷 → 기본 카드에 다섯이 고르게
+//    sharepool/ 에 `ka_`(카롱)·`xb_`(뾰미 · 꼬리 큰 확정판)·`kb_`(꼬비) 로 넣기만 하면 저절로 찬다(폴더가 곧 목록)
+const 친구들 = () => [pickPool(/^ka_/), pickPool(/^xb_/), pickPool(/^kb_/)].filter((a) => a.length)
 // 여름 스킨은 **여름 컷만** — 요리 컷이 섞이면 바다·물결 배경에 여름 느낌이 죽는다.
 const summerOnly = (re) => {
   const hit = ENTRIES.filter((e) => re.test(e.name) && SUMMER.test(e.name))
@@ -276,7 +279,12 @@ function drawState(첫판 = false) {
       : key.startsWith('newyear') ? [nyOnly('gom'), nyOnly('peng'), nyOnly('duo')]
       : [gomPool(), pengPool(), duoPool()]
   const 씬 = scenesNow()   // 🏖 여름 씬은 여름에만 (위 `scenesNow` 주석 참고)
-  const cat = key === 'pola' && 씬.length && r < 0.65 ? 씬     // 폴라로이드는 씬 사진 위주
+  const 기본인가 = ['warm', 'panel', 'pola', 'mag', 'arch', 'night'].includes(key)
+  // 👥 기본 카드 = 먼저 «누구»를 고르고(다섯 고르게 · 아치·밤은 콤비까지 여섯) 그다음 그 친구의 컷을 뽑는다 — 컷 수가 많은 친구가 더 나오지 않게
+  const 누구 = [g, p, ...친구들(), ...((key === 'arch' || key === 'night') ? [d] : [])].filter((a) => a.length)
+  const cat = key === 'pola' && 씬.length && r < 0.3 ? 씬     // 폴라로이드 씬엔 곰·펭만 있어 65% → 30%
+    : 기본인가 ? rnd(누구)
+    : key === 'pola' && 씬.length && r < 0.65 ? 씬     // 폴라로이드는 씬 사진 위주
     : (key === 'night' || key === 'summer' || key === 'arch')
       // ⛔ **펭 자리도 비어 있을 수 있다** — 2026-09-02 에 옛 펭펭을 다 내려서 사철 펭 = 0 이 됐다.
       //    안 막으면 `rnd([])` → 아래 마지막 줄의 폴백이 «전체 풀»로 새어 **방금 내린 컷이 되살아난다.**
