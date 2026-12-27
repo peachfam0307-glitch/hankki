@@ -13,7 +13,8 @@ const 앱 = process.env.DATA || '/home/user/dep/hankki'
 const 작업 = '/tmp/claude-0/말대신카드-작업'; mkdirSync(작업, { recursive: true })
 const 글꼴 = readFileSync(join(여기, '../이번주한끼/1월/fonts-gowunbatang.css'), 'utf8')
 const FPS = 24
-const 컷 = (k) => 그림파일(join(앱, `src/assets/stickers/photo/${k}.png`)), 새해 = (id) => 그림파일(join(앱, `public/ev/newyear/${id}.webp`)), 카 = (n) => 그림파일(join(여기, `카드/${n}.png`))
+const 판둘 = process.env.VER === '2'   // 2판 = 카드마다 다른 친구(새해 카드 4장 · 창업자 07:25)
+const 컷 = (k) => 그림파일(join(앱, `src/assets/stickers/photo/${k}.png`)), 새해 = (id) => 그림파일(join(앱, `public/ev/newyear/${id}.webp`)), 카 = (n) => 그림파일(join(여기, `${판둘 ? "카드2" : "카드"}/${n}.png`))
 const 장 = [
   { s: 0, e: 3, 훅: 1, 말: ['“오늘 뭐 먹어?”', '말 대신 카드 보냈어요'] },
   { s: 3, e: 5.9, 카드: '1-1', 누구: '엄마에게', 말풍선: '엄마, 나 이거 먹고 싶어', 음식: 새해('basic-maesaengi-gulguk-kds'), 친구: 'nyb_ppyomi', 바탕: '#e7eedf', 원본: '레시피 · 김대석 셰프TV' },
@@ -24,6 +25,7 @@ const 장 = [
   { s: 21.8, e: 24.6, 끝: 1 },
 ]
 const 총 = 24.6
+if (판둘) ['nyb_gom_yang', 'nyb_peng_bok', 'nyb_gom_tteok', 'nyb_ppyomi'].forEach((k, j) => { 장[j + 1].친구 = k })
 const 훅방 = join(작업, '훅'); rmSync(훅방, { recursive: true, force: true }); mkdirSync(훅방)
 execFileSync('ffmpeg', ['-loglevel', 'error', '-i', join(여기, '장면영상/훅.mp4'), '-vf', `fps=${FPS},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920`, '-q:v', '2', join(훅방, '%04d.jpg')])
 const 훅수 = readdirSync(훅방).length
@@ -70,7 +72,7 @@ window.render=async(t)=>{const 기다=[];장.forEach((x,i)=>{const el=document.g
  const c=q('.친구'),y=통((u-0.35)/0.45);c.style.opacity=1-넘;c.style.transform='translateY('+(620*(1-y)-Math.abs(Math.sin(u*4))*16)+'px)'
  o.style.zIndex=2});await Promise.all(기다)}
 </script></body></html>`
-const 이름 = '말대신카드-샘플'
+const 이름 = 판둘 ? '말대신카드-샘플2-친구들' : '말대신카드-샘플'
 const 판 = join(작업, 이름 + '.html'); writeFileSync(판, html)
 const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
 const 열기 = async () => { const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } }); await pg.goto('file://' + 판, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready)
