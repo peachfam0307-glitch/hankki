@@ -23,7 +23,7 @@ const 한편 = async (i, 이름, 스킨, 친구) => {   // ⭐ 편마다 새 창
   await ctx.addInitScript(() => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1') } catch {} })
   const p = await ctx.newPage(), 쉼 = (ms) => p.waitForTimeout(ms); p.setDefaultTimeout(12000)
   try {
-    await p.goto(`http://127.0.0.1:${PORT}/?card=${스킨}`, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await 쉼(1200)
+    await p.goto(`http://127.0.0.1:${PORT}/?card=${스킨}&글꼴=${process.env.FONT || 1}`, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await 쉼(1200)
     const g = p.getByRole('button', { name: /^(괜찮아요|닫기|확인|나중에)$/ }); if (await g.count()) { await g.first().click().catch(() => {}); await 쉼(500) }
     await p.locator('button[aria-label="검색"]').first().click(); await 쉼(700)
     await p.locator('input[placeholder*="요리 이름"], input[placeholder*="검색어"]').first().fill(이름); await 쉼(1200)

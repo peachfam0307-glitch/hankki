@@ -193,8 +193,8 @@ const gomPool = () => [...GOM, ...notHw(seasonCuts('gom'))]
 const pengPool = () => [...PENG, ...notHw(seasonCuts('peng'))]
 const duoPool = () => [...DUO, ...notHw(seasonCuts('duo'))]
 // 👥 [창업자 2026-12-28 「기본카드에 캐릭터가 애들도 골고루들어가면 좋겠다는 뜻이었어」] 카롱·뾰미·꼬비 = 평상복 단독컷 → 기본 카드에 다섯이 고르게
-//    sharepool/ 에 `ka_`(카롱)·`xb_`(뾰미 · 꼬리 큰 확정판)·`kb_`(꼬비) 로 넣기만 하면 저절로 찬다(폴더가 곧 목록)
-const 친구들 = () => [pickPool(/^ka_/), pickPool(/^xb_/), pickPool(/^kb_/)].filter((a) => a.length)
+//    sharepool/ 에 `ka_`(카롱)·`xb_`(뾰미 · 꼬리 큰 확정판)·`kb_`(꼬비)·`fr_`(셋·넷이 함께 웃긴 컷) 로 넣기만 하면 저절로 찬다(폴더가 곧 목록)
+const 친구들 = () => [pickPool(/^ka_/), pickPool(/^xb_/), pickPool(/^kb_/), pickPool(/^fr_/)].filter((a) => a.length)
 // 여름 스킨은 **여름 컷만** — 요리 컷이 섞이면 바다·물결 배경에 여름 느낌이 죽는다.
 const summerOnly = (re) => {
   const hit = ENTRIES.filter((e) => re.test(e.name) && SUMMER.test(e.name))
@@ -279,7 +279,7 @@ function drawState(첫판 = false) {
       : key.startsWith('newyear') ? [nyOnly('gom'), nyOnly('peng'), nyOnly('duo')]
       : [gomPool(), pengPool(), duoPool()]
   const 씬 = scenesNow()   // 🏖 여름 씬은 여름에만 (위 `scenesNow` 주석 참고)
-  const 기본인가 = ['warm', 'panel', 'pola', 'mag', 'arch', 'night'].includes(key)
+  const 기본인가 = ['warm', 'panel', 'pola', 'mag', 'arch', 'night', 'receipt', 'news', 'comic', 'board', 'award', 'game'].includes(key)
   // 👥 기본 카드 = 먼저 «누구»를 고르고(다섯 고르게 · 아치·밤은 콤비까지 여섯) 그다음 그 친구의 컷을 뽑는다 — 컷 수가 많은 친구가 더 나오지 않게
   const 누구 = [g, p, ...친구들(), ...((key === 'arch' || key === 'night') ? [d] : [])].filter((a) => a.length)
   const cat = key === 'pola' && 씬.length && r < 0.3 ? 씬     // 폴라로이드 씬엔 곰·펭만 있어 65% → 30%
@@ -331,6 +331,7 @@ const SKINS = {
   //      지금은 `?card=post` 처럼 **주소로만** 열린다. 고른 것만 나중에 풀에 올린다.
   post: { key: 'post' },       // ✉️ 엽서 — 우표 안에 캐릭터 ＋ 소인 ＋ 주소 줄
   ticket: { key: 'ticket' },   // 🎟 티켓 — 절취선 ＋ 좌우 펀치 홈 ＋ 위 스텁
+  receipt: { key: 'receipt' }, news: { key: 'news' }, comic: { key: 'comic' }, board: { key: 'board' }, award: { key: 'award' }, game: { key: 'game' },   // 🎨 새 기본 카드 시안 6(2026-12-28 · 판정 전 · 풀 밖)
   snow: { key: 'snow' },       // ❄️ 첫눈 — 눈 언덕 두 겹 ＋ 밝은 하늘
 }
 
@@ -694,6 +695,155 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
   )
   const hero = (st) => <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', maxWidth: 'none', objectFit: 'contain', zIndex: 7, ...st }} />
   const shell = (bg, kids) => <div style={{ width: 1080, height: 1350, fontFamily: 'GowunDodum, sans-serif', position: 'relative', overflow: 'hidden', background: bg }}>{kids}</div>
+
+  // ═══════════ 🎨 새 기본 카드 시안 6 (2026-12-28 · ⏳창업자 판정 대기 — 뽑기 풀 밖 · ?card= 로만) ═══════════
+  //   📮 창업자 「기본카드가 우리 6종밖에 없었나?? 이걸 좀 더 만들면 좋겠네」·「기본+코믹 섞어도 좋아. 새 카드시안은 지금처럼 컬러만 다르게 말고, 디자인을 좀 확 바꿔서 다양하게」
+  const 이름 = `${l1} ${l2}`.trim()
+  const 재료들 = (recipe?.ingredients || []).map((x) => String(x).replace(/\[[^\]]*\]/g, '').replace(/\(.*?\)/g, '').trim().split(/\s+(?=[\d~½¼])|\s+(?:약간|조금|한 줌|넉넉히|적당량)/)[0].trim()).filter((x) => x && x.length <= 9 && !/^물$/.test(x)).slice(0, 5)
+  // 🔤 창업자 07:48 「시안 글씨체를 좀 바꾸면 어떻까 지금은 너무 레트로 느낌이라」 → 블랙한산스 뺌 · 고르는 동안만 ?글꼴=1·2·3
+  const 글꼴번호 = (() => { try { return new URLSearchParams(location.search).get('글꼴') || '1' } catch { return '1' } })()
+  const BH = { 1: "'Pretendard Card', sans-serif", 2: "'NanumSquareRound', sans-serif", 3: 'Jua, sans-serif' }[글꼴번호] || "'Pretendard Card', sans-serif", 펜 = "'Nanum Pen Script', Gaegu, sans-serif"
+  const 절 = { position: 'absolute' }
+  // 굵은 글꼴 한 줄 크기 = 칸 너비에 꽉 차게(글자 0.96 · 띄어쓰기 0.32 로 셈) — headSize 는 2줄용 계단이라 긴 제목이 너무 작아진다
+  const 꽉 = (s, base, avail) => Math.min(base, Math.floor(avail / [...String(s)].reduce((a, c) => a + (c === ' ' ? 0.32 : /[0-9a-zA-Z!]/.test(c) ? 0.62 : 0.96), 0)))
+
+  // 🧾 영수증 — 긴 종이 한 장이 통째로 카드. 친구가 옆에서 내민다
+  if (K.key === 'receipt') {
+    const 점 = <span style={{ flex: 1, borderBottom: '4px dotted #c9c2b4', margin: '0 14px 10px' }} />
+    const 줄 = (a, b, k) => <div key={k} style={{ display: 'flex', alignItems: 'flex-end', fontFamily: 'Jua, sans-serif', fontSize: 35, color: '#4b453b', marginTop: 13 }}><span>{a}</span>{점}<span>{b}</span></div>
+    return shell('#ef6a4c', <>
+      <div style={{ ...절, inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,.2) 9px,transparent 10px)', backgroundSize: '64px 64px' }} />
+      <svg viewBox="0 0 700 1210" style={{ ...절, left: 74, top: -20, width: 700, height: 1210, filter: 'drop-shadow(0 26px 30px rgba(110,30,10,.38))', transform: 'rotate(-2.4deg)' }}>
+        <path d={`M0 0 H700 V1180 ${Array.from({ length: 20 }, (_, i) => `L${700 - i * 35 - 17.5} 1206 L${700 - (i + 1) * 35} 1180`).join(' ')} Z`} fill="#fffdf6" />
+      </svg>
+      <div style={{ ...절, left: 122, top: 66, width: 604, transform: 'rotate(-2.4deg)', zIndex: 5 }}>
+        <div style={{ textAlign: 'center', fontFamily: BH, fontSize: 74, color: '#2f2a22' }}>한끼 식당</div>
+        <div style={{ textAlign: 'center', fontFamily: 'Jua, sans-serif', fontSize: 28, color: '#9b9382' }}>맛없으면 꼬르곰이 다시 끓여 드림</div>
+        <div style={{ borderTop: '5px dashed #cfc7b8', margin: '24px 0 20px' }} />
+        <div style={{ fontFamily: 'Jua, sans-serif', fontSize: 30, color: '#d94f30' }}>주문하신 메뉴</div>
+        <div style={{ fontFamily: BH, fontSize: 꽉(이름, 150, 600), lineHeight: 1.12, color: '#2f2a22', letterSpacing: -2 }}>{이름}</div>
+        <div style={{ borderTop: '5px dashed #cfc7b8', margin: '20px 0 8px' }} />
+        {재료들.slice(0, 3).map((x, i) => 줄(x, '넣음', i))}
+        {줄('정성', '듬뿍', 'a')}{줄('간 보기', '7번', 'b')}
+        <div style={{ borderTop: '5px solid #2f2a22', margin: '26px 0 14px' }} />
+        <div style={{ fontFamily: BH, color: '#2f2a22', fontSize: 40 }}>합계</div>
+        <div style={{ fontFamily: BH, fontSize: 84, lineHeight: 1.05, color: '#d94f30' }}>두 그릇</div>
+      </div>
+      {hero({ right: 6, bottom: 118, height: 500, maxWidth: 600, filter: die8('#fffdf8') })}
+      {foot('#8f2b14')}
+    </>)
+  }
+
+  // 📰 신문 호외
+  if (K.key === 'news') {
+    const 끝 = 이름.charCodeAt(이름.length - 1), 받침 = 끝 >= 0xac00 && 끝 <= 0xd7a3 ? (끝 - 0xac00) % 28 : 0
+    const 로 = 받침 && 받침 !== 8 ? '으로' : '로'
+    return shell('#f1ebdd', <>
+      <div style={{ ...절, inset: 0, backgroundImage: GRAIN, backgroundSize: '7px 7px' }} />
+      <div style={{ ...절, left: 54, right: 54, top: 46, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#26221b', zIndex: 5 }}>
+        <span style={{ background: '#d5281e', color: '#fff', fontFamily: BH, fontSize: 62, padding: '4px 26px 10px', transform: 'rotate(-4deg)' }}>호외</span>
+        <span style={{ fontFamily: BH, fontSize: 92, letterSpacing: 6 }}>한끼일보</span>
+        <span style={{ fontFamily: 'GowunDodum, sans-serif', fontSize: 25, lineHeight: 1.4, textAlign: 'right' }}>제 {no} 호<br />배고플 때 발행</span>
+      </div>
+      <div style={{ ...절, left: 54, right: 54, top: 182, height: 12, borderTop: '6px solid #26221b', borderBottom: '2px solid #26221b' }} />
+      <div style={{ ...절, left: 54, right: 54, top: 212, textAlign: 'center', fontFamily: BH, color: '#26221b', zIndex: 5 }}>
+        <div style={{ fontSize: 60 }}>오늘 저녁 메뉴,</div>
+        <div style={{ fontSize: 꽉(`${이름}${로}`, 190, 950), lineHeight: 1.12, letterSpacing: -4 }}>{이름}{로}</div>
+        <div style={{ fontSize: 104, lineHeight: 1.05, color: '#d5281e' }}>전격 확정!</div>
+      </div>
+      <div style={{ ...절, left: 54, top: 632, width: 600, height: 520, background: '#d9d0bb', border: '4px solid #26221b', overflow: 'hidden', zIndex: 4 }}>
+        <div style={{ ...절, inset: 0, backgroundImage: 'radial-gradient(rgba(38,34,27,.26) 3px,transparent 4px)', backgroundSize: '15px 15px' }} />
+        {hero({ left: '50%', transform: 'translateX(-50%)', bottom: 10, height: 486, maxWidth: 580, filter: die8('#fffdf8') })}
+      </div>
+      <div style={{ ...절, left: 680, right: 54, top: 632, height: 520, zIndex: 5, color: '#26221b', borderLeft: '2px solid #26221b', paddingLeft: 24 }}>
+        <div style={{ fontFamily: BH, fontSize: 42, lineHeight: 1.22 }}>“냄새부터<br />다르다”</div>
+        <div style={{ fontFamily: 'GowunDodum, sans-serif', fontSize: 27, lineHeight: 1.62, marginTop: 14, wordBreak: 'keep-all' }}>식탁 관계자에 따르면 {재료들.slice(0, 3).join(', ')} 등이 이미 부엌에 모인 것으로 알려졌다. 목격자는 “두 그릇은 기본”이라고 전했다.</div>
+      </div>
+      <div style={{ ...절, left: 54, right: 54, top: 1172, borderTop: '3px solid #26221b' }} />
+      <div style={{ ...절, right: 54, top: 1192, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#26221b', zIndex: 5 }}>자세한 레시피는 한끼 앱에서 →</div>
+      {foot('#26221b')}
+    </>)
+  }
+
+  // 💥 만화 — 칸 셋
+  if (K.key === 'comic') {
+    const 칸 = (st, bg, kids) => <div style={{ ...절, border: '9px solid #1f1b18', background: bg, overflow: 'hidden', ...st }}>{kids}</div>
+    const 망 = (c, s = 22) => <div style={{ ...절, inset: 0, backgroundImage: `radial-gradient(${c} 5px,transparent 6px)`, backgroundSize: `${s}px ${s}px` }} />
+    return shell('#fffdf6', <>
+      {칸({ left: 40, top: 40, width: 480, height: 330 }, '#bfe3f7', <>{망('rgba(30,90,150,.22)')}<div style={{ ...절, left: 26, top: 40, right: 26, background: '#fff', border: '6px solid #1f1b18', borderRadius: 60, padding: '26px 16px', textAlign: 'center', fontFamily: 'Jua, sans-serif', fontSize: 52, color: '#1f1b18' }}>오늘 뭐 먹지…</div><div style={{ ...절, right: 26, bottom: 14, fontFamily: BH, fontSize: 80, color: '#1f1b18', transform: 'rotate(-6deg)' }}>꼬르륵</div></>)}
+      {칸({ right: 40, top: 40, width: 500, height: 330 }, '#ffe14d', <><div style={{ ...절, inset: -240, background: 'repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,150,30,.55) 0 7deg,transparent 7deg 18deg)' }} /><div style={{ ...절, inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BH, fontSize: 128, color: '#e5341f', WebkitTextStroke: '4px #1f1b18', transform: 'rotate(-5deg)' }}>번쩍!</div></>)}
+      {칸({ left: 40, right: 40, top: 392, height: 800 }, '#ff8f6b', <>
+        <div style={{ ...절, inset: -300, background: 'repeating-conic-gradient(from 4deg at 50% 62%,rgba(255,255,255,.34) 0 5deg,transparent 5deg 13deg)' }} />{망('rgba(190,40,10,.18)', 26)}
+        {hero({ left: '50%', transform: 'translateX(-50%)', bottom: 0, height: 590, maxWidth: 940, filter: die8('#fffdf8') })}
+      </>)}
+      <svg viewBox="0 0 900 260" preserveAspectRatio="none" style={{ ...절, left: 90, top: 356, width: 900, height: 268, zIndex: 8 }}><path d="M24 128 L70 92 L44 44 L150 58 L190 10 L280 44 L372 4 L450 40 L560 6 L640 44 L748 14 L770 62 L872 52 L838 108 L892 146 L826 176 L850 226 L742 208 L690 252 L600 216 L500 254 L420 218 L310 252 L240 212 L132 236 L126 182 Z" fill="#fff" stroke="#1f1b18" strokeWidth="8" strokeLinejoin="round" /></svg>
+      <div style={{ ...절, left: 130, right: 130, top: 356, height: 268, zIndex: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BH, fontSize: 꽉(`${이름}!`, 150, 700), color: '#1f1b18', letterSpacing: -2 }}>{이름}!</div>
+      <div style={{ ...절, right: 48, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#1f1b18' }}>다음 편은 한끼 앱에서 →</div>
+      {foot('#1f1b18')}
+    </>)
+  }
+
+  // 🖍 분식집 칠판
+  if (K.key === 'board') {
+    return shell('#b98552', <>
+      <Tex k="cord" c="90,50,20" z={0} o={0.5} />
+      <div style={{ ...절, inset: 44, borderRadius: 18, background: 'radial-gradient(circle at 30% 18%,#3f6b58,#2c4f41 70%)', boxShadow: 'inset 0 0 0 8px rgba(60,32,12,.55),inset 0 0 90px rgba(0,0,0,.35)' }} />
+      <div style={{ ...절, left: 100, right: 100, top: 84, zIndex: 5, color: '#fdfbf0', fontFamily: 펜 }}>
+        <div style={{ textAlign: 'center', fontSize: 84, color: '#ffe28a' }}>~ 오늘의 메뉴 ~</div>
+        <div style={{ textAlign: 'center', fontSize: 꽉(이름, 250, 1120), lineHeight: 1.05, marginTop: 4 }}>{이름}</div>
+        <svg viewBox="0 0 800 24" style={{ width: '100%', height: 24, display: 'block', marginTop: 6 }}><path d="M10 14 Q110 2 210 13 T410 12 T610 13 T790 10" stroke="#ff9d9d" strokeWidth="7" fill="none" strokeLinecap="round" /></svg>
+        <div style={{ marginTop: 26, width: 420, fontSize: 60, lineHeight: 1.16 }}>{재료들.slice(0, 5).map((x, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14 }}><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#ffe08a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }}><path d="M6 22 L16 32 L35 8" /></svg><span>{x}</span></div>)}</div>
+      </div>
+      <div style={{ ...절, left: 100, top: 962, zIndex: 9, transform: 'rotate(-4deg)', background: '#ffe28a', color: '#4a3314', fontFamily: 펜, fontSize: 58, lineHeight: 1.05, padding: '22px 30px', boxShadow: '0 12px 20px rgba(0,0,0,.3)' }}>값은<br />설거지로 받아요</div>
+      {hero({ right: 60, bottom: 90, height: 600, maxWidth: 560, filter: die8('#fffdf8') })}
+      <div style={{ ...절, left: 0, right: 0, bottom: 0, height: 60, background: '#8f6238', zIndex: 8 }} />
+      {!cover && <div style={{ ...절, left: 100, bottom: 78, zIndex: 9 }}><span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '9px 20px', borderRadius: 999, background: '#fdfbf0', color: '#2c4f41', fontFamily: 'Jua, sans-serif', fontSize: 22 }}>{스토어검색()}</span></div>}
+    </>)
+  }
+
+  // 🏆 상장
+  if (K.key === 'award') {
+    return shell('#fbf5e3', <>
+      <Tex k="hanji" c="150,110,50" z={0} o={0.7} />
+      {[[34, 10, '#c49a3c'], [58, 3, '#c49a3c']].map(([m, w, c], i) => <div key={i} style={{ ...절, inset: m, border: `${w}px solid ${c}`, zIndex: 1 }} />)}
+      {[[26, 26], [null, 26, 26], [26, null, null, 26], [null, null, 26, 26]].map(([l, t, r, b2], i) => <div key={i} style={{ ...절, left: l ?? undefined, top: t ?? undefined, right: r ?? undefined, bottom: b2 ?? undefined, width: 74, height: 74, background: '#c49a3c', transform: 'rotate(45deg) scale(.55)', zIndex: 2 }} />)}
+      <div style={{ ...절, left: 100, right: 100, top: 96, zIndex: 5, textAlign: 'center', color: '#3b2e18' }}>
+        <div style={{ fontFamily: 'Jua, sans-serif', fontSize: 32, color: '#a07c2c', textAlign: 'left' }}>제 {no}-한끼 호</div>
+        <div style={{ fontFamily: BH, fontSize: 176, letterSpacing: 90, marginLeft: 90, lineHeight: 1.05 }}>상장</div>
+        <div style={{ fontFamily: 'Jua, sans-serif', fontSize: 40, marginTop: 6, color: '#a07c2c' }}>밥도둑상</div>
+        <div style={{ fontFamily: BH, fontSize: 꽉(이름, 150, 840), marginTop: 6, color: '#b5321f' }}>{이름}</div>
+        <div style={{ fontFamily: 'GowunDodum, sans-serif', fontWeight: 700, fontSize: 38, lineHeight: 1.62, marginTop: 12, wordBreak: 'keep-all' }}>위 음식은 냄새 하나로 온 가족을 식탁에 불러 모았으며, 밥솥을 바닥까지 비우게 한 공이 크므로 이 상장을 드립니다.</div>
+      </div>
+      {hero({ left: 84, bottom: 96, height: 560, maxWidth: 600, filter: die8('#fffdf8') })}
+      <div style={{ ...절, right: 104, bottom: 210, zIndex: 8, textAlign: 'right', color: '#3b2e18' }}>
+        <div style={{ fontFamily: BH, fontSize: 50 }}>한끼 친구들</div>
+        <div style={{ display: 'inline-flex', marginTop: 14, width: 132, height: 132, border: '8px solid #c8321e', borderRadius: 18, color: '#c8321e', fontFamily: BH, fontSize: 50, lineHeight: 1.05, alignItems: 'center', justifyContent: 'center', textAlign: 'center', transform: 'rotate(-7deg)' }}>한끼<br />도장</div>
+      </div>
+      {!cover && <div style={{ ...절, right: 104, bottom: 104, zIndex: 9 }}><span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '9px 20px', borderRadius: 999, background: '#7a5a17', color: '#fff', fontFamily: 'Jua, sans-serif', fontSize: 22 }}>{스토어검색()}</span></div>}
+    </>)
+  }
+
+  // 🎮 게임 아이템 획득
+  if (K.key === 'game') {
+    const 칸 = (bg, bd) => ({ ...절, background: bg, border: `8px solid ${bd}`, boxShadow: `0 0 0 8px #15122e,inset 0 0 0 6px rgba(255,255,255,.12)` })
+    const 능 = [['배부름', 96, '#ffb23e', '+99'], ['행복', 100, '#ff6f91', '+120'], ['설거지', 34, '#6fb7ff', '-50']]
+    return shell('linear-gradient(180deg,#2b2463,#5a3ea1 58%,#8a57c4)', <>
+      {[[90, 170], [960, 130], [820, 300], [180, 420], [1000, 560], [60, 700], [560, 90]].map(([x, y], i) => <div key={i} style={{ ...절, left: x, top: y, width: 16, height: 16, background: i % 2 ? '#ffe98a' : '#fff', boxShadow: '16px 0 0 -4px rgba(255,255,255,.6),-16px 0 0 -4px rgba(255,255,255,.6),0 16px 0 -4px rgba(255,255,255,.6),0 -16px 0 -4px rgba(255,255,255,.6)' }} />)}
+      <div style={{ ...절, left: 0, right: 0, top: 58, textAlign: 'center', fontFamily: BH, fontSize: 66, color: '#ffe15c', zIndex: 5, textShadow: '0 7px 0 #15122e' }}>★ 전설의 레시피 ★</div>
+      <div style={{ ...절, left: '50%', top: 150, width: 640, height: 640, marginLeft: -320, background: 'repeating-conic-gradient(#f7c948 0 10deg,transparent 10deg 24deg)', borderRadius: '50%' }} />
+      <div style={{ ...절, left: '50%', top: 610, width: 620, height: 96, marginLeft: -310, borderRadius: '50%', background: 'rgba(20,14,50,.45)' }} />
+      {hero({ left: '50%', transform: 'translateX(-50%)', top: 158, height: 510, maxWidth: 860, filter: die8('#fffdf8') })}
+      <div style={{ ...칸('#241d52', '#f3e9ff'), left: 60, right: 60, top: 706, height: 216, zIndex: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ fontFamily: BH, fontSize: 꽉(이름, 124, 840), color: '#fff', lineHeight: 1.1 }}>{이름}</div>
+        <div style={{ fontFamily: 'Jua, sans-serif', fontSize: 40, color: '#ffe15c', marginTop: 6 }}>획득했다!</div>
+      </div>
+      <div style={{ ...절, left: 72, right: 72, top: 960, zIndex: 8 }}>
+        {능.map(([a, w, c, v], i) => <div key={i} style={{ display: 'flex', alignItems: 'center', fontFamily: 'Jua, sans-serif', fontSize: 40, color: '#fff', marginTop: i ? 20 : 0 }}><span style={{ width: 170 }}>{a}</span><span style={{ flex: 1, height: 38, background: '#15122e', border: '5px solid #f3e9ff' }}><span style={{ display: 'block', height: '100%', width: `${w}%`, background: c }} /></span><span style={{ width: 140, textAlign: 'right', color: c, fontFamily: BH, fontSize: 48 }}>{v}</span></div>)}
+      </div>
+      <div style={{ ...절, right: 72, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#fff', zIndex: 8 }}>▶ 레시피 보러가기</div>
+      {foot('#ffe15c')}
+    </>)
+  }
 
   // ═══ ① 웜 blob — 좌상단 볼드 타이포 + 우하단 색 덩어리가 화면 밖으로 ═══
   if (K.key === 'warm') {
