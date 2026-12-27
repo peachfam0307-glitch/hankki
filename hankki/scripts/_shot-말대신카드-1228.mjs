@@ -16,7 +16,7 @@ const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.
 await new Promise((r) => setTimeout(r, 900))
 const b = await chromium.launch(process.env.SMOKE_CHROMIUM ? { executablePath: process.env.SMOKE_CHROMIUM } : {})
 let 나쁨 = 0
-const 한편 = async (i, 이름, 스킨) => {   // ⭐ 편마다 새 창 — 같은 창으로 다시 열면 앞 편 화면이 이어져 검색 단추가 없다
+const 한편 = async (i, 이름, 스킨, 친구) => {   // ⭐ 편마다 새 창 — 같은 창으로 다시 열면 앞 편 화면이 이어져 검색 단추가 없다
   const ctx = await b.newContext({ viewport: { width: 411, height: 1000 }, deviceScaleFactor: 4, timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
   await ctx.clock.install({ time: new Date(process.env.ON || '2027-01-04T18:00:00+09:00') })
   await ctx.addInitScript({ content: SEED_COACH_SEEN })
@@ -31,6 +31,10 @@ const 한편 = async (i, 이름, 스킨) => {   // ⭐ 편마다 새 창 — 같
     await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click(); await 쉼(600)
     await p.getByText('랜덤 카드 뽑기').first().click(); await 쉼(2200); await p.evaluate(() => document.fonts.ready)
     const 칸 = p.getByRole('button', { name: '① 카드' }).locator('xpath=../preceding-sibling::div[1]')
+    if (친구) {   // 👥 창업자 07:25 「레시피카드에 다른 친구들도」·「새해 컷들있으니까」 — 그 친구가 나올 때까지 «다시 뽑기»(앱이 진짜 뽑는 카드)
+      let k = 0; while (k++ < 60 && !(await 칸.evaluate((el, c) => [...el.querySelectorAll('img')].some((x) => x.src.includes(c)), 친구))) { await p.getByRole('button', { name: /다시 뽑기/ }).first().click(); await 쉼(120) }
+      if (k > 60) throw new Error('60번 뽑아도 안 나옴 ' + 친구); await 쉼(900); console.log('  ', 친구, k + '번째')
+    }
     // 창업자 07:23 「레시피카드에 한끼 검색 그거는 뺴줘」 — 찍을 때만 감춘다(앱은 그대로)
     await 칸.evaluate((el) => el.querySelectorAll('span,div').forEach((x) => { if (/한끼 레시피북.*검색/.test(x.textContent) && x.textContent.trim().length < 45) x.style.visibility = 'hidden' }))
     for (const [쪽, 글] of [[1, '① 카드'], [2, '② 레시피']]) { await p.getByRole('button', { name: 글 }).click(); await 쉼(900); await 칸.screenshot({ path: join(OUT, `${i + 1}-${쪽}.png`) }) }
@@ -38,5 +42,5 @@ const 한편 = async (i, 이름, 스킨) => {   // ⭐ 편마다 새 창 — 같
   } catch (e) { 나쁨++; await p.screenshot({ path: `/tmp/claude-0/막힘-${i + 1}.png` }); console.log('⛔', 이름, String(e.message).split('\n')[0]) }
   await ctx.close()
 }
-await Promise.all(편.map(([n, s], i) => 한편(i, n, s)))
+await Promise.all(편.map(([n, s, c], i) => 한편(i, n, s, c)))
 await b.close(); srv.kill(); process.exit(나쁨 ? 1 : 0)
