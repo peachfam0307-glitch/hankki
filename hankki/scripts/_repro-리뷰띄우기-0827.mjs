@@ -112,12 +112,14 @@ const 상세열기 = async (page, 제목) => {
     const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
     bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레시피'))?.click()
   })
-  await page.waitForTimeout(600)
+  // ⏱ [2026-12-28] 고정 대기(600·900)라 스모크(4개 동시)에서 화면이 뜨기 «전»에 판정했다(⑬ 「상세가 열렸다 = false」) → «떴나»를 보고 기다린다. 판정 잣대는 그대로다
+  await page.waitForFunction((T) => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').trim().startsWith(T)), 제목, { timeout: 20000 }).catch(() => {})
   await page.evaluate((T) => {
     const t = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim().startsWith(T))
     t?.click()
   }, 제목)
-  await page.waitForTimeout(900)
+  await page.waitForFunction(() => !!document.querySelector('button[aria-label="친구와 레시피 공유하기"]'), null, { timeout: 20000 }).catch(() => {})
+  await page.waitForTimeout(600)
   // 상세에만 있는 것으로 확인 — 재료/만드는 법 절이 떠 있고 제목이 보인다
   return page.evaluate((T) => document.body.innerText.includes(T) && /재료|만드는 법/.test(document.body.innerText), 제목)
 }
@@ -180,10 +182,10 @@ const 자랑탭열기 = async (page) => {
   // 이미 레시피 화면(공유 단추가 보이는 곳)이면 그대로 쓴다 — 카드를 닫고 «돌아온» 자리가 여기다
   if (await page.locator('button[aria-label="친구와 레시피 공유하기"]').filter({ visible: true }).count()) return true
   for (let i = 0; i < 3 && !(await page.locator('.bottom-nav').isVisible().catch(() => false)); i++) { await page.goBack().catch(() => {}); await page.waitForTimeout(600) }
-  await page.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click(); await page.waitForTimeout(900)
-  const 꽂기 = page.getByRole('button', { name: /해볼 것에 꽂기$/ }).first()
+  await page.locator('.bottom-nav .nav-item').filter({ hasText: '레시피' }).first().click()
+  const 꽂기 = page.getByRole('button', { name: /해볼 것에 꽂기$/ }).first(); await 꽂기.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {}); await page.waitForTimeout(400)
   const 이름 = ((await 꽂기.getAttribute('aria-label').catch(() => '')) || '').replace(/ 해볼 것에 꽂기$/, '')
-  if (이름) { await page.getByText(이름, { exact: true }).first().click(); await page.waitForTimeout(1200) }
+  if (이름) { await page.getByText(이름, { exact: true }).first().click(); await page.locator('button[aria-label="친구와 레시피 공유하기"]').first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600) }
   return (await page.locator('button[aria-label="친구와 레시피 공유하기"]').count()) > 0
 }
 
