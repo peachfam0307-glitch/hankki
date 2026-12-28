@@ -689,8 +689,8 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
   //    JSX 주석은 «자식» 자리에서만 되고 표현식이 열리는 자리엔 못 온다(객체로 파싱된다).
   const more = (col, sub) => !cover && (
     <div style={{ position: 'absolute', left: PAD, bottom: 178, zIndex: 8, fontFamily: 'Jua, sans-serif', fontSize: 34, color: col }}>
-      레시피 보러가기
-      <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: sub, fontWeight: 700, marginTop: 8 }}>한끼 앱에서 →</span>
+      더 많은 레시피는
+      <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: sub, fontWeight: 700, marginTop: 8 }}>한끼에서 →</span>
     </div>
   )
   // 🩹 사진 배경 카드(핼러윈·추석) 전용 — 아래쪽에 «위로 사라지는» 크림 베일을 깐다.
@@ -769,7 +769,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
         <div style={{ fontFamily: 'GowunDodum, sans-serif', fontSize: 27, lineHeight: 1.62, marginTop: 14, wordBreak: 'keep-all' }}>식탁 관계자에 따르면 {재료들.slice(0, 3).join(', ')} 등이 이미 부엌에 모인 것으로 알려졌다. 목격자는 “두 그릇은 기본”이라고 전했다.</div>
       </div>
       <div style={{ ...절, left: 54, right: 54, top: 1172, borderTop: '3px solid #26221b' }} />
-      <div style={{ ...절, right: 54, top: 1192, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#26221b', zIndex: 5 }}>자세한 레시피는 한끼 앱에서 →</div>
+      <div style={{ ...절, right: 54, top: 1192, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#26221b', zIndex: 5 }}>더 많은 레시피는 한끼에서 →</div>
       {foot('#26221b')}
     </>)
   }
@@ -787,7 +787,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
       </>)}
       <svg viewBox="0 0 900 260" preserveAspectRatio="none" style={{ ...절, left: 90, top: 356, width: 900, height: 268, zIndex: 8 }}><path d="M24 128 L70 92 L44 44 L150 58 L190 10 L280 44 L372 4 L450 40 L560 6 L640 44 L748 14 L770 62 L872 52 L838 108 L892 146 L826 176 L850 226 L742 208 L690 252 L600 216 L500 254 L420 218 L310 252 L240 212 L132 236 L126 182 Z" fill="#fff" stroke="#1f1b18" strokeWidth="8" strokeLinejoin="round" /></svg>
       <div style={{ ...절, left: 130, right: 130, top: 356, height: 268, zIndex: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BH, fontSize: 꽉(`${이름}!`, 150, 700), color: '#1f1b18', letterSpacing: -2 }}>{이름}!</div>
-      <div style={{ ...절, right: 48, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#1f1b18' }}>다음 편은 한끼 앱에서 →</div>
+      <div style={{ ...절, right: 48, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#1f1b18' }}>더 많은 레시피는 한끼에서 →</div>
       {foot('#1f1b18')}
     </>)
   }
@@ -849,7 +849,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
       <div style={{ ...절, left: 72, right: 72, top: 960, zIndex: 8 }}>
         {능.map(([a, w, c, v], i) => <div key={i} style={{ display: 'flex', alignItems: 'center', fontFamily: 'Jua, sans-serif', fontSize: 40, color: '#fff', marginTop: i ? 20 : 0 }}><span style={{ width: 170 }}>{a}</span><span style={{ flex: 1, height: 38, background: '#15122e', border: '5px solid #f3e9ff' }}><span style={{ display: 'block', height: '100%', width: `${w}%`, background: c }} /></span><span style={{ width: 140, textAlign: 'right', color: c, fontFamily: BH, fontSize: 48 }}>{v}</span></div>)}
       </div>
-      <div style={{ ...절, right: 72, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#fff', zIndex: 8 }}>▶ 레시피 보러가기</div>
+      <div style={{ ...절, right: 72, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#fff', zIndex: 8 }}>▶ 더 많은 레시피는 한끼에서</div>
       {foot('#ffe15c')}
     </>)
   }
@@ -1246,8 +1246,8 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
           **왼쪽에 5단으로 쌓여** 답답했다(첫 렌더에서 확인). 좌=제목 / 우=CTA 로 갈라 균형을 잡는다. */}
       {!cover && (
         <div style={{ position: 'absolute', right: PAD, bottom: 150, zIndex: 8, textAlign: 'right', fontFamily: 'Jua, sans-serif', fontSize: 34, color: W.ink }}>
-          레시피 보러가기
-          <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: W.sub, fontWeight: 700, marginTop: 8 }}>한끼 앱에서 →</span>
+          더 많은 레시피는
+          <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: W.sub, fontWeight: 700, marginTop: 8 }}>한끼에서 →</span>
         </div>
       )}
       {foot(W.footWm, W.footUrl)}
@@ -1440,16 +1440,18 @@ export function RecipeCard({ recipe }) {
   // ⛔ 시계 이모지를 붙이지 않는다 — '분'이 이미 시간이라는 뜻이고, 이 글자는 **공유 이미지에 그대로 박힌다.**
   const meta = [recipe?.time && `${recipe.time}분`, recipe?.servings && `${recipe.servings}인분`, recipe?.difficulty].filter(Boolean)
   const isHead = (s) => /^\[.*\]$/.test(String(s).trim())
-  const half = Math.ceil(ings.length / 2)
+  // ⛔ 왼쪽 단이 소제목으로 끝나면 「국물」 혼자 남고 그 재료는 옆 단으로 간다 → 소제목을 옆 단으로 넘긴다
+  let half = Math.ceil(ings.length / 2)
+  while (half > 1 && isHead(ings[half - 1])) half--
   const cols = [ings.slice(0, half), ings.slice(half)]
-  const ingFont = ings.length > 16 ? 25 : ings.length > 11 ? 27 : 30
-  const stepFont = steps.length > 7 ? 26 : steps.join('').length > 380 ? 27 : 30
-  const shown = steps.slice(0, 7)
+  // 📜 [창업자 2026-12-28] *"레시피카드공유시에 레시피가 싹다가게하자"* — ⛔단계를 자르지 않는다. 길면 «그림이 길어진다»
+  //    (옛 판 = 7단계에서 자르고 「전체 N단계는 한끼 앱에서 →」 · 긴 레시피는 아래 알약이 글을 덮었다)
+  const ingFont = 30, stepFont = 30
   const renderIng = (arr) => arr.map((x, i) => isHead(x)
     ? <div key={i} style={{ fontWeight: 800, color: '#c2703f', marginTop: 8, fontSize: ingFont }}>{String(x).replace(/[[\]]/g, '')}</div>
     : <div key={i} style={{ fontSize: ingFont, color: '#4a4136', lineHeight: 1.48, display: 'flex', gap: 7 }}><span style={{ color: '#d2a97f' }}>·</span><span>{x}</span></div>)
   return (
-    <div style={{ width: 1080, height: 1350, fontFamily: 'Jua, sans-serif', position: 'relative', overflow: 'hidden', background: '#fbf6ec' }}>
+    <div style={{ width: 1080, minHeight: 1350, fontFamily: 'Jua, sans-serif', position: 'relative', overflow: 'hidden', background: '#fbf6ec', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '64px 70px 0', textAlign: 'center' }}>
         <div style={{ fontSize: 30, color: '#c2703f', letterSpacing: 2 }}>🍳 오늘의 레시피</div>
         <div style={{ fontSize: title.length > 9 ? 60 : 72, color: '#3d3830', marginTop: 6, lineHeight: 1.1, wordBreak: 'keep-all' }}>{title}</div>
@@ -1461,15 +1463,15 @@ export function RecipeCard({ recipe }) {
       </div>
       <div style={{ margin: '22px 58px 0' }}>
         <div style={{ fontSize: 33, color: '#c2703f', marginBottom: 10, paddingLeft: 6 }}>👩‍🍳 만드는 법</div>
-        {shown.map((s, i) => (
+        {steps.map((s, i) => (
           <div key={i} style={{ display: 'flex', gap: 13, marginBottom: 11, alignItems: 'flex-start' }}>
             <span style={{ flex: '0 0 auto', width: 40, height: 40, borderRadius: '50%', background: '#e8916a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }}>{i + 1}</span>
             <span style={{ fontSize: stepFont, color: '#4a4136', lineHeight: 1.42, paddingTop: 4 }}>{s}</span>
           </div>
         ))}
-        {steps.length > 7 && <div style={{ fontSize: 26, color: '#a8987e', paddingLeft: 53, marginTop: 2 }}>… 전체 {steps.length}단계는 한끼 앱에서 →</div>}
       </div>
-      <div style={{ position: 'absolute', bottom: 60, left: 0, right: 0, textAlign: 'center' }}>
+      <div style={{ marginTop: 'auto', padding: '44px 0 60px', textAlign: 'center' }}>
+        <div style={{ fontSize: 32, color: '#8a7d68', marginBottom: 16 }}>더 많은 레시피는 한끼에서</div>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '18px 42px', borderRadius: 999, background: '#5d3410', color: '#fffdf8', fontSize: 38, fontWeight: 800 }}>🔍 {스토어검색()}</span>
       </div>
     </div>
