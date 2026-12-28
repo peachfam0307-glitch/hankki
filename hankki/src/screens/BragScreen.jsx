@@ -187,8 +187,6 @@ export default function BragScreen() {
       //    *"내 레시피꾸민거 보내려고하면 다운로드하라고 뜨고"*. 갑자기 다운로드 창이 뜨면
       //    유저는 «고장»으로 읽는다. 저장된 것 자체는 정상 동작이니 **한 줄만 붙이면 오해가 안 생긴다.**
       if (res && res.pending) 띄울시트 = res.pending   // 📮 허가가 끊겼다 → 한 번 더 누를 기회를 준다
-      // 📱 표지가 나갔고 레시피가 한 장 남았다 → 「레시피도 보내기」를 한 번 더 청한다(창업자 "ㄴ으로 하자")
-      else if (res && res.shared === true && res.다음) 띄울시트 = { ...res.다음, 이어보내기: true }
       // 🎁 레꾸자랑을 «진짜로» 보냈다 — 평생 1회(서버가 판정)
       //   ⛔ 실패·저장 폴백에는 안 준다 — 「보내기」를 해본 게 아니다
       // 📊 [2026-09-14] «진짜로 보냈을 때만» 센다 — 열쇠 조건과 똑같은 자리다.
@@ -351,11 +349,8 @@ export default function BragScreen() {
              ⭐ 랜덤 카드(`ShareDrawCard`)와 «같은 모양»으로 맞췄다 — 보낼 때 표시하고, 닫을 때 청한다. */}
       <SendNowSheet
         pending={pending}
-        onShared={() => { if (!pending?.이어보내기) { try { 자랑보냄('표지') } catch { /* 통계가 죽어도 자랑은 된다 */ } } 보냈나.current = true }}   // ⛔ 이어보내기(레시피 두 번째 장)는 같은 자랑이라 안 센다
-        onClose={(다음) => {
-          // 📱 [2026-08-28 ⓑ] 「지금 보내기」로 표지가 나갔고 레시피가 남았으면 **한 장 더**를 먼저 청한다.
-          //    ⛔ 리뷰는 그다음이다 — 시트 위에 시트를 겹치지 않는다.
-          if (다음) { setPending({ ...다음, 이어보내기: true }); return }
+        onShared={() => { try { 자랑보냄('표지') } catch { /* 통계가 죽어도 자랑은 된다 */ } 보냈나.current = true }}
+        onClose={() => {
           setPending(null)
           if (보냈나.current && shouldAskReviewNow()) setAskReview('레꾸 자랑 보냈어요')
           보냈나.current = false
@@ -388,7 +383,7 @@ export default function BragScreen() {
           <div style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'rgba(30,26,22,.55)', backdropFilter: 'blur(2px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
             <div className="ocr-spin" />
             <div style={{ color: '#fff', fontSize: 17, fontWeight: 700 }}>예쁜 카드 만드는 중…</div>
-            <div style={{ color: 'rgba(255,255,255,.8)', fontSize: 15.5 }}>표지 + 레시피 2장 준비 중이에요</div>
+            <div style={{ color: 'rgba(255,255,255,.8)', fontSize: 15.5 }}>표지 아래에 레시피를 붙이고 있어요</div>
           </div>
         </Portal>
       )}
@@ -402,7 +397,7 @@ export default function BragScreen() {
             <Thumb recipe={pick} ratio="1/1" radius={0} emojiSize="4.5rem" style={{ borderRadius: 0 }} eager />
             <DecorLayer items={pick.decor || []} />
           </div>
-          {hasRecipe(pick) && <div ref={recipeCardRef}><RecipeCard recipe={pick} /></div>}
+          {hasRecipe(pick) && <div ref={recipeCardRef}><RecipeCard recipe={pick} 이어 정보={false} /></div>}
         </div>
       )}
 

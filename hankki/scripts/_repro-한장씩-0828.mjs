@@ -1,4 +1,4 @@
-// 📱📱 「한 장씩 따로따로」 — 창업자 확정 ⓑ (2026-08-28)
+// 📱📱 「한 장」 — 창업자 확정 ⓑ (2026-08-28) · [2026-12-28] 카드·레시피를 «이어 붙인 한 장»으로 바뀜(아래 📜)
 //
 // 📮 창업자 = *"내꾸, 레꾸 **둘다 저렇게 작게떠.** 어쩔수 없는거야?? **폰처럼 한장씩 따로따로는 못들어가?**"*
 //    → 갈래 둘(ⓐ그냥 둔다 / ⓑ한 장 보내고 「레시피도 보낼까요?」로 한 번 더) 중 **"ㄴ으로 하자"**
@@ -18,7 +18,7 @@
 // 실행: cd /home/user/hankki/hankki && node scripts/_repro-한장씩-0828.mjs
 import './_fresh.mjs'
 import { chromium } from 'playwright'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 
@@ -60,10 +60,11 @@ const 새탭 = async () => {
 // 🎭 `navigator.share` 흉내 — 헤드리스엔 공유창이 없다.
 //    ⭐⭐ **인자를 통째로 적어 둔다** — 이 판이 재려는 게 「몇 번 불렀나」가 아니라 «무엇을 넘겼나» 라서다.
 const 공유흉내 = (page) => page.evaluate(() => {
-  window.__보낸것 = []
+  window.__보낸것 = []; window.__파일 = []
   navigator.canShare = () => true
   navigator.share = (opt) => {
     const fs = (opt && opt.files) || []
+    window.__파일.push(fs[0])
     window.__보낸것.push({ 장수: fs.length, 이름: fs.map((f) => f.name).join(','), 글: String((opt && opt.text) || '') })
     return Promise.resolve()
   }
@@ -102,102 +103,61 @@ const 공유기다리기 = async (page, 전) => {
   await page.waitForTimeout(600)
 }
 
-console.log('\n📱 「한 장씩 따로따로」 — navigator.share 에 몇 장이 갔나\n')
+console.log('\n📱 한 장으로 — navigator.share 에 «몇 장»이, «레시피까지» 갔나\n')
+// 📜 [창업자 2026-12-28] *"레시피카드공유시에 레시피가 싹다가게하자 나머지레시피 다운버튼은 빼고"* ·
+//    *"1장이면 겹치는제목빼고 그림카드아래 바로 레시피넣음 되겠다"* → 「레시피도 보내기」는 없앴고, 한 장에 다 간다.
+//    ⭐ 심장 = ⑴ 파일 한 장 ⑵ 그 그림이 «카드만»보다 길다(레시피가 붙었다) ⑶ 공유 뒤 두 번째를 안 청한다
+const 그림크기 = (page, i) => page.evaluate(async (n) => { const b = await createImageBitmap(window.__파일[n]); return b.height / b.width }, i)
+const 저장 = async (page, i, 이름) => { if (!process.env.OUT) return
+  const u = await page.evaluate((n) => new Promise((r) => { const d = new FileReader(); d.onload = () => r(d.result); d.readAsDataURL(window.__파일[n]) }), i)
+  mkdirSync(process.env.OUT, { recursive: true }); writeFileSync(join(process.env.OUT, 이름), Buffer.from(u.split(',')[1], 'base64')) }
 
-// ─────────────────────────────────────────────────────────────
-console.log('① 🎨 내가 꾸민 표지 그대로 — 표지 «한 장»만 나가나')
-// ─────────────────────────────────────────────────────────────
+console.log('① 🎨 내가 꾸민 표지 그대로')
 {
   const page = await 새탭()
   await 공유흉내(page)
   chk('레꾸자랑 탭이 열렸다', await 자랑탭열기(page))
   chk('콩국수 선택 시트가 떴다', await 콩국수시트(page))
-
   await 눌러(page, '내가 꾸민 표지 그대로')
   await 공유기다리기(page, 0)
   const 한번째 = (await 보낸것(page))[0]
-
-  chk('공유가 실제로 불렸다', !!한번째)                      // ⭐먼저 이걸 재야 아래가 헛돌지 않는다
-  chk('넘긴 파일 = 한 장', 한번째 && 한번째.장수, 1)          // ⭐⭐ 이 판의 심장
+  chk('공유가 실제로 불렸다', !!한번째)
+  chk('넘긴 파일 = 한 장', 한번째 && 한번째.장수, 1)
   chk('그 한 장이 «표지»다', 한번째 && /cover/.test(한번째.이름 || ''))
-  chk('문구에 「재료·레시피 같이」가 없다', 한번째 && !/재료·레시피 같이/.test(한번째.글 || ''))
-
-  const t = await 글자(page)
-  chk('「레시피도 보내기」를 청한다', /레시피도 보내기/.test(t))
-  // ⛔ 시트 위에 시트 금지 — 리뷰는 이 시트가 «닫힌 뒤»에 나와야 한다
-  chk('리뷰창이 «아직» 안 떴다', !/스토어에 한마디/.test(t))
-
-  // ── ② 「레시피도 보내기」 = 두 번째도 한 장 ──
-  console.log('\n② 📄 「레시피도 보내기」 — 두 번째도 «한 장»으로 나가나')
-  await 눌러(page, '레시피도 보내기')
-  await 공유기다리기(page, 1)
-  const 전부 = await 보낸것(page)
-  chk('공유가 «두 번» 나갔다', 전부.length, 2)
-  chk('두 번째도 한 장', 전부[1] && 전부[1].장수, 1)
-  chk('두 번째가 «레시피»다', 전부[1] && /recipe/.test(전부[1].이름 || ''))
-
+  const 비 = 한번째 ? await 그림크기(page, 0) : 0; await 저장(page, 0, '꾸민표지-한장.jpg')
+  chk(`표지 아래 레시피가 붙어 길다 (세로÷가로 ${비.toFixed(2)})`, 비 > 1.7)   // 표지만이면 약 1.35
   await page.waitForTimeout(900)
-  const t2 = await 글자(page)
-  chk('시트가 닫혔다', !/레시피도 보내기/.test(t2))
-  chk('그제서야 리뷰를 청한다', /스토어에 한마디/.test(t2))
+  const t = await 글자(page)
+  chk('「레시피도 보내기」를 «안» 청한다', !/레시피도 보내기/.test(t))
+  chk('바로 리뷰를 청한다', /스토어에 한마디/.test(t))
   await page.close()
 }
 
-// ─────────────────────────────────────────────────────────────
-console.log('\n③ 🎴 랜덤 카드도 같은가 — 여기도 한 장씩')
-// ─────────────────────────────────────────────────────────────
+console.log('\n② 🎴 랜덤 카드')
 {
   const page = await 새탭()
   await 공유흉내(page)
   await 자랑탭열기(page)
   await 콩국수시트(page)
   await 눌러(page, '랜덤 카드로 뽑기')
-  await page.waitForFunction(
-    () => [...document.querySelectorAll('button')].some((x) => /공유하기/.test(x.innerText || '')),
-    null, { timeout: 45000 },
-  ).catch(() => {})
-  const 카드글 = await 글자(page)
-  chk('랜덤 카드가 떴다', /공유하기/.test(카드글))
-  // ✍️ 「되는 척」하는 글자가 남았나 — v11.19 「링크 정직」과 같은 자리.
-  //   ⛔ 소스를 grep 하면 «주석에 적어둔 옛 문구»까지 걸려 고쳐놓고도 실패한다(규칙 18 ⓘ)
-  //      → **화면에 그려진 글자**(innerText)로 본다.
-  chk('⛔ 「2장이 함께 가요」가 «안» 남았다', !/2장\(카드\+레시피\)이 함께 가요/.test(카드글))
-  chk('한 장씩이라고 말한다', /한 장 더 보내요/.test(카드글))
-
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /공유하기/.test(x.innerText || '')), null, { timeout: 45000 }).catch(() => {})
+  chk('한 장으로 간다고 말한다', /한 장으로 가요/.test(await 글자(page)))
+  const 단계 = await page.evaluate(() => { const s = [...document.querySelectorAll('[data-share-preview] span')].map((x) => x.textContent.trim()).filter((x) => /^\d+$/.test(x)).map(Number); return Math.max(0, ...s) })
+  chk(`만드는 법이 끝까지 있다 (${단계}단계)`, 단계 > 0 && !/단계는 한끼 앱에서/.test(await 글자(page)))
   await 눌러(page, '공유하기')
   await 공유기다리기(page, 0)
   const 한번째 = (await 보낸것(page))[0]
   chk('공유가 실제로 불렸다', !!한번째)
   chk('넘긴 파일 = 한 장', 한번째 && 한번째.장수, 1)
-  chk('그 한 장이 «카드»다', 한번째 && /hankki-1/.test(한번째.이름 || ''))
-  chk('문구에 「재료·레시피 같이」가 없다', 한번째 && !/재료·레시피 같이/.test(한번째.글 || ''))
-  chk('「레시피도 보내기」를 청한다', /레시피도 보내기/.test(await 글자(page)))
+  const 비 = 한번째 ? await 그림크기(page, 0) : 0
+  chk(`카드 아래 레시피가 붙어 길다 (세로÷가로 ${비.toFixed(2)})`, 비 > 1.5)   // 카드만이면 1.25
+  chk('「레시피도 보내기」를 «안» 청한다', !/레시피도 보내기/.test(await 글자(page)))
 
-  await 눌러(page, '레시피도 보내기')
+  await 눌러(page, '레시피만'); await page.waitForTimeout(300)
+  await 눌러(page, '공유하기')
   await 공유기다리기(page, 1)
-  const 전부 = await 보낸것(page)
-  chk('공유가 «두 번» 나갔다', 전부.length, 2)
-  chk('두 번째도 한 장', 전부[1] && 전부[1].장수, 1)
-  chk('두 번째가 «레시피»다', 전부[1] && /recipe/.test(전부[1].이름 || ''))
-  await page.close()
-}
-
-// ─────────────────────────────────────────────────────────────
-console.log('\n④ 🙅 「괜찮아요」 — 안 보내고 닫히나 (⛔몰래 보내면 안 된다)')
-// ─────────────────────────────────────────────────────────────
-{
-  const page = await 새탭()
-  await 공유흉내(page)
-  await 자랑탭열기(page)
-  await 콩국수시트(page)
-  await 눌러(page, '내가 꾸민 표지 그대로')
-  await 공유기다리기(page, 0)
-  chk('「레시피도 보내기」가 떴다', /레시피도 보내기/.test(await 글자(page)))
-  await 눌러(page, '괜찮아요')
-  await page.waitForTimeout(900)
-  const 전부 = await 보낸것(page)
-  chk('공유는 «한 번»뿐이다', 전부.length, 1)
-  chk('시트가 닫혔다', !/레시피도 보내기/.test(await 글자(page)))
+  const 둘째 = (await 보낸것(page))[1]
+  chk('② 레시피만 = 레시피 그림 한 장', 둘째 && 둘째.장수 === 1 && /recipe/.test(둘째.이름 || ''))
   await page.close()
 }
 

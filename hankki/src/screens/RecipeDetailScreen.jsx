@@ -521,8 +521,6 @@ export default function RecipeDetailScreen({ id }) {
       const res = await shareDecoratedCover({ coverEl: coverRef.current, title: r.title, info, appUrl, recipeEl: hasRecipe ? recipeCardRef.current : null, prepared })
       // ⛔ 공유가 «저장»으로 떨어졌으면 이유를 말한다 (BragScreen 과 같은 처리 — 창업자 2026-08-03)
       if (res && res.pending) 띄울시트 = res.pending   // 📮 허가가 끊겼다 → 한 번 더 누를 기회를 준다
-      // 📱 표지가 나갔고 레시피가 한 장 남았다 → 「레시피도 보내기」를 한 번 더 청한다(창업자 "ㄴ으로 하자")
-      else if (res && res.shared === true && res.다음) 띄울시트 = { ...res.다음, 이어보내기: true }
       else if (res && res.취소) { try { 자랑창닫음() } catch { /* noop */ } }   // 🙅 [2026-09-24] 닫은 것 — ⛔「사진으로 저장했어요」라고 말하지 않는다
       else if (res && res.ok && res.shared === false) { try { 자랑사진저장() } catch { /* noop */ } nav.showToast('공유가 안 되는 폰이라 사진으로 저장했어요') }
       else if (res && res.ok === false) nav.showToast('카드를 만들지 못했어요. 잠시 뒤 다시 눌러주세요')
@@ -592,7 +590,7 @@ export default function RecipeDetailScreen({ id }) {
       {/* 꾸민 표지 공유 시 2장째로 함께 갈 레시피카드(재료·만드는 법) — 시트 열렸거나 캡처 중일 때 렌더 */}
       {(shareSheet || coverBusy) && hasRecipe && (
         <div aria-hidden style={{ position: 'fixed', left: -99999, top: 0, opacity: 0, pointerEvents: 'none' }}>
-          <div ref={recipeCardRef}><RecipeCard recipe={r} /></div>
+          <div ref={recipeCardRef}><RecipeCard recipe={r} 이어 정보={false} /></div>
         </div>
       )}
       {/* 🎨 꾸민 표지 이미지 만드는 중 — 로딩 오버레이(먹통처럼 안 보이게) */}
@@ -601,10 +599,8 @@ export default function RecipeDetailScreen({ id }) {
              (창업자 = *"리뷰 안떠..ㅠㅠ"*). 자세한 경위는 `SendNowSheet.jsx` 머리 주석에. */}
       <SendNowSheet
         pending={pending}
-        onShared={() => { if (!pending?.이어보내기) { try { 자랑보냄('표지') } catch { /* 통계가 죽어도 자랑은 된다 */ } } 보냈나.current = true }}   // ⛔ 이어보내기(레시피 두 번째 장)는 같은 자랑이라 안 센다
-        onClose={(다음) => {
-          // 📱 [2026-08-28 ⓑ] 표지가 나갔고 레시피가 남았으면 **한 장 더**를 먼저 청한다. 리뷰는 그다음.
-          if (다음) { setPending({ ...다음, 이어보내기: true }); return }
+        onShared={() => { try { 자랑보냄('표지') } catch { /* 통계가 죽어도 자랑은 된다 */ } 보냈나.current = true }}
+        onClose={() => {
           setPending(null)
           if (보냈나.current && shouldAskReviewNow()) setAskReview('레꾸 자랑 보냈어요')
           보냈나.current = false
@@ -616,7 +612,7 @@ export default function RecipeDetailScreen({ id }) {
           <div style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'rgba(30,26,22,.55)', backdropFilter: 'blur(2px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
             <div className="ocr-spin" />
             <div style={{ color: '#fff', fontSize: 17, fontWeight: 700 }}>예쁜 카드 만드는 중…</div>
-            <div style={{ color: 'rgba(255,255,255,.8)', fontSize: 15.5 }}>표지 + 레시피 2장 준비 중이에요</div>
+            <div style={{ color: 'rgba(255,255,255,.8)', fontSize: 15.5 }}>표지 아래에 레시피를 붙이고 있어요</div>
           </div>
         </Portal>
       )}
