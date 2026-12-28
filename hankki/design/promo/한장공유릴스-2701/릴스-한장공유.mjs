@@ -24,7 +24,7 @@ const 몸 = {
   훅: `<img class="그림 훅그림" src="file://${훅방}/0001.jpg">${말('레시피 물어봤더니', '캡처가 9장 왔어요')}<div class="물">그거 어떻게 만들어?</div>${[...Array(9)].map((_, i) => 캡(i, '떨')).join('')}<div class="수"><span>사진</span> <b>1</b><span>장</span></div>`,
   합: `${마을}${말('이제', '한 장이면 돼요')}${[...Array(9)].map((_, i) => 캡(i, '모')).join('')}<div class="한"><img src="${내('카드/panel-어묵탕.jpg')}"></div><img class="뾰" src="${풀('win_ppyomi_01')}">`,
   펼: `${마을}<div class="두루"><img src="${내('카드/panel-어묵탕.jpg')}"></div><div class="말이"></div><img class="꼬" src="${풀('win_kkobi_01')}">${말('카드 아래에', '레시피가 촤르륵')}<div class="띠">재료랑 만드는 법까지 전부</div>`,
-  앱: `${마을}${말('레시피 화면에서', '레시피 공유 누르고')}${말('랜덤 카드', '하나 뽑아서')}${말('공유하기', '누르면 끝')}<div class="폰"><div class="화통">${[1, 2, 3].map((n) => `<img class="화" src="${내(`화면/${n}.png`)}">`).join('')}<div class="고리"></div><div class="손"></div></div></div>`,
+  앱: `${마을}${말('레시피 화면에서', '카드 보내기 누르고')}${말('랜덤 카드', '하나 뽑아서')}${말('공유하기', '누르면 끝')}<div class="폰"><div class="화통">${[1, 2, 3].map((n) => `<img class="화" src="${내(`화면/${n}.png`)}">`).join('')}<div class="고리"></div><div class="손"></div></div></div>`,
   네: `${마을}${말('카드는', '매번 다르게')}${네.map((n) => `<div class="장"><img src="${내(`카드/${n}.jpg`)}"></div>`).join('')}`,
   말: `<img class="그림 말그림" src="${내('장면그림/꼬비말이.png')}">${말('근데 꼬비야', '너무 길었나…?')}`,
   끝: `${마을}<img class="다" src="${풀('win_all_02')}"><div class="말"><p>레시피 보낼 땐</p><p class="큰">한 장으로 톡</p></div><div class="알약"><img src="${앱아이콘}"><span>${스토어}<br>「한끼 레시피북」 검색</span></div>`,
