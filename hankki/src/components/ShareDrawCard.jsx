@@ -1,6 +1,6 @@
 import { isPeakSeason, inCardWindow, seasonsNow } from '../season'
 import { SEASON_CUTS } from '../data/cardSeasons'
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
+import { useState, useMemo, useRef, useCallback, useEffect, useLayoutEffect } from 'react'
 import { toJpeg, toCanvas } from 'html-to-image'
 import { 표지굽기, 예열굽기, 사파리엔진인가 } from '../coverEncode.js'   // 🎴📦 표지 = WebP q0.8(되면) · 아니면 JPEG q0.86 (2026-09-07) · 🍎 예열굽기 = 사파리 첫 굽기 그림 누락 대비 · 사파리엔진인가 = 칩 그림자 우회(2026-09-13)
 import { fontCSS, fontOptFrom } from '../fontEmbed'
@@ -559,7 +559,7 @@ const wearOf = (k, now) => {
 //      · 카드 «전체»를 덮는 것(배경판·텍스처·그라데이션 베일)은 뺀다 — 그건 늘 맨 아래까지 간다
 //      · 남은 것들의 제일 아래 ＋ **위 여백과 같은 만큼** = 잘라낼 높이 → 위아래가 같아진다
 //   ⚠️ 못 재면(0개) 원래 높이 그대로 간다 — 재기에 실패했다고 카드를 망치지 않는다.
-const 찬높이 = (el) => {
+const 찬높이 = (el, 최소여백 = 0) => {
   const 판 = el.firstElementChild            // shell(1080×1350)
   if (!판) return 0
   const R = 판.getBoundingClientRect()
@@ -573,7 +573,7 @@ const 찬높이 = (el) => {
     아래 = Math.max(아래, r.bottom - R.top)
   }
   if (!Number.isFinite(위) || 아래 <= 0) return 0
-  const 여백 = Math.max(0, 위)
+  const 여백 = Math.max(0, 위, 최소여백 / 판.offsetHeight * R.height)
   // ⛔⛔ **단위를 섞지 말 것.** `R.height` 는 «화면에 보이는» 높이(카드가 scale 로 줄어 438px),
   //    `판.offsetHeight` 는 «CSS» 높이(1350px)다. 첫 판이 `Math.min(R.height, …)` 로 둘을 견줘
   //    **438 을 골랐고 카드가 40% 로 납작하게 잘렸다**(1620×656 · 창업자에게 보이기 전에 규칙 21 로 잡았다).
@@ -616,6 +616,9 @@ const 찬높이 = (el) => {
 export const 카드표지로 = (img) => ({ thumb: 'photo', image: img, imageFit: 'whole', imagePos: '', imageZoom: '', decor: [], touched: true })
 // 🔔 잃은 것을 «말한다» — 스티커가 있었을 때만. 없었으면 군말이 된다.
 export const 카드표지토스트 = (r) => (r?.decor?.length ? '카드를 표지로 저장했어요 · 레꾸 스티커는 치웠어요' : '카드를 표지로 저장했어요')
+
+// ⏱ 카드 안에 시간·인분이 «없는» 모양 — 이어 붙인 레시피의 재료 줄에 적어 준다(나머지는 카드에 이미 있어서 겹친다)
+const 정보없는카드 = new Set(['receipt', 'news', 'comic', 'board', 'award', 'game'])
 
 function Card({ char, no, title, tags, cover, recipe, skin }) {
   const K = skin
@@ -689,8 +692,8 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
   //    JSX 주석은 «자식» 자리에서만 되고 표현식이 열리는 자리엔 못 온다(객체로 파싱된다).
   const more = (col, sub) => !cover && (
     <div style={{ position: 'absolute', left: PAD, bottom: 178, zIndex: 8, fontFamily: 'Jua, sans-serif', fontSize: 34, color: col }}>
-      레시피 보러가기
-      <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: sub, fontWeight: 700, marginTop: 8 }}>한끼 앱에서 →</span>
+      더 많은 레시피는
+      <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: sub, fontWeight: 700, marginTop: 8 }}>한끼에서 →</span>
     </div>
   )
   // 🩹 사진 배경 카드(핼러윈·추석) 전용 — 아래쪽에 «위로 사라지는» 크림 베일을 깐다.
@@ -769,7 +772,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
         <div style={{ fontFamily: 'GowunDodum, sans-serif', fontSize: 27, lineHeight: 1.62, marginTop: 14, wordBreak: 'keep-all' }}>식탁 관계자에 따르면 {재료들.slice(0, 3).join(', ')} 등이 이미 부엌에 모인 것으로 알려졌다. 목격자는 “두 그릇은 기본”이라고 전했다.</div>
       </div>
       <div style={{ ...절, left: 54, right: 54, top: 1172, borderTop: '3px solid #26221b' }} />
-      <div style={{ ...절, right: 54, top: 1192, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#26221b', zIndex: 5 }}>자세한 레시피는 한끼 앱에서 →</div>
+      {!cover && <div style={{ ...절, right: 54, top: 1192, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#26221b', zIndex: 5 }}>더 많은 레시피는 한끼에서 →</div>}
       {foot('#26221b')}
     </>)
   }
@@ -787,7 +790,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
       </>)}
       <svg viewBox="0 0 900 260" preserveAspectRatio="none" style={{ ...절, left: 90, top: 356, width: 900, height: 268, zIndex: 8 }}><path d="M24 128 L70 92 L44 44 L150 58 L190 10 L280 44 L372 4 L450 40 L560 6 L640 44 L748 14 L770 62 L872 52 L838 108 L892 146 L826 176 L850 226 L742 208 L690 252 L600 216 L500 254 L420 218 L310 252 L240 212 L132 236 L126 182 Z" fill="#fff" stroke="#1f1b18" strokeWidth="8" strokeLinejoin="round" /></svg>
       <div style={{ ...절, left: 130, right: 130, top: 356, height: 268, zIndex: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BH, fontSize: 꽉(`${이름}!`, 150, 700), color: '#1f1b18', letterSpacing: -2 }}>{이름}!</div>
-      <div style={{ ...절, right: 48, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#1f1b18' }}>다음 편은 한끼 앱에서 →</div>
+      {!cover && <div style={{ ...절, right: 48, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#1f1b18' }}>더 많은 레시피는 한끼에서 →</div>}
       {foot('#1f1b18')}
     </>)
   }
@@ -849,7 +852,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
       <div style={{ ...절, left: 72, right: 72, top: 960, zIndex: 8 }}>
         {능.map(([a, w, c, v], i) => <div key={i} style={{ display: 'flex', alignItems: 'center', fontFamily: 'Jua, sans-serif', fontSize: 40, color: '#fff', marginTop: i ? 20 : 0 }}><span style={{ width: 170 }}>{a}</span><span style={{ flex: 1, height: 38, background: '#15122e', border: '5px solid #f3e9ff' }}><span style={{ display: 'block', height: '100%', width: `${w}%`, background: c }} /></span><span style={{ width: 140, textAlign: 'right', color: c, fontFamily: BH, fontSize: 48 }}>{v}</span></div>)}
       </div>
-      <div style={{ ...절, right: 72, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#fff', zIndex: 8 }}>▶ 레시피 보러가기</div>
+      {!cover && <div style={{ ...절, right: 72, bottom: 58, fontFamily: 'Jua, sans-serif', fontSize: 34, color: '#fff', zIndex: 8 }}>▶ 더 많은 레시피는 한끼에서</div>}
       {foot('#ffe15c')}
     </>)
   }
@@ -1246,8 +1249,8 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
           **왼쪽에 5단으로 쌓여** 답답했다(첫 렌더에서 확인). 좌=제목 / 우=CTA 로 갈라 균형을 잡는다. */}
       {!cover && (
         <div style={{ position: 'absolute', right: PAD, bottom: 150, zIndex: 8, textAlign: 'right', fontFamily: 'Jua, sans-serif', fontSize: 34, color: W.ink }}>
-          레시피 보러가기
-          <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: W.sub, fontWeight: 700, marginTop: 8 }}>한끼 앱에서 →</span>
+          더 많은 레시피는
+          <span style={{ display: 'block', fontFamily: 'GowunDodum, sans-serif', fontSize: 24, color: W.sub, fontWeight: 700, marginTop: 8 }}>한끼에서 →</span>
         </div>
       )}
       {foot(W.footWm, W.footUrl)}
@@ -1431,45 +1434,50 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
   </>)
 }
 
-// ── 2장째: 실제 레시피카드 (재료·만드는 법) — 친구가 진짜 해먹을 수 있게 ──
-// export: 꾸민 표지 공유(shareDecoratedCover)에서도 이 레시피카드를 2장째로 함께 보낸다.
-export function RecipeCard({ recipe }) {
+// ── 실제 레시피 (재료·만드는 법) — 친구가 진짜 해먹을 수 있게 ──
+// 📜 [창업자 2026-12-28] *"1장이면 겹치는제목빼고 그림카드아래 바로 레시피넣음 되겠다"*
+//    `이어` = 카드(또는 꾸민 표지) «바로 아래»에 붙는 모양 — 제목을 안 쓴다. `정보` = 시간·인분을 재료 줄 오른쪽에 적나
+//    (신문·만화·게임 카드엔 시간·인분이 없어서 여기 적는다 · 꾸민 표지엔 이미 있어서 뺀다)
+// export: 꾸민 표지 공유(shareDecoratedCover)에서도 쓴다.
+export function RecipeCard({ recipe, 이어 = false, 정보 = true }) {
   const title = recipe?.title || '오늘의 한 끼'
   const ings = (recipe?.ingredients || []).filter(Boolean)
   const steps = (recipe?.steps || []).filter(Boolean)
   // ⛔ 시계 이모지를 붙이지 않는다 — '분'이 이미 시간이라는 뜻이고, 이 글자는 **공유 이미지에 그대로 박힌다.**
   const meta = [recipe?.time && `${recipe.time}분`, recipe?.servings && `${recipe.servings}인분`, recipe?.difficulty].filter(Boolean)
   const isHead = (s) => /^\[.*\]$/.test(String(s).trim())
-  const half = Math.ceil(ings.length / 2)
+  // ⛔ 왼쪽 단이 소제목으로 끝나면 「국물」 혼자 남고 그 재료는 옆 단으로 간다 → 소제목을 옆 단으로 넘긴다
+  let half = Math.ceil(ings.length / 2)
+  while (half > 1 && isHead(ings[half - 1])) half--
   const cols = [ings.slice(0, half), ings.slice(half)]
-  const ingFont = ings.length > 16 ? 25 : ings.length > 11 ? 27 : 30
-  const stepFont = steps.length > 7 ? 26 : steps.join('').length > 380 ? 27 : 30
-  const shown = steps.slice(0, 7)
+  // 📜 [창업자 2026-12-28] *"레시피카드공유시에 레시피가 싹다가게하자"* — ⛔단계를 자르지 않는다. 길면 «그림이 길어진다»
+  //    (옛 판 = 7단계에서 자르고 「전체 N단계는 한끼 앱에서 →」 · 긴 레시피는 아래 알약이 글을 덮었다)
+  const ingFont = 30, stepFont = 30
   const renderIng = (arr) => arr.map((x, i) => isHead(x)
     ? <div key={i} style={{ fontWeight: 800, color: '#c2703f', marginTop: 8, fontSize: ingFont }}>{String(x).replace(/[[\]]/g, '')}</div>
     : <div key={i} style={{ fontSize: ingFont, color: '#4a4136', lineHeight: 1.48, display: 'flex', gap: 7 }}><span style={{ color: '#d2a97f' }}>·</span><span>{x}</span></div>)
   return (
-    <div style={{ width: 1080, height: 1350, fontFamily: 'Jua, sans-serif', position: 'relative', overflow: 'hidden', background: '#fbf6ec' }}>
-      <div style={{ padding: '64px 70px 0', textAlign: 'center' }}>
+    <div style={{ width: 1080, minHeight: 이어 ? 0 : 1350, fontFamily: 'Jua, sans-serif', position: 'relative', overflow: 'hidden', background: '#fbf6ec', display: 'flex', flexDirection: 'column' }}>
+      {!이어 && <div style={{ padding: '64px 70px 0', textAlign: 'center' }}>
         <div style={{ fontSize: 30, color: '#c2703f', letterSpacing: 2 }}>🍳 오늘의 레시피</div>
         <div style={{ fontSize: title.length > 9 ? 60 : 72, color: '#3d3830', marginTop: 6, lineHeight: 1.1, wordBreak: 'keep-all' }}>{title}</div>
         {meta.length > 0 && <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10 }}>{meta.map((m, i) => <span key={i} style={{ fontSize: 26, color: '#8a7d68', background: '#f0e7d8', padding: '7px 20px', borderRadius: 999 }}>{m}</span>)}</div>}
-      </div>
+      </div>}
       <div style={{ margin: '34px 58px 0', background: '#fffdf8', borderRadius: 24, padding: '24px 32px', boxShadow: '0 6px 16px rgba(120,90,50,.1)' }}>
-        <div style={{ fontSize: 33, color: '#c2703f', marginBottom: 12 }}>🥕 재료</div>
+        <div style={{ fontSize: 33, color: '#c2703f', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><span>🥕 재료</span>{이어 && 정보 && <span style={{ fontSize: 26, color: '#8a7d68' }}>{meta.join(' · ')}</span>}</div>
         <div style={{ display: 'flex', gap: 28 }}>{cols.map((c, i) => <div key={i} style={{ flex: 1 }}>{renderIng(c)}</div>)}</div>
       </div>
       <div style={{ margin: '22px 58px 0' }}>
         <div style={{ fontSize: 33, color: '#c2703f', marginBottom: 10, paddingLeft: 6 }}>👩‍🍳 만드는 법</div>
-        {shown.map((s, i) => (
+        {steps.map((s, i) => (
           <div key={i} style={{ display: 'flex', gap: 13, marginBottom: 11, alignItems: 'flex-start' }}>
             <span style={{ flex: '0 0 auto', width: 40, height: 40, borderRadius: '50%', background: '#e8916a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }}>{i + 1}</span>
             <span style={{ fontSize: stepFont, color: '#4a4136', lineHeight: 1.42, paddingTop: 4 }}>{s}</span>
           </div>
         ))}
-        {steps.length > 7 && <div style={{ fontSize: 26, color: '#a8987e', paddingLeft: 53, marginTop: 2 }}>… 전체 {steps.length}단계는 한끼 앱에서 →</div>}
       </div>
-      <div style={{ position: 'absolute', bottom: 60, left: 0, right: 0, textAlign: 'center' }}>
+      <div style={{ marginTop: 'auto', padding: '44px 0 60px', textAlign: 'center' }}>
+        <div style={{ fontSize: 32, color: '#8a7d68', marginBottom: 16 }}>더 많은 레시피는 한끼에서</div>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '18px 42px', borderRadius: 999, background: '#5d3410', color: '#fffdf8', fontSize: 38, fontWeight: 800 }}>🔍 {스토어검색()}</span>
       </div>
     </div>
@@ -1502,12 +1510,14 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
   const [page, setPage] = useState(1)
   const [scale, setScale] = useState(0.3)
   const [ready, setReady] = useState(null) // 📮 다 만들었는데 허가가 끊긴 카드 — 「지금 보내기」 버튼용
-  // 📱 [2026-08-28 ⓑ] 카드 한 장이 나갔고 «레시피 한 장»이 남았다 — 「레시피도 보내기」로 따로 보낸다
-  const [남은레시피, set남은레시피] = useState(null)
+  const [카드높이, set카드높이] = useState(0) // 📏 레시피가 바로 붙게 카드 아래 빈 자리를 잘라낼 높이(0 = 그대로)
   // 레시피 내용(재료·단계)이 있어야 2장째(레시피카드)를 붙인다. 없으면 1장만.
   const hasRecipe = !!((recipe?.ingredients || []).length || (recipe?.steps || []).length)
 
   const redraw = useCallback(() => setDraw(drawState()), [])
+  // 📏 카드를 바꿀 때마다(그림이 다 뜬 뒤에도 한 번 더) 어디까지 찼는지 재서 그 아래에 레시피를 붙인다
+  const 높이재기 = useCallback(() => { if (hasRecipe && coverRef.current) set카드높이(찬높이(coverRef.current, 44)) }, [hasRecipe])
+  useLayoutEffect(높이재기, [draw, 높이재기])
   useEffect(() => {
     const fit = () => setScale(Math.min((window.innerWidth - 40) / 1080, (window.innerHeight * 0.6) / 1350))
     fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit)
@@ -1534,7 +1544,9 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
     //   ⚠️ pixelRatio 는 1.6 유지 — 1 로 낮추면 반올림 때문에 폭이 미세하게 달라진다.
     const fontOpt = fontOptFrom(await fontCSS(el))
     // 🍎 사파리 엔진은 첫 굽기에서 그림을 빠뜨린다(9/12 딸 아이폰 실물 · 재현 run 34732617886) → 예열굽기(coverEncode.js)
-    const u = await 예열굽기(() => toJpeg(el, { pixelRatio: 1.6, quality: 0.92, backgroundColor: '#ffffff', ...fontOpt }))
+    // 📜 레시피가 길면 그림도 길다 — 아이폰 캔버스 한도(약 1,670만 점)를 안 넘게 배율만 낮춘다
+    const 배율 = Math.min(1.6, Math.sqrt(16e6 / Math.max(1, el.offsetWidth * el.offsetHeight)))
+    const u = await 예열굽기(() => toJpeg(el, { pixelRatio: 배율, quality: 0.92, backgroundColor: '#ffffff', ...fontOpt }))
     const b = await (await fetch(u)).blob()
     return new File([b], name.replace(/\.png$/, '.jpg'), { type: 'image/jpeg' })
   }, [])
@@ -1559,13 +1571,13 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
       toFile(cardRef.current, 'hankki-1.png'),
       hasRecipe && card2Ref.current ? toFile(card2Ref.current, 'hankki-2-recipe.png').catch(() => null) : null,
     ])
+      // ⛔ 그 사이 「다시 뽑기」를 눌렀으면 이건 «옛 카드»다 — 준비된 것으로 올리지 않는다
       .then(([f1, f2]) => {
         const files = f2 ? [f1, f2] : [f1]
-        readyRef.current = files
-        jobRef.current = null
+        if (jobRef.current === p) { readyRef.current = files; jobRef.current = null }
         return files
       })
-      .catch((e) => { jobRef.current = null; throw e })
+      .catch((e) => { if (jobRef.current === p) jobRef.current = null; throw e })
     jobRef.current = p
     return p
   }, [hasRecipe, toFile])
@@ -1579,7 +1591,7 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
       capture().catch(() => { /* 실패하면 누를 때 다시 만든다 */ })
     }, 500)   // 카드 그림·글꼴이 자리잡을 틈
     return () => { alive = false; clearTimeout(t) }
-  }, [draw, capture])
+  }, [draw, 카드높이, capture])
 
   // 💾 공유가 안 될 때 «저장»으로 떨어뜨린다.
   //   ⛔⛔ 예전 코드는 `document.createElement('a')` 를 만들고 **DOM 에 붙이지 않은 채** `.click()` 했다.
@@ -1601,50 +1613,20 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
   //       셋 다 이 `go()` 가 돌려준 약속을 쓴다. 부르는 쪽마다 붙이면 **언젠가 하나를 빠뜨린다.**
   //    ⛔ `AbortError`(유저가 공유창을 닫음)면 `.then` 이 안 돈다 — **안 보낸 사람에게는 안 청한다.**
   //
-  // 📱📱📱 **[창업자 확정 2026-08-28 · ⓑ] «한 장씩» 보낸다 — ⛔두 장을 한 번에 넘기지 않는다.**
-  //    📮 창업자 = *"내꾸, 레꾸 **둘다 저렇게 작게떠.** … **폰처럼 한장씩 따로따로는 못들어가?**"* → **"ㄴ으로 하자"**
-  //    🔎 뿌리 = 여기서 `share({files:[카드, 레시피]})` 로 두 장을 한 번에 넘겨, 받는 앱(카톡)이
-  //       **앨범 격자**로 묶어 한 칸씩 작게 그렸다.
-  //    ⭐ 폰에서 커 보였던 건 폰이 나아서가 아니라 **두 장 공유가 안 되는 폰이라 아랫줄 폴백으로
-  //       한 장만 갔기** 때문이다 — 그 폴백이 이제 «기본»이 됐고, 갈림길 자체가 사라졌다.
-  //    ⛔ 문구의 「· 재료·레시피 같이!」도 뺐다 — 한 장만 가는데 그렇게 적으면 거짓말이다.
-  //    ⭐ 남은 레시피는 **버리지 않는다** — `남은레시피` 에 담아 아래 시트가 한 번 더 청한다.
-  //       ⛔ 여기서 이어서 또 `share` 를 부르면 안 된다 — 허가(user activation)가 이미 소진돼 폰이 거절한다.
-  // 🍳 [창업자 2026-10-12] 「② 레시피」를 고른 채 보내면 «레시피 카드 한 장만» — 표지 없이.
-  //    📮 *"레시피만 보낼수가 없더라고. 레시피만 보내기를해도 표지가 무조건 먼저 가"* · *"작게 보이면 안되지"*
-  //    ⛔ 두 장을 한 번에 넘기지 않는다(위 2026-08-28 ⓑ) — 고른 한 장만 간다.
+  // 📱📱📱 늘 «그림 한 장»만 넘긴다 — 두 장을 같이 넘기면 카톡이 앨범 격자로 묶어 작게 뜬다(창업자 2026-08-28 *"둘다 저렇게 작게떠"*).
+  //    📜 [창업자 2026-12-28] *"레시피가 싹다가게하자 나머지레시피 다운버튼은 빼고"* → 카드 아래에 레시피를 «이어 붙인 한 장».
+  //       그래서 「레시피도 보내기」(두 번째 장을 따로 청하던 시트)는 없앴다.
+  //    🍳 [창업자 2026-10-12] 「② 레시피만」을 고른 채 보내면 레시피만 간다.
+  const 고른것 = useCallback((files) => (page === 2 && files[1] ? [files[1]] : [files[0]]), [page])
   const go = useCallback((files) => {
     if (!(navigator.canShare && navigator.share)) return null
-    const 레시피만 = page === 2 && files.length > 1
-    if (레시피만) {
-      const 한장 = [files[1]]
-      if (!navigator.canShare({ files: 한장 })) return null
-      return navigator
-        .share({ files: 한장, title, text: `『${title}』 재료·만드는 법이에요 🍳\n${스토어검색()} 🔍`, url: 자랑주소 })
-        .then((v) => { onShared?.(); return v })
-    }
-    const 표지 = [files[0]]
-    const 레시피 = files.length > 1 ? files[1] : null
-    if (!navigator.canShare({ files: 표지 })) return null
+    const 한장 = 고른것(files)
+    if (!navigator.canShare({ files: 한장 })) return null
+    const 말 = page === 2 ? '재료·만드는 법이에요 🍳' : hasRecipe ? '재료·만드는 법까지 한 장에 담았어요 🧡' : '오늘의 한 끼 🧡'
     return navigator
-      .share({ files: 표지, title, text: `『${title}』 오늘의 한 끼 🧡\n${스토어검색()} 🔍`, url: 자랑주소 })
-      .then((v) => { onShared?.(); if (레시피) set남은레시피(레시피); return v })
-  }, [title, onShared, page])
-
-  // 📱 남은 레시피 한 장을 «따로» 보낸다 — 이 버튼이 «새 터치»라 허가가 살아 있다.
-  const 레시피보내기 = useCallback(() => {
-    const f = 남은레시피
-    if (!f) return
-    const opt = { files: [f], title, text: `『${title}』 재료·만드는 법이에요 🍳\n${스토어검색()} 🔍`, url: 자랑주소 }
-    if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
-      navigator.share(opt)
-        .then(() => set남은레시피(null))
-        .catch((e) => { if (e && e.name === 'AbortError') set남은레시피(null) })
-      return
-    }
-    saveFile(f) // 이 폰은 파일 공유 자체가 안 된다
-    set남은레시피(null)
-  }, [남은레시피, title])
+      .share({ files: 한장, title, text: `『${title}』 ${말}\n${스토어검색()} 🔍`, url: 자랑주소 })
+      .then((v) => { onShared?.(); return v })
+  }, [title, onShared, page, hasRecipe, 고른것])
 
   // 📮📮 **「지금 보내기」 — 2026-08-05 창업자 제보의 답.**
   //   창업자 *"이번엔 둘다 (다운로드로 떨어진다)"* · *"너무오래걸려서 저렇게뜨는거같애"* — 맞다.
@@ -1660,7 +1642,7 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
       t.then(() => setReady(null)).catch((e) => { if (e && e.name === 'AbortError') { setReady(null); try { onCancel?.() } catch { /* noop */ } } })
       return
     }
-    files.forEach((f, i) => setTimeout(() => saveFile(f), i * 400)) // 이 폰은 파일 공유 자체가 안 된다
+    고른것(files).forEach(saveFile) // 이 폰은 파일 공유 자체가 안 된다
     setReady(null)
   }, [ready, go])
 
@@ -1673,14 +1655,14 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
       if (t) { try { await t; return } catch (e) { if (e && e.name === 'AbortError') { try { onCancel?.() } catch { /* noop */ } return } } }
       // 여기까지 왔으면 이 폰은 파일 공유를 못 한다 → 저장으로
       if (앱안인가()) { setBusy('공유 창을 못 열었어요 · 잠시 뒤 다시 눌러 주세요'); setTimeout(() => setBusy(null), 2400); return }   // 🍎 아이폰 앱은 <a download> 가 안 된다 — 「저장했어요」라고 거짓말하지 않는다
-      pre.forEach((f, i) => setTimeout(() => saveFile(f), i * 400))
+      고른것(pre).forEach(saveFile)
       try { onSavedFallback?.() } catch { /* noop */ }
       setBusy('공유가 안 되는 폰이라 사진으로 저장했어요')
       setTimeout(() => setBusy(null), 2400)
       return
     }
     // 아직 준비 전(막 열자마자 누름) — 만들어서 시도한다. 이땐 허가가 만료될 수 있어 저장으로 갈 수 있다.
-    setBusy(hasRecipe ? '카드 + 레시피 2장 준비 중이에요' : '카드를 그리고 있어요')
+    setBusy(hasRecipe ? '카드 아래에 레시피를 붙이고 있어요' : '카드를 그리고 있어요')
     try {
       // ⏱⏱ **35초 제한** — 캡처가 안 끝나면 «로딩만 도는» 상태가 되고, 그게 유저에겐 먹통이다.
       //   ⛔ 2026-08-03 창업자가 겪은 것이 정확히 이 모양이었다: *"로딩은 돌아가. 그다음이 안돼"*.
@@ -1702,7 +1684,7 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
           setBusy(null); setReady(files); return
         }
       }
-      files.forEach((f, i) => setTimeout(() => saveFile(f), i * 400)) // 이 폰은 파일 공유 자체가 안 된다
+      고른것(files).forEach(saveFile) // 이 폰은 파일 공유 자체가 안 된다
       try { onSavedFallback?.() } catch { /* noop */ }
       setBusy('공유가 안 되는 폰이라 사진으로 저장했어요')
       setTimeout(() => setBusy(null), 2400)
@@ -1742,6 +1724,7 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
   }, [busy, onSaveCover, onClose])
 
   const layer = { position: 'absolute', top: 0, left: 0 }
+  const 접은장 = { ...layer, width: 1080, height: 0, overflow: 'hidden', opacity: 0, pointerEvents: 'none' }
   const tabBtn = (on) => ({ padding: '7px 18px', borderRadius: 999, fontSize: 13.5, fontWeight: 800, border: 'none', background: on ? '#fffdf8' : 'rgba(255,255,255,.22)', color: on ? '#5d3410' : '#fff' })
 
   return (
@@ -1776,58 +1759,38 @@ export default function ShareDrawCard({ recipe, onClose, onSaveCover, onShared, 
             <Icon name="share" size={18} stroke={2.2} />지금 보내기
           </button>
           {!앱안인가() && <button className="press"
-            onClick={() => { ready.forEach((f, i) => setTimeout(() => saveFile(f), i * 400)); setReady(null) }}
+            onClick={() => { 고른것(ready).forEach(saveFile); setReady(null) }}
             style={{ padding: '9px 18px', background: 'transparent', color: 'rgba(255,255,255,.85)', fontSize: 13.5, fontWeight: 700, border: 'none' }}>
             사진으로 저장할게요
           </button>}
         </div>
       )}
-      {/* 📱 [2026-08-28 ⓑ] 카드 한 장이 나갔다 → 레시피 한 장을 «따로» 보낼지 청한다.
-          📮 창업자 = *"폰처럼 한장씩 따로따로는 못들어가?"* → **"ㄴ으로 하자"**
-          ⛔ `ready`(허가 끊김)와 겹치지 않게 막아 둔다 — 둘 다 z-index 310 이라 겹치면 뭐가 뭔지 모른다.
-          ⛔ 여기엔 «사진으로 저장»을 안 붙였다 — 방금 보낸 사람에게 물을 건 「한 장 더 보낼까」뿐이다. */}
-      {남은레시피 && !ready && !busy && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          style={{ position: 'fixed', inset: 0, zIndex: 310, background: 'rgba(30,26,22,.62)', backdropFilter: 'blur(2px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 }}
-        >
-          <img src={uiDuoHi} alt="" draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
-          <div style={{ color: '#fff', fontSize: 16.5, fontWeight: 800 }}>카드를 보냈어요</div>
-          <div style={{ color: 'rgba(255,255,255,.8)', fontSize: 12.5, textAlign: 'center', lineHeight: 1.5 }}>
-            재료·만드는 법도 한 장 더 있어요.<br />따로 보내야 크게 보여요.
-          </div>
-          <button className="press" onClick={레시피보내기}
-            style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, padding: '15px 34px', borderRadius: 999, background: '#fffdf8', color: '#5d3410', fontWeight: 800, fontSize: 16, border: 'none' }}>
-            <Icon name="share" size={18} stroke={2.2} />레시피도 보내기
-          </button>
-          <button className="press" onClick={() => set남은레시피(null)}
-            style={{ padding: '9px 18px', background: 'transparent', color: 'rgba(255,255,255,.85)', fontSize: 13.5, fontWeight: 700, border: 'none' }}>
-            괜찮아요
-          </button>
-        </div>
-      )}
       <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {/* 미리보기(스케일). 두 장 다 렌더(캡처용) — 안 보는 장은 opacity 0(랩퍼에만). 캡처 ref는 원본 카드에. */}
-        <div style={{ width: 1080 * scale, height: 1350 * scale, position: 'relative', borderRadius: 18, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,.4)' }}>
+        <div style={{ width: 1080 * scale, height: 1350 * scale, position: 'relative', borderRadius: 18, overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: '#fbf6ec', boxShadow: '0 20px 50px rgba(0,0,0,.4)' }} key={page} data-share-preview>
           <div style={{ position: 'absolute', top: 0, left: 0, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <div style={{ ...layer, opacity: page === 1 ? 1 : 0 }}><div ref={cardRef}><Card {...draw} title={title} tags={tags} recipe={recipe} /></div></div>
-            <div style={{ ...layer, opacity: page === 2 ? 1 : 0 }}><div ref={card2Ref}><RecipeCard recipe={recipe} /></div></div>
+            {/* 안 보는 장은 높이 0 으로 접는다(찍을 땐 안쪽을 통째로 찍어서 괜찮다) — 안 접으면 미리보기가 빈 데까지 밀린다 */}
+            <div style={page === 1 ? layer : 접은장}><div ref={cardRef} style={{ width: 1080 }}>
+              {hasRecipe
+                ? <><div style={{ position: 'relative', overflow: 'hidden', height: 카드높이 || 1350 }}><Card {...draw} title={title} tags={tags} recipe={recipe} cover /></div><RecipeCard recipe={recipe} 이어 정보={정보없는카드.has(draw.skin?.key)} /></>
+                : <Card {...draw} title={title} tags={tags} recipe={recipe} />}
+            </div></div>
+            <div style={page === 2 ? layer : 접은장}><div ref={card2Ref}><RecipeCard recipe={recipe} /></div></div>
             {/* 표지 저장용 숨은 카드(CTA 없음). 화면엔 안 보이고 캡처만. */}
-            <div style={{ ...layer, opacity: 0, pointerEvents: 'none' }}><div ref={coverRef}><Card {...draw} title={title} tags={tags} recipe={recipe} cover /></div></div>
+            <div style={접은장} onLoadCapture={높이재기}><div ref={coverRef}><Card {...draw} title={title} tags={tags} recipe={recipe} cover /></div></div>
           </div>
         </div>
         {/* 페이지 토글 (레시피 있을 때만 2장) */}
         {hasRecipe && (
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button className="press" onClick={() => setPage(1)} style={tabBtn(page === 1)}>① 카드</button>
-            <button className="press" onClick={() => setPage(2)} style={tabBtn(page === 2)}>② 레시피</button>
+            <button className="press" onClick={() => setPage(1)} style={tabBtn(page === 1)}>① 카드 + 레시피</button>
+            <button className="press" onClick={() => setPage(2)} style={tabBtn(page === 2)}>② 레시피만</button>
           </div>
         )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, fontSize: 12.5, color: 'rgba(255,255,255,.82)', marginTop: 9 }}>
           {hasRecipe
-            /* 📱 [2026-08-28 ⓑ] 옛 글 = 「공유하면 2장(카드+레시피)이 «함께» 가요」 → 이제 **거짓말**이다.
-               한 장씩 따로 보낸다(창업자 "ㄴ으로 하자"). ⛔되는 척하는 글자를 남기지 않는다(v11.19 「링크 정직」). */
-            ? <>{page === 2 ? '레시피만 한 장 보내요' : '카드 먼저, 레시피는 한 장 더 보내요'}<img src={uiDuoHi} alt="" draggable={false} style={{ width: 24, height: 24, objectFit: 'contain' }} /></>
+            /* ⛔되는 척하는 글자를 남기지 않는다(v11.19 「링크 정직」) — 실제로 가는 모양 그대로 적는다 */
+            ? <>{page === 2 ? '레시피만 한 장으로 가요' : '아래로 밀면 레시피까지 보여요 · 한 장으로 가요'}<img src={uiDuoHi} alt="" draggable={false} style={{ width: 24, height: 24, objectFit: 'contain' }} /></>
             : <><Icon name="refresh" size={14} stroke={2} />다시 뽑기로 마음에 들 때까지</>}
         </div>
         {/* 버튼 */}
