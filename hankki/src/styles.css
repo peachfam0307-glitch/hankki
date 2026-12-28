@@ -876,6 +876,7 @@ img {
   color: var(--text-sub);
 }
 .searchbar input {
+  min-width: 0; /* 없으면 지우기(×)가 칸 밖으로 밀려 잘린다 (2026-12-29) */
   border: none;
   outline: none;
   background: none;
