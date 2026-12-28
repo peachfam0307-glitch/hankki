@@ -712,7 +712,7 @@ export default function RecipeDetailScreen({ id }) {
           style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, background: 'linear-gradient(180deg,#ff9a7a 0%,#f0644e 100%)', color: '#fff', fontSize: 그릇칸 ? 14 : 15.5, fontWeight: 800, padding: 그릇칸 ? '0 10px' : '0 13px', borderRadius: 999, border: 'none', boxShadow: '0 3px 0 #b8402f, 0 6px 12px rgba(240,100,78,.3), inset 0 1px 0 rgba(255,255,255,.55)' }}
         >
           <span className="ca-ic" style={{ display: 'inline-flex' }}><Icon name="share" size={14} color="#fff" stroke={2.3} /></span>
-          레시피 공유
+          카드 보내기
         </button>
         {/* 🚫 그릇 바꾸기 단추 = 2026-12-03 뺐다 · 이벤트 그릇은 그릇째로 쓴다(흰 그릇으로 안 돌아감)
             📮 창업자 「그릇바꾸기단추를 아예 다 뺄까싶은데」·「흰그릇으로 돌아가지않고 이벤트 그릇은 그릇채로 쓰도록」 */}

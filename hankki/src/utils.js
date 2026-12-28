@@ -332,7 +332,11 @@ export function matchKo(text, query) {
   if (!q) return true
   const t = String(text || '').toLowerCase()
   if (t.includes(q)) return true
-  return /^[ㄱ-ㅎ]+$/.test(q) ? chosungOf(t).includes(q) : false
+  // ␣ [2026-12-29] 띄어쓰기는 무시한다 — 「김치 볶음밥」으로 「김치볶음밥」이 안 나왔다
+  //   ⛔ 두 글자 이하는 그대로 — 낱말 경계를 넘어 엉뚱한 게 걸린다(「떡국 수제비」의 「국수」)
+  const q붙 = q.replace(/\s+/g, ''), t붙 = t.replace(/\s+/g, '')
+  if (q붙.length >= 3 && t붙.includes(q붙)) return true
+  return /^[ㄱ-ㅎ]+$/.test(q붙) ? chosungOf(t).includes(q) || (q붙.length >= 3 && chosungOf(t붙).includes(q붙)) : false
 }
 
 // 🖼 사진을 «주어진 모양»으로 가운데 자르기 — 프레임 창에 딱 맞게 끼울 때 쓴다.

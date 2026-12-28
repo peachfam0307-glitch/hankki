@@ -910,7 +910,7 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="내 레시피에서 찾기 · 제목 · 재료 · 태그"
+              placeholder="내 레시피에서 찾기 · 제목 · 폴더"
               autoComplete="off"
               autoFocus
             />

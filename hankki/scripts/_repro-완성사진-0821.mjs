@@ -93,7 +93,9 @@ const 요리끝까지 = async (page, 제목) => {
     const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
     bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레시피'))?.click()
   }, 제목)
-  await page.waitForTimeout(600)
+  // ⏳ [2026-12-29] 시계(600ms)가 아니라 «카드가 뜬 것»을 기다린다 — 스모크가 몰릴 때 두 번(12/28·12/29) 못 눌렀다(혼자 돌리면 통과)
+  await page.waitForFunction((T) => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').trim().startsWith(T)), 제목, { timeout: 20000 }).catch(() => {})
+  await page.waitForTimeout(300)
   // ⛔ `.card` 라는 «클래스»를 누르면 안 열린다 — 목록의 레시피는 **`<button>` 자체**다(규칙 18 ⓘ).
   //    ⚠️ 필터 칩(「한식 32」)도 버튼이라 «제목으로 시작하는» 것만 고른다.
   const 열림 = await page.evaluate((T) => {
