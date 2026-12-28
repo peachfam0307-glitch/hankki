@@ -32,7 +32,7 @@ const 편들 = {
     반전: ['잘못 보냈는데', '다 좋아하네요'], 반전컷: 'win_kkobi_01', 댓: '어떤 카드 받고 싶어요? 댓글로!' },
 }
 const E = 편들[편]; if (!E) { console.error('⛔ 없는 편', 편, Object.keys(편들).join(' ')); process.exit(1) }
-const 카 = (n) => 그림파일(join(여기, `카드-${편}/${n}.png`)), 글꼴 = readFileSync(join(여기, '../이번주한끼/1월/fonts-gowunbatang.css'), 'utf8')
+const 카 = (n) => 그림파일(join(여기, `카드-${편}/${n}.jpg`)), 글꼴 = readFileSync(join(여기, '../이번주한끼/1월/fonts-gowunbatang.css'), 'utf8')
 const 작나 = (k) => (/^kb_|kkobi/.test(k) ? ' 작' : '')
 const 장 = []; let 총 = 0; const 넣 = (길, o) => { 장.push({ s: 총, e: +(총 + 길).toFixed(2), ...o }); 총 = +(총 + 길).toFixed(2) }
 넣(3, { 훅: 1 })
@@ -50,7 +50,7 @@ const 장면html = 장.map((x, i) => {
   if (x.반전) return `<section id="c${i}" class="반전"><div class="말"><p>${E.반전[0]}</p><p class="큰">${E.반전[1]}</p></div><img class="반컷${작나(E.반전컷)}" src="${풀(E.반전컷)}"><div class="댓">${E.댓}</div></section>`
   if (x.끝) return `<section id="c${i}" class="끝"><div class="끝말"><p>예쁜 카드로 톡</p><p class="큰">레시피 카드 보내기</p></div><div class="알약"><img src="${앱아이콘}"><span>${스토어}<br>「한끼 레시피북」 검색</span></div></section>`
   const c = E.카드[x.판], n = x.판 + 1
-  return `<section id="c${i}" class="판 ${E.꼴}" style="background:${c.바탕}"><div class="누구">${c.누구}</div><div class="톡">${c.나}</div><div class="카드칸"><img class="앞" src="${카(n + '-1')}">${c.뒷장 ? `<img class="뒤" src="${카(n + '-2')}">` : ''}</div>${c.답 ? `<div class="답${c.답.length < 3 ? ' 한자' : ''}">${c.답}</div>` : ''}${E.꼴 === '배달' ? '<div class="도장">잘못<br>배달</div>' : ''}${c.원본 ? `<div class="원본">${c.원본}</div>` : ''}<img class="음식" src="${음(c.음식)}">${c.친구 ? `<img class="친구${작나(c.친구)}" src="${풀(c.친구)}">` : ''}</section>`
+  return `<section id="c${i}" class="판 ${E.꼴}" style="background:${c.바탕}"><div class="누구">${c.누구}</div><div class="톡">${c.나}</div><div class="카드칸"><div class="창"><div class="두루"><img class="앞" src="${카(n + '-1')}">${c.뒷장 ? `<img class="뒤" src="${카(n + '-2')}">` : ''}</div></div></div>${c.답 ? `<div class="답${c.답.length < 3 ? ' 한자' : ''}">${c.답}</div>` : ''}${E.꼴 === '배달' ? '<div class="도장">잘못<br>배달</div>' : ''}${c.원본 ? `<div class="원본">${c.원본}</div>` : ''}<img class="음식" src="${음(c.음식)}">${c.친구 ? `<img class="친구${작나(c.친구)}" src="${풀(c.친구)}">` : ''}</section>`
 }).join('')
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${글꼴}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f4f6f1;font-family:'Gowun Batang',serif;color:#3f4a38}
@@ -63,7 +63,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}.그림{position:abs
 .누구{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:92px;font-weight:700;white-space:nowrap}
 .톡{position:absolute;left:50%;top:266px;background:#fff;border-radius:46px;padding:20px 44px;font-size:52px;font-weight:700;white-space:nowrap;box-shadow:0 10px 28px rgba(80,60,40,.14)}
 .속보 .누구{display:inline-block;left:50%;right:auto;transform:translateX(-50%);background:#c8301f;color:#fff;padding:4px 50px;font-size:78px}.속보 .톡{background:none;box-shadow:none;font-size:72px;padding:0;top:262px}
-.카드칸{position:absolute;left:140px;top:420px;width:800px;height:1000px;perspective:2400px}.카드칸 img{position:absolute;inset:0;width:100%;height:100%;border-radius:40px;box-shadow:0 26px 60px rgba(80,60,40,.26)}.카드칸 .뒤{opacity:0}
+.카드칸{position:absolute;left:140px;top:420px;width:800px;height:1000px;perspective:2400px}.카드칸 .창{border-radius:40px;overflow:hidden;max-height:1000px;box-shadow:0 26px 60px rgba(80,60,40,.26);background:#fbf6ec}.카드칸 img{display:block;width:100%}
 .답{position:absolute;left:70px;top:1450px;z-index:6;background:#fff7d6;border-radius:56px 56px 56px 12px;padding:24px 52px;font-size:64px;font-weight:700;white-space:nowrap;box-shadow:0 14px 34px rgba(80,60,40,.22);transform-origin:0 100%}.답.한자{font-size:190px;padding:14px 84px;line-height:1.25}
 .배달 .답{left:380px;top:1650px;font-size:58px}.도장{position:absolute;right:86px;top:380px;z-index:6;border:10px solid #d2452f;color:#d2452f;border-radius:26px;font-size:62px;font-weight:700;line-height:1.1;padding:16px 24px;text-align:center;background:rgba(255,253,246,.88)}
 .원본{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:34px;color:#6d6a5c}.배달 .원본{text-align:right;right:60px;left:auto}
@@ -90,7 +90,7 @@ window.render=async(t)=>{const 기다=[];장.forEach((x,i)=>{const el=document.g
  const v=통(u/0.45),나=이즈((u-(L-0.22))/0.22),k=q('.카드칸'),돌=꼴==='배달'?(x.판%2?-1:1)*40*(1-v):10*(1-v)
  k.style.transform='translate('+(-1100*나)+'px,'+((꼴==='배달'?-1500:1300)*(1-v))+'px) rotate('+(돌-8*나+Math.sin(u*1.6)*0.7)+'deg)'
  q('.누구').style.opacity=이즈(u/0.2);const o=q('.톡'),w=통((u-0.4)/0.35);o.style.opacity=이즈((u-0.4)/0.2);o.style.transform='translateX(-50%) scale('+(0.6+0.4*w)+')'
- const 앞=q('.앞'),뒤=q('.뒤');let 넘=0;if(x.뒷장){넘=이즈((u-2.5)/0.45);앞.style.transform='rotateY('+(Math.min(넘,0.5)*180)+'deg)';뒤.style.transform='rotateY('+((Math.max(넘,0.5)-1)*180)+'deg)';앞.style.opacity=넘<0.5?1:0;뒤.style.opacity=넘<0.5?0:1;k.style.scale=String(1+0.17*넘);k.style.translate='0 '+(105*넘)+'px'}
+ const 두=q('.두루'),앞=q('.앞'),뒤=q('.뒤');let 넘=0;if(x.뒷장){넘=이즈((u-2.5)/0.5);const 끝=Math.max(0,두.offsetHeight-1000),첫=Math.min(끝,앞.offsetHeight-10);두.style.transform='translateY('+(-첫*넘-(끝-첫)*이즈((u-2.5-0.9)/1.2))+'px)';k.style.scale=String(1+0.17*넘);k.style.translate='0 '+(105*넘)+'px'}
  const f=q('.음식'),z=통((u-0.55)/0.45);f.style.opacity=이즈((u-0.55)/0.15)*(1-넘);f.style.transform='scale('+(0.4+0.6*z)+') translateX('+(700*나)+'px)'
  const c=q('.친구');if(c){const y=통((u-0.3)/0.45);c.style.opacity=1-넘;c.style.transform='translateY('+(700*(1-y)-Math.abs(Math.sin(u*4))*16)+'px)'}
  const a=q('.답');if(a){a.style.opacity=(u>1.15?1:0)*(1-넘);a.style.transform='scale('+통((u-1.15)/0.35)+') rotate('+(Math.sin(u*9)*1.2)+'deg)'}
