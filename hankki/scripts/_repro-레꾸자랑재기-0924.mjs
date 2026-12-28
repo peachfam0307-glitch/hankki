@@ -23,7 +23,7 @@ const 재다 = (이름, 됐나) => { console.log(`${됐나 ? '✅' : '⛔'} ${�
 재다('③ 자랑보냄이 랜덤을 brag_shared_random 으로 가른다', /종류 === '랜덤' \? 'brag_shared_random' : 'brag_shared'/.test(stats))
 for (const [n, s] of [['BragScreen', brag], ['RecipeDetail', detail]]) {
   재다(`③ ${n} 랜덤 카드 onShared = 자랑보냄('랜덤')`, /<ShareDrawCard[\s\S]{0,200}?자랑보냄\('랜덤'\)/.test(s))
-  재다(`③ ${n} 「지금 보내기」 = 자랑보냄('표지') · 이어보내기는 안 센다`, /if \(!pending\?\.이어보내기\) \{ try \{ 자랑보냄\('표지'\)/.test(s))
+  재다(`③ ${n} 「지금 보내기」 = 자랑보냄('표지')`, /onShared=\{\(\) => \{ try \{ 자랑보냄\('표지'\)/.test(s))
   // ④ 닫기
   재다(`④ ${n} 닫은 것은 «저장했어요» 앞에서 갈린다`, /res && res\.취소\) \{ try \{ 자랑창닫음\(\)[\s\S]{0,200}?res\.ok && res\.shared === false/.test(s))
   // 누름
@@ -36,7 +36,7 @@ for (const [n, s] of [['BragScreen', brag], ['RecipeDetail', detail]]) {
 // ⑤ 받은 사람
 재다('⑤ 공유 주소 = https 고정 ＋ ?from=brag', /export const 자랑주소 = 'https:\/\/peachfam0307-glitch\.github\.io\/hankki\/\?from=brag'/.test(cover))
 재다('⑤ 표지 payload 가 appUrl 대신 자랑주소', /const url = 자랑주소/.test(cover))
-재다('⑤ 랜덤 카드 세 곳이 url: 자랑주소 (표지·이어보내기·②레시피만 · 2026-10-12)', (sdc.match(/url: 자랑주소/g) || []).length === 3)
+재다('⑤ 랜덤 카드 공유 자리(한 곳)가 url: 자랑주소 (2026-12-28 한 장으로 합침)', (sdc.match(/\.share\(\{/g) || []).length === 1 && (sdc.match(/url: 자랑주소/g) || []).length === 1)
 재다('⑤ 앱이 from=brag 을 brag_arrive 로 센다', /get\('from'\) !== 'brag'\) return[\s\S]{0,200}행동보내기\('brag_arrive'\)/.test(stats))
 재다('⑤ 다시왔나() 첫머리에서 자랑타고왔나()', /if \(통계꺼짐\(\)\) return\n\s*자랑타고왔나\(\)/.test(stats))
 

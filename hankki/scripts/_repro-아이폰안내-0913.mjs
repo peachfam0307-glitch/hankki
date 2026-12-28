@@ -58,7 +58,7 @@ const timer = 읽기('src/components/TimerSheet.jsx')
 
 const sdc = 읽기('src/components/ShareDrawCard.jsx')
 잰다(/if \(앱안인가\(\)\) \{ setBusy\('공유 창을 못 열었어요/.test(sdc), '⑦ 카드: 앱이면 저장 폴백 대신 정직한 안내')
-잰다(/\{!앱안인가\(\) && <button className="press"\s*onClick=\{\(\) => \{ ready\.forEach/.test(sdc), '⑦ 카드: 「사진으로 저장할게요」는 앱 밖에서만')
+잰다(/\{!앱안인가\(\) && <button className="press"\s*onClick=\{\(\) => \{ 고른것\(ready\)\.forEach/.test(sdc), '⑦ 카드: 「사진으로 저장할게요」는 앱 밖에서만')
 
 const pantry = 읽기('src/components/PantryView.jsx')
 잰다(/\{앱안인가\(\) \? '사진에서 영수증 고르기' : '갤러리에서 영수증 고르기'\}/.test(pantry), '⑧ 냉장고: 앱이면 「사진」')
