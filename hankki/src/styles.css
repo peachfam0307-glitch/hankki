@@ -30,6 +30,8 @@
 @font-face { font-family: 'Single Day'; src: url('./assets/fonts/singleday-korean-400.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Cute Font'; src: url('./assets/fonts/cutefont-latin-400.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Cute Font'; src: url('./assets/fonts/cutefont-korean-400.woff2') format('woff2'); font-display: swap; }
+/* 🔤 새 레시피 카드 6종 제목 글꼴(2026-12-28 · 나눔스퀘어라운드 · OFL-1.1 · 창업자가 글씨 B 로) */
+@font-face { font-family: 'NanumSquareRound'; src: url('./assets/fonts/nanumsquareround-800.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Dongle'; src: url('./assets/fonts/dongle-latin-400.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Dongle'; src: url('./assets/fonts/dongle-korean-400.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Poor Story'; src: url('./assets/fonts/poorstory-latin-400.woff2') format('woff2'); font-display: swap; }
