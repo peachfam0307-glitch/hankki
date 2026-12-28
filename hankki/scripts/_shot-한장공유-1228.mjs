@@ -12,6 +12,7 @@ const PORT = +(process.env.PORT || 4397), srv = spawn('python3', ['-m', 'http.se
 const b = await chromium.launch(process.env.SMOKE_CHROMIUM ? { executablePath: process.env.SMOKE_CHROMIUM } : {})
 const 한편 = async (이름, 카드) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1, timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
+  if (process.env.ON) await ctx.clock.install({ time: new Date(process.env.ON) })
   await ctx.addInitScript({ content: SEED_COACH_SEEN })
   await ctx.addInitScript(() => {
     try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1') } catch {}
@@ -25,7 +26,7 @@ const 한편 = async (이름, 카드) => {
     const g = p.getByRole('button', { name: /^(괜찮아요|닫기|확인|나중에)$/ }); if (await g.count()) { await g.first().click().catch(() => {}); await 쉼(400) }
     await p.locator('button[aria-label="검색"]').first().click(); await 쉼(600)
     await p.locator('input[placeholder*="요리 이름"], input[placeholder*="검색어"]').first().fill(이름); await 쉼(1000)
-    await p.getByText(이름, { exact: true }).last().click({ position: { x: 6, y: 8 } }); await 쉼(1500)
+    { const 줄 = p.getByText(이름); let 눌 = 0; for (let k = (await 줄.count()) - 1; k >= 0 && !눌; k--) { const t = 줄.nth(k); if (await t.isVisible() && !(await t.innerText()).includes('검색 결과')) { await t.click({ position: { x: 6, y: 8 } }); 눌 = 1 } } if (!눌) throw new Error('레시피를 못 찾음') }; await 쉼(1500)
     await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click(); await 쉼(700)
     await p.locator('button').filter({ hasText: '랜덤 카드 뽑기' }).first().click(); await 쉼(1800)
     await p.screenshot({ path: join(OUT, `${앞}-화면.png`) })
@@ -35,6 +36,8 @@ const 한편 = async (이름, 카드) => {
     await p.getByRole('button', { name: /공유하기$/ }).last().click()
     await p.waitForFunction(() => window.__보냄.length > 0, null, { timeout: 40000 }); await 쉼(500)
     const 한 = await p.evaluate(() => window.__보냄); writeFileSync(join(OUT, `${앞}.jpg`), Buffer.from(한[0].u.split(',')[1], 'base64'))
+    // ✂️ 카드와 레시피가 갈리는 자리(0~1) — 릴스가 카드만/레시피까지 갈라 쓴다
+    const 갈 = await 틀.evaluate((e) => { const c = e.firstElementChild.firstElementChild.firstElementChild; return c.firstElementChild.offsetHeight / c.offsetHeight }); writeFileSync(join(OUT, `${앞}.txt`), String(갈))
     console.log('📸', 앞, 한.length + '번', 한[0].n + '장', 한[0].name, Math.round(한[0].u.length * .75 / 1024) + 'KB', JSON.stringify(한[0].text))
   } catch (e) { console.log('⛔', 앞, String(e.message).split('\n')[0]); process.exitCode = 1 }
   await ctx.close()
