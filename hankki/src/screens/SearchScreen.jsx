@@ -95,12 +95,16 @@ export default function SearchScreen() {
     if (테마켬) {
       const 테마 = THEMES.find((t) => t.name === w)
       if (테마) return { 제목: recipes.filter((r) => 테마에드나(r, 테마)), 재료: [] }
-      if (한식낱말.includes(w)) return { 제목: recipes.filter((r) => 한식에드나(r, w)), 재료: [] }
+      if (한식낱말.includes(w)) {
+        const 제목 = recipes.filter((r) => 한식에드나(r, w))
+        // 🥬 「김치」는 요리말이면서 «재료»다 — 재료 단추로도 놓여 있으니 재료에 든 편까지 준다
+        return { 제목, 재료: w === '김치' ? 레시피찾기(recipes, w).재료.filter((r) => !제목.includes(r)) : [] }
+      }
     }
     return 레시피찾기(recipes, w)
   }
-  const { 제목: 제목편, 재료: 재료편 } = useMemo(() => query ? 찾기(query) : { 제목: [], 재료: [] }, [query, recipes, 테마켬])   // eslint-disable-line react-hooks/exhaustive-deps
-  const 몇편 = 제목편.length + 재료편.length
+  const { 제목: 제목편, 재료: 재료편, 글자만 = [] } = useMemo(() => query ? 찾기(query) : { 제목: [], 재료: [] }, [query, recipes, 테마켬])   // eslint-disable-line react-hooks/exhaustive-deps
+  const 몇편 = 제목편.length + 재료편.length + 글자만.length
   const 비슷 = useMemo(() => query && !몇편 ? 비슷한편(recipes, query) : [], [query, 몇편, recipes])
   const [펼친수, set펼친수] = useState(한번에)
   useEffect(() => { set펼친수(한번에) }, [query])
@@ -193,6 +197,12 @@ export default function SearchScreen() {
                 {재료편.length > 펼친수 && (
                   <button className="btn-ghost press" style={{ width: '100%', marginTop: 20 }} onClick={() => set펼친수((n) => n + 한번에)}>더 보기</button>
                 )}
+              </>
+            )}
+            {글자만.length > 0 && (
+              <>
+                <div className="h-section" style={{ marginTop: 30, marginBottom: 6 }}>이름에 ‘{query}’ 글자가 있어요 <span className="t-sub" style={{ fontWeight: 500 }}>{글자만.length}</span></div>
+                <div className="grid2" style={{ paddingTop: 14, rowGap: 24 }}>{글자만.map(카드)}</div>
               </>
             )}
             {몇편 === 0 && (비슷.length > 0 ? (

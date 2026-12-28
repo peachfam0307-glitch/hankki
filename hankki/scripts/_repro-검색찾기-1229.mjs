@@ -13,6 +13,12 @@ const 굴 = 레시피찾기(a, '굴'); 칸('굴 = 굴소스 편이 안 섞인다
 for (const w of ['김치 볶음밥', '순두부 찌개', '제육 볶음', '간장 계란밥', '닭고기', '시금치', '카레', '밑반찬']) { const x = 레시피찾기(a, w); 칸(`「${w}」 빈손 아님 (${x.제목.length}＋${x.재료.length})`, x.제목.length + x.재료.length > 0) }
 칸('겹치지 않는다(제목·재료)', ['계란', '두부', '감자'].every((w) => { const x = 레시피찾기(a, w); return !x.재료.some((r) => x.제목.includes(r)) }))
 칸('두 글자는 낱말을 넘어 안 붙인다', !matchKo('떡국 수제비', '국수') && matchKo('김치볶음밥', '김치 볶음밥') && matchKo('김치볶음밥', 'ㄱㅊㅂㅇㅂ'))
+const 앞것 = (w) => { const x = 레시피찾기(a, w); return [...x.제목, ...x.재료] }
+for (const w of ['무', '파', '배', '김']) 칸(`한 글자 「${w}」 = 진짜 든 편만 앞에`, 앞것(w).length > 0 && 앞것(w).every((r) => 재료에있나(r, w)))
+칸('계란찜 = 달걀찜', 앞것('계란찜').length === 앞것('달걀찜').length && 앞것('계란찜').length >= 2)
+칸('흔한 오타', ['김치찌게', '떡볶기'].every((w) => 앞것(w).length > 0))
+칸('두 낱말', ['감자 양파', '다이어트 샐러드', '두부 김치'].every((w) => 앞것(w).length > 0))
+{ const 나쁜 = [{}, null, { title: null, ingredients: null }, { title: 'A', tags: 'x', ingredients: [null, 3, { name: '굴' }] }, { title: 'B', ingredients: '굴 300g' }]; let ok = true; for (const w of ['굴', '(', '[', '*', 'a'.repeat(3000)]) { try { 레시피찾기(나쁜, w); 비슷한편(나쁜, w) } catch { ok = false } } 칸('깨진 레시피가 있어도 안 죽는다', ok && 레시피찾기(나쁜, '굴').재료.length === 2) }
 칸('없는 말은 지어내지 않는다', 비슷한편(a, '훠궈').length === 0)
 const 화면 = readFileSync(new URL('../src/screens/SearchScreen.jsx', import.meta.url), 'utf8')
 칸('화면이 이 잣대를 쓴다', /레시피찾기\(recipes/.test(화면) && /재료에 들어 있어요/.test(화면))

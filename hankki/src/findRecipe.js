@@ -44,35 +44,54 @@ export function 재료에있나(r, 검색어) {
   const 말 = 붙여(검색어)
   if (!말 || /^[ㄱ-ㅎ]+$/.test(말)) return false        // 초성은 제목에서만
   const 말들 = [말, ...(같은말[말] || [])]
-  return 본체재료(r?.ingredients).some((줄) => 줄낱말(줄).some((묶음) =>
+  const 재료들 = Array.isArray(r?.ingredients) ? r.ingredients : [r?.ingredients].filter(Boolean)   // 옛 백업엔 글 한 덩어리인 것도 있다
+  return 본체재료(재료들.map((i) => (i && typeof i === 'object' ? i.name : i)).filter(Boolean)).some((줄) => 줄낱말(줄).some((묶음) =>
     말들.some((m) => 붙여(묶음.join('')) === m
       || 묶음.some((낱, i) => 이재료인가(낱, m) && !딴물건.test(묶음[i + 1] || '')))))
 }
 
-const 꼬리표에있나 = (r, 말) => (r?.tags || []).some((t) => 붙여(t) === 말) || 붙여(r?.category) === 말
+const 목록 = (v) => Array.isArray(v) ? v.filter((x) => x != null) : []
+const 꼬리표에있나 = (r, 말) => 목록(r?.tags).some((t) => 붙여(t) === 말) || 붙여(r?.category) === 말
+
+// ✍️ 흔한 오타 · 같은 말 두 가지 — 친 말을 «여러 벌»로 만들어 본다(김치찌게 → 김치찌개 · 계란찜 ↔ 달걀찜)
+const 오타 = [['찌게', '찌개'], ['떡볶기', '떡볶이'], ['떡뽁이', '떡볶이'], ['떡복이', '떡볶이'], ['육계장', '육개장'], ['돈까스', '돈가스'], ['스프', '수프'], ['쭈꾸미', '주꾸미'], ['쏘세지', '소시지'], ['또르띠아', '또띠아']]
+const 여러벌 = (검색어) => {
+  const 벌 = new Set([String(검색어).trim()])
+  for (const [가, 나] of [...오타, ['계란', '달걀'], ['소세지', '소시지']]) for (const s of [...벌]) { 벌.add(s.replaceAll(가, 나)); 벌.add(s.replaceAll(나, 가)) }
+  return [...벌]
+}
+const 제목에있나 = (r, 벌) => 벌.some((w) => matchKo(r?.title, w) || 꼬리표에있나(r, 붙여(w)))
+const 재료로있나 = (r, 벌) => 벌.some((w) => 재료에있나(r, w))
 
 // → { 제목: [...], 재료: [...] } — 겹치면 «제목» 쪽에만 둔다
 export function 레시피찾기(recipes = [], 검색어 = '') {
   const 말 = 붙여(검색어)
-  if (!말) return { 제목: [], 재료: [] }
+  if (!말) return { 제목: [], 재료: [], 글자만: [] }
+  const 통째 = 여러벌(검색어)
+  const 낱말들 = String(검색어).trim().split(/\s+/)
+  const 낱말벌 = 낱말들.length > 1 && 낱말들.length <= 5 ? 낱말들.map(여러벌) : null
   const 제목 = [], 재료 = []
   for (const r of recipes) {
-    if (matchKo(r?.title, 검색어) || 꼬리표에있나(r, 말)) 제목.push(r)
-    else if (재료에있나(r, 검색어)) 재료.push(r)
+    if (!r) continue
+    if (제목에있나(r, 통째)) 제목.push(r)
+    else if (재료로있나(r, 통째)) 재료.push(r)
+    // 🧩 「참치 김치찌개」·「감자 양파」 = 낱말이 «모두» 든 편
+    else if (낱말벌?.every((벌) => 제목에있나(r, 벌))) 제목.push(r)
+    else if (낱말벌?.every((벌) => 제목에있나(r, 벌) || 재료로있나(r, 벌))) 재료.push(r)
   }
-  return { 제목, 재료 }
+  // 무·파·배·김 — 한 글자는 제목 속 딴말(오징어«무»침 · «파»스타)이 많다 → 그 재료가 «진짜» 든 편이 먼저, 글자만 겹친 편은 맨 아래 칸(글자만)
+  if (말.length === 1) { const 진짜 = new Set(제목.filter((r) => 재료에있나(r, 말))); if (진짜.size + 재료.length) return { 제목: 제목.filter((r) => 진짜.has(r)), 재료, 글자만: 제목.filter((r) => !진짜.has(r)) } }
+  return { 제목, 재료, 글자만: [] }
 }
 
-// 하나도 없을 때 — 친 말의 «낱말»이나 끝 요리말(찌개·볶음…)이 같은 편을 대신 보여 준다. 없으면 빈 목록(지어내지 않는다)
-const 요리말 = ['볶음밥', '덮밥', '비빔밥', '김밥', '국수', '파스타', '샐러드', '떡볶이', '찌개', '전골', '볶음', '조림', '무침', '나물', '구이', '튀김', '찜', '탕', '국', '죽', '전']
+// 하나도 없을 때 — 친 말의 앞·뒤를 줄여 가며 제목이 닮은 편을 대신 보여 준다. 없으면 빈 목록(지어내지 않는다)
 export function 비슷한편(recipes = [], 검색어 = '', 몇 = 6) {
-  const 낱말들 = String(검색어).trim().split(/\s+/).filter((w) => w.length >= 2)
-  const 끝 = 요리말.find((w) => 붙여(검색어).endsWith(w))
-  const 말들 = [...(낱말들.length > 1 ? 낱말들 : []), ...(끝 ? [끝] : [])]
+  const 낱말들 = String(검색어).trim().split(/\s+/).filter((w) => w.length >= 2 && w.length <= 20)
+  const 말들 = [...(낱말들.length > 1 ? 낱말들 : [])]
+  for (const w of 낱말들) for (let n = w.length - 1; n >= Math.max(2, Math.ceil(w.length / 2)); n--) 말들.push(w.slice(0, n), w.slice(-n))
   const 본 = new Set(), 담 = []
   for (const w of 말들) for (const r of recipes) {
-    const t = 붙여(r?.title)
-    if (본.has(r) || !(w.length === 1 ? t.endsWith(w) : t.includes(w))) continue
+    if (!r || 본.has(r) || !붙여(r.title).includes(w.toLowerCase())) continue
     본.add(r); 담.push(r)
     if (담.length >= 몇) return 담
   }
