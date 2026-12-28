@@ -10,7 +10,7 @@ const { SEED_COACH_SEEN } = await import('../src/coach.js')
 const PORT = 4379, srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', 'dist'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 900))
 const b = await chromium.launch(process.env.SMOKE_CHROMIUM ? { executablePath: process.env.SMOKE_CHROMIUM } : {})
-const 누구 = (s) => /\/ka_/.test(s) ? '카롱' : /\/xb_/.test(s) ? '뾰미' : /\/fr_/.test(s) ? '함께' : /\/kb_/.test(s) ? '꼬비' : /\/pjs?_/.test(s) ? '펭펭' : /\/(gom|gc|gn|gp)_/.test(s) ? '꼬르곰' : /\/duo/.test(s) ? '콤비' : /\/scene_/.test(s) ? '장면' : null
+const 누구 = (s) => /\/win_/.test(s) ? '겨울' + /win_([a-z]+)/.exec(s)[1] : /\/ka_/.test(s) ? '카롱' : /\/xb_/.test(s) ? '뾰미' : /\/fr_/.test(s) ? '함께' : /\/kb_/.test(s) ? '꼬비' : /\/pjs?_/.test(s) ? '펭펭' : /\/(gom|gc|gn|gp)_/.test(s) ? '꼬르곰' : /\/duo/.test(s) ? '콤비' : /\/scene_/.test(s) ? '장면' : null
 const 한장 = async (스킨) => {
   const ctx = await b.newContext({ viewport: { width: 411, height: 1000 }, deviceScaleFactor: 2, timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
   await ctx.clock.install({ time: new Date(process.env.ON || '2027-03-10T18:00:00+09:00') })

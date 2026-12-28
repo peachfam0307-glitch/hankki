@@ -27,7 +27,8 @@ const 한편 = async (i, 이름, 스킨, 친구) => {   // ⭐ 편마다 새 창
     const g = p.getByRole('button', { name: /^(괜찮아요|닫기|확인|나중에)$/ }); if (await g.count()) { await g.first().click().catch(() => {}); await 쉼(500) }
     await p.locator('button[aria-label="검색"]').first().click(); await 쉼(700)
     await p.locator('input[placeholder*="요리 이름"], input[placeholder*="검색어"]').first().fill(이름); await 쉼(1200)
-    await p.getByText(이름, { exact: true }).last().click(); await 쉼(1500)
+    // 창업자 편은 제목 옆에 꼬르곰 뱃지가 붙는다 → 글자가 «보이는» 것 중 마지막을 누른다
+    { const 줄 = p.getByText(이름); let 눌 = 0; for (let k = (await 줄.count()) - 1; k >= 0 && !눌; k--) { const t = 줄.nth(k); if (await t.isVisible() && !(await t.innerText()).includes('검색 결과')) { await t.click({ position: { x: 6, y: 8 } }); 눌 = 1 } } if (!눌) throw new Error('레시피를 못 찾음') } await 쉼(1500)
     await p.getByRole('button', { name: '친구와 레시피 공유하기' }).first().click(); await 쉼(600)
     await p.getByText('랜덤 카드 뽑기').first().click(); await 쉼(2200); await p.evaluate(() => document.fonts.ready)
     const 칸 = p.getByRole('button', { name: '① 카드' }).locator('xpath=../preceding-sibling::div[1]')

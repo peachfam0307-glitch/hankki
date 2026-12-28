@@ -23,6 +23,6 @@ await p.getByText('10분 쌀수제비', { exact: true }).last().click(); await �
 const 공유 = p.getByRole('button', { name: '친구와 레시피 공유하기' }).first(); await 찍('1', 공유); await 공유.click(); await 쉼(700)
 const 뽑 = p.locator('button').filter({ hasText: '랜덤 카드 뽑기' }).first(); await 찍('2', 뽑); await 뽑.click(); await 쉼(1800)
 const 다시 = p.getByRole('button', { name: /다시 뽑기/ }).first(), 칸 = p.getByRole('button', { name: '① 카드' }).locator('xpath=../preceding-sibling::div[1]')
-for (let i = 0; i < 80 && !(await 칸.evaluate((el) => [...el.querySelectorAll('img')].some((x) => x.src.includes('kb_03')))); i++) { await 다시.click(); await 쉼(60) }
+for (let i = 0; i < 250 && !(await 칸.evaluate((el, c) => [...el.querySelectorAll('img')].some((x) => x.src.includes(c)), process.env.CUT || 'win_kkobi')); i++) { await 다시.click(); await 쉼(60) }
 await 쉼(900); await 찍('3', p.getByRole('button', { name: /공유|보내기/ }).filter({ hasNotText: '레시피도' }).last())
 writeFileSync(join(OUT, '누를곳.json'), JSON.stringify(곳)); await b.close(); srv.kill()

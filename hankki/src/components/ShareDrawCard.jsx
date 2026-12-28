@@ -194,7 +194,12 @@ const pengPool = () => [...PENG, ...notHw(seasonCuts('peng'))]
 const duoPool = () => [...DUO, ...notHw(seasonCuts('duo'))]
 // 👥 [창업자 2026-12-28 「기본카드에 캐릭터가 애들도 골고루들어가면 좋겠다는 뜻이었어」] 카롱·뾰미·꼬비 = 평상복 단독컷 → 기본 카드에 다섯이 고르게
 //    sharepool/ 에 `ka_`(카롱)·`xb_`(뾰미 · 꼬리 큰 확정판)·`kb_`(꼬비)·`fr_`(셋·넷이 함께 웃긴 컷) 로 넣기만 하면 저절로 찬다(폴더가 곧 목록)
-const 친구들 = () => [pickPool(/^ka_/), pickPool(/^xb_/), pickPool(/^kb_/), pickPool(/^fr_/)].filter((a) => a.length)
+const 친구들 = () => [[pickPool(/^ka_/), 철옷(['karong'])], [pickPool(/^xb_/), 철옷(['ppyomi'])], [pickPool(/^kb_/), 철옷(['kkobi'])], [pickPool(/^fr_/), 철옷(['duo', 'all'])]]
+// 🧣 [창업자 2026-12-28 「애들 옷 겨울 옷입힌거 좀 뽑아줄래」·「2+1 3+1도 뽑아줘 전체도 좋고」] 겨울옷 28컷 — 겨울(12~2월)에만 기본 카드에 나온다
+//    sharepool/ 에 `win_gom_`·`win_peng_`·`win_karong_`·`win_ppyomi_`·`win_kkobi_`·`win_duo_`(함께)·`win_all_`(다섯) 로 넣으면 저절로 찬다
+//    🍂 [창업자 2026-12-28 「계절별로 뽑아서 카드에 넣는걸로 하자」] 철마다 앞글자만 바꿔 넣으면 저절로 갈아입는다 — 봄 spr_ · 여름 sum_ · 가을 aut_ · 겨울 win_
+const 철앞글자 = { spring: 'spr', summer: 'sum', autumn: 'aut', winter: 'win' }
+const 철옷 = (누구) => { const 앞 = `${철앞글자[seasonsNow()[0]]}_`; return ENTRIES.filter((e) => e.name.startsWith(앞) && 누구.some((k) => e.name.startsWith(`${앞}${k}_`))) }
 // 여름 스킨은 **여름 컷만** — 요리 컷이 섞이면 바다·물결 배경에 여름 느낌이 죽는다.
 const summerOnly = (re) => {
   const hit = ENTRIES.filter((e) => re.test(e.name) && SUMMER.test(e.name))
@@ -282,7 +287,9 @@ function drawState(첫판 = false) {
   const 씬 = scenesNow()   // 🏖 여름 씬은 여름에만 (위 `scenesNow` 주석 참고)
   const 기본인가 = ['warm', 'panel', 'pola', 'mag', 'arch', 'night', 'receipt', 'news', 'comic', 'board', 'award', 'game'].includes(key)
   // 👥 기본 카드 = 먼저 «누구»를 고르고(다섯 고르게 · 아치·밤은 콤비까지 여섯) 그다음 그 친구의 컷을 뽑는다 — 컷 수가 많은 친구가 더 나오지 않게
-  const 누구 = [g, p, ...친구들(), ...((key === 'arch' || key === 'night') ? [d] : [])].filter((a) => a.length)
+  //    🧣 고른 친구의 «그 철 옷» 컷이 60%(그 철 그림이 없으면 평상복만) — 평상복도 섞여서 새 컷이 묻히지 않는다
+  const 누구 = [[g, 철옷(['gom'])], [p, 철옷(['peng'])], ...친구들(), ...((key === 'arch' || key === 'night') ? [[d, []]] : [])]
+    .map(([평소, 철]) => (철.length && (!평소.length || Math.random() < 0.6) ? 철 : 평소)).filter((a) => a.length)
   const cat = key === 'pola' && 씬.length && r < 0.3 ? 씬     // 폴라로이드 씬엔 곰·펭만 있어 65% → 30%
     : 기본인가 ? rnd(누구)
     : key === 'pola' && 씬.length && r < 0.65 ? 씬     // 폴라로이드는 씬 사진 위주
@@ -695,7 +702,7 @@ function Card({ char, no, title, tags, cover, recipe, skin }) {
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 360, zIndex: 5, pointerEvents: 'none', background: `linear-gradient(180deg, rgba(${rgb},0) 0%, rgba(${rgb},.62) 38%, rgba(${rgb},.93) 78%, rgba(${rgb},.97) 100%)` }} />
   )
   // 🦎 [창업자 2026-12-28 「꼬비는 조금 작게 넣어줘. 원래 작은애니까」] 혼자 나오는 꼬비만 0.82배(「모든경우에」) — 발 자리는 그대로(아래 가운데 기준)
-  const 꼬비작게 = /^(kb_|nyb_kkobi)/.test(char.name || char.key || '') ? { transformOrigin: '50% 100%' } : null
+  const 꼬비작게 = /^(kb_|nyb_kkobi|(win|spr|sum|aut)_kkobi)/.test(char.name || char.key || '') ? { transformOrigin: '50% 100%' } : null
   const hero = (st) => <img src={char.url} alt="" crossOrigin="anonymous" style={{ position: 'absolute', maxWidth: 'none', objectFit: 'contain', zIndex: 7, ...st, ...(꼬비작게 ? { ...꼬비작게, transform: `${st.transform || ''} scale(.82)`.trim() } : {}) }} />
   const shell = (bg, kids) => <div style={{ width: 1080, height: 1350, fontFamily: 'GowunDodum, sans-serif', position: 'relative', overflow: 'hidden', background: bg }}>{kids}</div>
 
