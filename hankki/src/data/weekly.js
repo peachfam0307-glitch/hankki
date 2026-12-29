@@ -255,26 +255,26 @@ export const WEEKLY = [
   {
     // 🌿 창업자 2026-12-02 「좋아」(1월 = 매생이·대구·톳·더덕 추천) · 「매생이전, 매생이죽, 매생이된장국, 매생이 굴국 넣자」→「된장국은 좀 별로네 무침으로」·「영칼로리로 가자」 (문구 = 클로드 초안)
     from: '2027-01-04', title: '매생이', kicker: '이번 주 재료',
-    why: '매생이는 한겨울 잠깐만 나요. 끓이고 부치고 쑤고 무치는 네 가지로.',
+    why: '매생이는 한겨울에만 잠깐 나와요. 굴국, 전, 죽, 무침으로 만들어 보세요.',
     ids: ['basic-maesaengi-gulguk-kds', 'basic-maesaengi-jeon-0cal', 'basic-maesaengi-juk-kds', 'basic-maesaengi-muchim-yir'],
   },
   {
     // 🌊 창업자 2026-12-19 「11일에 다른 레시피로 채우자」 → 미역(1월 제철 달력) · 「미역레시피를 하나 찾아서」 → 물미역무침 새 편 (문구 = 클로드 초안)
     from: '2027-01-11', title: '미역', kicker: '이번 주 재료',
-    why: '미역은 한겨울이 제철이에요. 끓이고 볶고 무치고 샐러드로 먹는 네 가지로.',
+    why: '미역은 한겨울이 제철이에요. 미역국, 줄기볶음, 샐러드, 무침으로 만들어 보세요.',
     ids: ['basic-miyeokguk', 'basic-miyeokjulgi-bokkeum', 'basic-munueo-oi-naengchae', 'basic-mulmiyeok-muchim-kds'],
   },
   {
     // 🌊 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」·「톳으로 더 찾아도 좋고」 (문구 = 클로드 초안)
     from: '2027-01-18', title: '톳', kicker: '이번 주 재료',
     // ✂️ 창업자 2026-12-15 「톳은 2개만 넣자」·「톳밥1 무침1」 → 톳두부무침(그림 5판 실패)·바지락 톳밥 뺌
-    why: '톳은 겨울에서 봄 사이가 제철이에요. 오독오독 무치고 밥에도 지어 보는 두 가지로.',
+    why: '톳은 겨울부터 봄까지 맛있어요. 오독오독한 무침이랑 톳밥으로 만들어 보세요.',
     ids: ['basic-tot-namul-muchim-biryong', 'basic-tot-bap-0cal'],
   },
   {
     // 🌿 창업자 2026-12-14 「톳 더덕은 유튜브에서 네가 찾아서 넣고」 (문구 = 클로드 초안)
     from: '2027-01-25', title: '더덕', kicker: '이번 주 재료',
-    why: '향긋한 더덕을 굽고, 볶고, 찧어서 무치는 네 가지로.',
+    why: '더덕 향이 참 좋을 때예요. 새콤달콤한 무침이랑 구이로 만들어 보세요.',
     ids: ['basic-deodeok-muchim-tooktak', 'basic-deodeok-muchim-biryong', 'basic-deodeok-muchim-kimsunyoung', 'basic-deodeok-muchim-gui-aato'],
   },
   // 📋 다음에 채울 곳 = **2027-01-11 부터** (창업자 「좋아」 = 1/11 대구 · 1/18 톳 · 1/25 더덕).
