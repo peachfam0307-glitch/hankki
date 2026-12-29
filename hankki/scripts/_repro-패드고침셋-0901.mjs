@@ -59,11 +59,14 @@ async function 새창(v) {
   await p.waitForTimeout(2200)
   for (let i = 0; i < 3; i++) { if (!(await p.locator('.sheet-mask').count())) break; await p.keyboard.press('Escape'); await p.waitForTimeout(350) }
   await p.locator('.nav-item', { hasText: '레시피' }).first().click()
+  // ⏳ 시계가 아니라 «화면에 뜬 것»을 기다린다 — 검사가 몰리면 늦게 떠서 헛걸렸다(2026-12-29)
+  await p.waitForFunction(() => /모아보기/.test(document.body.innerText) && document.querySelector('.grid-card'), null, { timeout: 20000 }).catch(() => {})
   await p.waitForTimeout(900)
   await p.evaluate(() => {
     const c = [...document.querySelectorAll('button, a')].find((x) => x.querySelector('img') && (x.innerText || '').trim().length > 1)
     c?.click()
   })
+  await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /요리모드 시작/.test((x.innerText || '').trim())), null, { timeout: 20000 }).catch(() => {})
   await p.waitForTimeout(1100)
   return { ctx, p }
 }
