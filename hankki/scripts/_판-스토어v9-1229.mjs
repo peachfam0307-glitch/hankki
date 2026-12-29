@@ -18,7 +18,7 @@
 // 실행: cd /home/user/hankki/hankki && SMOKE_CHROMIUM=/opt/pw-browsers/chromium node scripts/_판-스토어v8-0906.mjs
 import './_fresh.mjs'
 import { chromium } from 'playwright'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
@@ -276,6 +276,7 @@ const 이름들 = []
 for (const [이름0, 만들기] of Object.entries(장들)) {
   if (process.env.ONLY && !process.env.ONLY.split(',').some((k) => 이름0.includes(k))) continue
   const 이름 = 접두 ? 이름0.replace(/^v[89]-/, 접두) : 이름0
+  if (process.env.HTML_DUMP) { writeFileSync(join(process.env.HTML_DUMP, 이름0 + '.html'), `<!doctype html><meta charset="utf-8">${만들기()}`); continue } // 🎬 릴스가 이 그림들을 그대로 움직인다(문서 저장소 design/promo/스토어그림릴스-2612)
   await p.setContent(`<!doctype html><meta charset="utf-8">${만들기()}`)
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(350)
@@ -284,6 +285,7 @@ for (const [이름0, 만들기] of Object.entries(장들)) {
 }
 await br.close()
 // 🔎 검수판 — 8장을 한눈에(규칙 21). sharp 가 없어 Pillow. 애플 갈래는 먼저 정확 픽셀로 맞추고 RGB 로 굳힌다.
+if (process.env.HTML_DUMP) process.exit(0)
 const 검수판이름 = 접두 ? `${접두}검수판` : 'v8-검수판'
 execFileSync('python3', ['-c', `from PIL import Image
 fs=${JSON.stringify(이름들)}
