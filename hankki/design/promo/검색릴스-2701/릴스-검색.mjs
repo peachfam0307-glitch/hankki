@@ -43,6 +43,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}.그림{position:abs
 .기{position:absolute;width:640px;height:520px}.친{position:absolute;left:0;bottom:0;height:520px}.접{position:absolute;right:0;top:40px;width:270px;background:#fff;border-radius:34px;padding:14px 14px 12px;box-shadow:0 16px 36px rgba(50,70,90,.28);text-align:center;box-sizing:border-box}.접 img{width:100%;border-radius:24px;display:block}.접 b{font-size:42px;line-height:1.5}
 .다{position:absolute;left:50%;top:640px;width:940px}
 .알약{position:absolute;left:50%;top:1540px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;background:#fff;border-radius:999px;padding:24px 52px 24px 24px;box-shadow:0 12px 40px rgba(50,70,90,.24);white-space:nowrap}.알약 img{width:124px;height:124px;border-radius:28px}.알약 span{font-size:44px;font-weight:700;color:#2f4238;line-height:1.35}
+#훅 .말{top:270px}
 </style></head><body>${장.map((x) => `<section id="${x.k}">${몸[x.k]}</section>`).join('')}<canvas id="눈" width="1080" height="1920"></canvas><script>${이즈JS}
 const 장=${JSON.stringify(장)},훅수=${훅수},곳=${JSON.stringify(곳)},집=(k)=>document.getElementById(k),눈칸=['기','상','끝']
 const 통=(v)=>v<=0?0:v>=1?1:1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2)

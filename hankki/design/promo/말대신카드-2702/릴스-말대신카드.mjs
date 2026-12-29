@@ -63,6 +63,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}
 .끝{background:#f4f6f1}.끝말{position:absolute;top:640px;left:0;right:0;text-align:center;color:#4a3a2a}.끝말 p{margin:0;font-size:64px}.끝말 .큰{font-size:104px;font-weight:700;margin-top:14px}
 .알약{position:absolute;left:50%;top:1140px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;background:#fff;border-radius:999px;padding:22px 46px 22px 22px;box-shadow:0 12px 40px rgba(80,50,20,.15);white-space:nowrap}
 .알약 img{width:110px;height:110px;border-radius:26px}.알약 span{font-size:38px;color:#4a3a2a;line-height:1.35}
+#c0 .말{top:270px}
 </style></head><body>${장면html}<script>${이즈JS}
 const 장=${JSON.stringify(장.map(({ s, e, 훅, 물음, 끝, 뒷장, 보내기 }) => ({ s, e, 훅, 물음, 끝, 뒷장: !!뒷장, 보내기 })))}
 const 통=(v)=>v<=0?0:v>=1?1:1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2)

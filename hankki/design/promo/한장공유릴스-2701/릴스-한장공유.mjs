@@ -44,6 +44,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}.그림{position:abs
 .장{position:absolute;left:150px;top:470px;width:780px;height:1290px;overflow:hidden;border-radius:36px;box-shadow:0 30px 70px rgba(50,70,90,.36)}.장 img{width:100%;display:block}
 .다{position:absolute;left:50%;top:560px;width:900px}
 .알약{position:absolute;left:50%;top:1540px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;background:#fff;border-radius:999px;padding:24px 52px 24px 24px;box-shadow:0 12px 40px rgba(50,70,90,.24);white-space:nowrap}.알약 img{width:124px;height:124px;border-radius:28px}.알약 span{font-size:44px;font-weight:700;color:#2f4238;line-height:1.35}
+#훅 .말{top:270px}#훅 .물{top:600px}#훅 .수{top:730px}
 </style></head><body>${장.map((x) => `<section id="${x.k}">${몸[x.k]}</section>`).join('')}<canvas id="눈" width="1080" height="1920"></canvas><script>${이즈JS}
 const 장=${JSON.stringify(장)},훅수=${훅수},곳셋=${JSON.stringify(곳셋)},집=(k)=>document.getElementById(k)
 const 통=(v)=>v<=0?0:v>=1?1:1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2)

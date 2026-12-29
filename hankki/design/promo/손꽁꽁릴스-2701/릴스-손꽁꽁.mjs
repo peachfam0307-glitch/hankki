@@ -49,7 +49,7 @@ section{position:absolute;inset:0;opacity:0;overflow:hidden}
 .말{position:absolute;left:0;right:0;text-align:center;color:#3f4a38}
 .말.위{top:150px}.말 p{margin:0;font-size:56px;line-height:1.45;text-shadow:0 0 18px #ffffff,0 0 30px #ffffff}
 .말 .큰{font-size:82px;font-weight:700}
-#c0 .말.위{top:120px}#c0 .말 p{font-size:84px;white-space:nowrap}#c0 .말 .큰{font-size:132px}
+#c0 .말.위{top:270px}#c0 .말 p{font-size:84px;white-space:nowrap}#c0 .말 .큰{font-size:132px}
 .풍선{position:absolute;padding:22px 34px;border-radius:40px;font-size:50px;font-weight:700;color:#4a3a2a;white-space:nowrap;box-shadow:0 8px 24px rgba(80,50,20,.18);opacity:0;transform-origin:50% 100%}
 .풍선.곰{background:#fff8e8;border:4px solid #e9b46a}.풍선.펭{background:#eef4fb;border:4px solid #8fa9c8}
 .풍선.큼{font-size:92px;padding:26px 50px}

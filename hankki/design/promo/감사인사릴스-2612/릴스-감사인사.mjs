@@ -14,7 +14,7 @@ const 한마디 = [['nyb_peng_bok', '바쁜 날에도'], ['nyb_ppyomi', '귀찮�
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${글꼴}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#13264f;font-family:'Gowun Batang',serif}
 #바{position:absolute;inset:0;width:1080px;height:1920px}#눈{position:absolute;inset:0;z-index:15}
-.말{position:absolute;left:0;right:0;top:230px;text-align:center;z-index:20;color:#fffaf0;opacity:0}.말 p{margin:0;font-size:82px;line-height:1.4;white-space:nowrap;text-shadow:0 4px 18px rgba(8,18,46,.75)}.말 .큰{font-size:120px;font-weight:700;color:#ffe9b0}
+.말{position:absolute;left:0;right:0;top:280px;text-align:center;z-index:20;color:#fffaf0;opacity:0}.말 p{margin:0;font-size:82px;line-height:1.4;white-space:nowrap;text-shadow:0 4px 18px rgba(8,18,46,.75)}.말 .큰{font-size:120px;font-weight:700;color:#ffe9b0}
 #그늘{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(rgba(14,30,74,.92) 45%,rgba(14,30,74,0));opacity:0;z-index:16}#한{position:absolute;inset:0;opacity:0;z-index:10}#한 .흐{position:absolute;left:-410px;top:-60px;width:1900px;filter:blur(7px) brightness(.74)}
 .명{position:absolute;inset:0;opacity:0}.명 img{position:absolute;left:50%;top:880px;height:660px;filter:drop-shadow(0 18px 26px rgba(6,14,40,.5))}.풍{position:absolute;left:50%;top:560px;background:#fffdf6;color:#33406a;border-radius:70px;padding:34px 74px;font-size:96px;font-weight:700;white-space:nowrap;box-shadow:0 16px 40px rgba(6,14,40,.4)}
 .셋 img{top:1080px;height:400px}
