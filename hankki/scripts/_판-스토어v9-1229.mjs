@@ -46,7 +46,8 @@ const 캐러셀 = !!process.env.CAROUSEL
 //    · 1~10장 · JPEG/PNG · ⛔알파 채널 금지 → 마지막에 RGB 로 굳힌다.
 //    그리는 법 = 1080 폭 CSS 를 그대로 두고 «키»만 바꾼 뒤(아이폰 2346 · 아이패드 1440) 2배로 찍고 Pillow 로 정확한 픽셀에 맞춘다(비율이 같아서 찌그러지지 않는다).
 const 아이폰 = process.env.IOS === '1'
-const 아이패드 = process.env.IPAD === '1'
+const 인스타 = process.env.INSTA === '1' // 📷 인스타 여러 장(3:4 · 1080×1440) = 아이패드 짜임 그대로 ＋ 끝 장에 두 가게
+const 아이패드 = process.env.IPAD === '1' || 인스타
 const 캔버스높이 = 캐러셀 ? 1350 : 아이폰 ? 2346 : 아이패드 ? 1440 : 1920
 const 아이폰CSS = 아이폰 ? `
 body{height:2346px}
@@ -55,7 +56,9 @@ body{height:2346px}
 .front img{height:100%} /* 📮 [09-08 창업자] *"아이폰 아래가 많이 남네?"* — 그림에 높이 100% 가 없어 틀보다 «먼저» 끝나고 틀 바탕색이 남았다(안드로이드 1920 캔버스에선 그림이 더 길어 안 보이던 구멍) → cover 로 틀을 꽉 채운다 */
 .back{top:720px;width:430px;height:780px}
 .duo{top:840px!important}
-.steps{top:1820px;gap:30px}
+.steps{top:1880px;gap:22px}
+.step{background:#fffdf8;border-radius:999px;padding:12px 38px 12px 12px;box-shadow:0 12px 28px rgba(74,79,54,.18);align-self:flex-start}.step img,.step .dot{box-shadow:none}
+.sp{z-index:2}
 ` : ''
 // 아이패드(3:4)는 캐러셀(4:5)보다 조금 더 «넓적»하다 — 캐러셀 값을 물려받고 키만 90px 늘린다
 const 아이패드CSS = 아이패드 ? `
@@ -66,7 +69,7 @@ body{height:1440px}
 .back{top:440px;width:350px;height:640px}
 .steps{top:1110px;gap:16px}.step img,.step .dot{width:80px;height:80px}.step b{font-size:29px}.step small{font-size:22px}
 .duo{top:490px!important}
-.sp{transform:scale(.85)}
+.sp{transform:scale(.85);z-index:2}
 .card{top:400px!important;padding:34px 40px!important}.card p{font-size:31px!important;line-height:1.55!important}.card hr{margin:20px 0!important}
 .pill{bottom:170px!important;font-size:30px!important;padding:14px 32px!important}.end{bottom:48px!important;font-size:42px!important}
 ` : ''
@@ -112,7 +115,7 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:'J
 `
 const 공통 = 공통0 + 캐러셀CSS + 아이폰CSS + 아이패드CSS
 const 별 = (x, y, s, o = 1, c = '#f2c86a') => `<svg class="sp" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;opacity:${o}" viewBox="0 0 48 48"><path d="M24 2C25.6 16 32 22.4 46 24 32 25.6 25.6 32 24 46 22.4 32 16 25.6 2 24 16 22.4 22.4 16 24 2Z" fill="${c}"/></svg>`
-const 샤랄라 = () => 별(700, 96, 74) + 별(790, 190, 40, .8, '#fff3d6') + 별(380, 560, 52, .9) + 별(440, 640, 28, .7, '#fff3d6') + 별(1000, 520, 62) + 별(950, 600, 30, .75, '#fff3d6') + 별(300, 1180, 44, .85) + 별(360, 1250, 24, .7, '#fff3d6')
+const 샤랄라 = () => (아이폰 || 아이패드) ? 별(700, 96, 74) + 별(790, 190, 40, .8, '#fff3d6') + 별(1000, 아이폰 ? 560 : 370, 62) : 별(700, 96, 74) + 별(790, 190, 40, .8, '#fff3d6') + 별(380, 560, 52, .9) + 별(440, 640, 28, .7, '#fff3d6') + 별(1000, 520, 62) + 별(950, 600, 30, .75, '#fff3d6') + 별(300, 1180, 44, .85) + 별(360, 1250, 24, .7, '#fff3d6')
 const 머리 = (h, s) => `<div class="wrap"><div class="hh">${h}</div><div class="ss">${s}</div></div><div class="rule"></div>`
 const 포인트 = (rows) => `<div class="steps">${rows.map(([e, b, s]) => `<div class="step"><div class="dot">${e}</div><div><b>${b}</b>${s ? `<small>${s}</small>` : ''}</div></div>`).join('')}</div>`
 
@@ -120,7 +123,7 @@ const 포인트 = (rows) => `<div class="steps">${rows.map(([e, b, s]) => `<div 
 //    안드로이드의 i-공유.png 는 점 세 개 모양이라 아이폰과 다르다 → 아이폰 것은 iOS 글리프를 그대로 그린다(파란 □↑).
 const iOS공유단추 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#fff"/><g fill="none" stroke="#3478F6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M48 22v36"/><path d="M34 36l14-14 14 14"/><path d="M36 46h-6a4 4 0 0 0-4 4v22a4 4 0 0 0 4 4h36a4 4 0 0 0 4-4V50a4 4 0 0 0-4-4h-6"/></g></svg>`)
 // 01 캡처하는 법 — 8/28 확정 장면 ㉢(인스타 › 한끼 ＋ 단계) 을 D 짜임으로
-const 장01 = () => `<style>${공통}</style>
+const 장01 = () => `<style>${공통}${아이폰 ? '.front{width:720px;right:-20px}.front img{object-position:left top}.back{left:30px;width:400px;height:690px}.back img{height:850px;object-position:left top}' : ''}</style>
 ${머리('캡처 한 장이면<br>레시피가 정리돼요', '보다가 캡처 · 재료도 순서도 알아서')}${샤랄라()}
 <div class="back"><img src="${b64(join(안내원본, '인스타-공유동그라미.png'))}"></div>
 <div class="front"><img src="${앱('21-상세-재료순서')}"></div>
@@ -174,7 +177,7 @@ ${아이폰 ? '.wrap{padding-top:140px}.hh{font-size:96px}.rule{top:400px}.duo{t
 .pill{position:absolute;left:64px;bottom:214px;z-index:3;background:${올리브};color:#fff8ec;border-radius:999px;padding:20px 44px;font-size:36px;font-family:'Jua';white-space:nowrap}
 .end{position:absolute;left:64px;right:64px;bottom:62px;z-index:3;text-align:left;font-family:'Jua';color:${올리브};font-size:50px;line-height:1.42;letter-spacing:-0.02em}
 </style>
-${머리('꼬르곰은 저예요', '펭펭은 제 사춘기 딸이고요')}${별(640, 90, 60)}${별(720, 170, 32, .8, '#fff3d6')}${별(130, 480, 44, .9)}
+${머리('꼬르곰은 저예요', '펭펭은 제 사춘기 딸이고요')}${별(640, 90, 60)}${별(720, 170, 32, .8, '#fff3d6')}
 <img class="duo" src="${스티커('duos_06')}">
 <div class="card">
   <p>저장만 해둔 레시피 캡처가 수백 장.<br>정작 해먹고 싶을 땐 못 찾았어요.<br><span class="go">그래서 한끼를 만들었어요.</span></p>
@@ -183,7 +186,7 @@ ${머리('꼬르곰은 저예요', '펭펭은 제 사춘기 딸이고요')}${별
   <hr>
   <p>제가 엄마의 밥상을 기억하듯<br>저희 아이도 언젠가 오늘의 한 끼를<br><span class="go">기억했으면 좋겠어요.</span></p>
 </div>
-<div class="pill">18년차 주부가 만든 앱</div>
+${인스타 ? `<div style="position:absolute;z-index:4;left:64px;right:64px;top:1020px;display:flex;align-items:center;gap:26px;background:#fffdf8;border-radius:999px;padding:16px 40px 16px 18px;box-shadow:0 12px 28px rgba(74,79,54,.16);font-family:'Jua';color:${올리브}"><img src="${b64(join(안내원본, 'i-한끼.png'))}" style="width:104px;border-radius:50%"><div style="font-size:40px;line-height:1.35">App Store · Google Play 에서<br><span style="color:#c2703a">「한끼 레시피북」 검색</span></div></div>` : ''}<div class="pill">18년차 주부가 만든 앱</div>
 <div class="end">오늘도 한 끼 해냈다면,<br>한끼에서 만나요</div>`
 
 // 🆕 01 매주 새 레시피 — 월·수·금 접시 셋(실제로 그 요일에 열린 편) ＋ 전골 둘러앉은 친구들 ＋ 폰 위 꼬비
@@ -195,8 +198,8 @@ const 장매주 = () => `<style>${공통}
 .front{top:545px;height:1400px;width:660px;right:-14px}
 .떼{position:absolute;z-index:8;left:20px;bottom:40px;width:500px;filter:drop-shadow(0 14px 24px rgba(74,79,54,.22))}
 .꼬{position:absolute;z-index:9;right:96px;top:436px;width:150px;filter:drop-shadow(0 8px 14px rgba(74,79,54,.2))}
-${아이폰 ? '.front{top:600px;height:1640px;width:690px}.떼{width:800px;bottom:60px}.꼬{top:484px;width:160px}' : ''}${아이패드 ? '.front{top:350px;height:1090px;width:600px}.떼{width:520px;bottom:20px}.꼬{top:262px;width:120px}' : ''}</style>
-${머리('매주 새 레시피가<br>열려요', '월 · 수 · 금마다 새로 · 지금 300개 넘게')}${별(640, 210, 60)}${별(980, 300, 46, .9)}${별(330, 1200, 40, .8)}
+${아이폰 ? '.front{top:600px;height:1640px;width:690px}.떼{width:590px;bottom:60px}.꼬{top:484px;width:160px}' : ''}${아이패드 ? '.front{top:350px;height:1090px;width:600px}.떼{width:520px;bottom:20px}.꼬{top:262px;width:120px}' : ''}</style>
+${머리('매주 새 레시피가<br>열려요', '월 · 수 · 금마다 새로 · 지금 300개 넘게')}${아이폰 ? 별(800, 130, 60) : 별(640, 210, 60)}${별(980, 300, 46, .9)}${별(330, 1200, 40, .8)}
 ${(아이폰 ? [[60, 600, 270], [150, 980, 270], [50, 1360, 270]] : 아이패드 ? [[60, 380, 190], [290, 480, 190], [80, 680, 190]] : [[52, 500, 240], [132, 820, 240], [46, 1140, 240]]).map(([x, y, w], i) => 접시(...[['fe_326', '월', '고등어김치찜'], ['n3053', '수', '매콤숙주두부찜'], ['n3091', '금', '유부 주먹밥']][i], x, y, w)).join('')}
 <div class="front"><img src="${앱('40-홈-이번주')}"></div>
 <img class="떼" src="${스티커('fr_03')}"><img class="꼬" src="${스티커('kb_08')}">`
@@ -204,7 +207,7 @@ ${(아이폰 ? [[60, 600, 270], [150, 980, 270], [50, 1360, 270]] : 아이패드
 // 🆕 02 오늘 뭐 먹지 — 「두부」 한 번
 const 장두부 = () => 장({ 머리: '오늘 뭐 먹지?<br>재료로 골라요', 부제: '두부 하나만 쳐도 요리가 주르륵', 파일: '41-검색-두부', 곰: 'pc_02',
   포인트: [['🔍', '재료 이름으로', '두부 · 양파 · 감자'], ['🧊', '냉장고 재료로', '있는 걸로 뚝딱']],
-  아이폰폰: '.front{height:1700px}' })
+  아이폰폰: '.front{width:690px;right:-20px;top:680px;height:1720px}.front img{object-position:left top}.duo{top:900px!important;left:30px}' })
 
 // 🆕 03 계절 샘플 표지 여섯을 한데 (창업자 19:35 「계절별 샘플들있자나 그거를 한데 다 모아좋으면」)
 const 장계절 = () => {
@@ -224,7 +227,7 @@ ${여섯.map(([f, 이름, r], i) => `<div class="pola" style="width:${폭}px;tra
 const 조각 = (f, 이름, x, y, w, h, 위, r = 0, z = 4) => `<div class="조" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg);z-index:${z}"><div><img style="margin-top:${-위 * w / 390}px" src="${앱(f)}"></div><b>${이름}</b></div>`
 const 조각CSS = `.조{position:absolute}.조>div{width:100%;height:100%;overflow:hidden;border-radius:34px;border:11px solid #fffdf8;background:#fffdf8;box-shadow:0 22px 46px rgba(74,79,54,.2)}.조 img{width:100%;display:block}
 .조>b{position:absolute;left:26px;top:-28px;background:#c2703a;color:#fffdf8;font:400 34px/1 'Jua';padding:13px 24px 12px;border-radius:999px;box-shadow:0 8px 18px rgba(120,60,20,.24);white-space:nowrap}.친{position:absolute;z-index:8;filter:drop-shadow(0 10px 18px rgba(74,79,54,.2))}
-${아이폰 ? '.판{position:absolute;inset:0;transform:translateY(120px) scale(1.0);transform-origin:50% 0}' : 아이패드 ? '.판{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:translate(0,40px) scale(.72);transform-origin:50% 0}' : ''}`
+${아이폰 ? '.판{position:absolute;inset:0;transform:translateY(165px) scale(1.0);transform-origin:50% 0}' : 아이패드 ? '.판{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:translate(0,40px) scale(.72);transform-origin:50% 0}' : ''}`
 const 친 = (k, x, y, w) => `<img class="친" style="left:${x}px;top:${y}px;width:${w}px" src="${스티커(k)}">`
 
 // 🆕 04 장보기 ＋ 가계부 ＋ 주부의 장바구니 (창업자 19:38 「우리장바구니+가계부+장보기」)
@@ -267,8 +270,8 @@ const CHROMIUM = process.env.SMOKE_CHROMIUM
 const br = await chromium.launch(CHROMIUM ? { executablePath: CHROMIUM } : {})
 const p = await br.newPage({ viewport: { width: 1080, height: 캔버스높이 }, deviceScaleFactor: 2 })
 // 🍎 파일 이름 접두 = 어느 가게 것인지(ios-/ipad-) · 애플 정확 픽셀(같은 비율이라 늘리기만 한다 · 알파 없이 RGB)
-const 접두 = 아이폰 ? 'ios-' : 아이패드 ? 'ipad-' : ''
-const 애플크기 = 아이폰 ? [1320, 2868] : 아이패드 ? [2064, 2752] : null
+const 접두 = 인스타 ? 'insta-' : 아이폰 ? 'ios-' : 아이패드 ? 'ipad-' : ''
+const 애플크기 = 인스타 ? [1080, 1440] : 아이폰 ? [1320, 2868] : 아이패드 ? [2064, 2752] : null
 const 이름들 = []
 for (const [이름0, 만들기] of Object.entries(장들)) {
   if (process.env.ONLY && !process.env.ONLY.split(',').some((k) => 이름0.includes(k))) continue
