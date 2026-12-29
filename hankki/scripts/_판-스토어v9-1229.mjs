@@ -235,15 +235,21 @@ ${친('kc_01', 730, 560, 270)}${친('gp_gomtb', 60, 1040, 300)}${친('xb_07', 72
 // 🆕 05 카드 ＋ 레시피까지 한 장 (「레시피카드샘플도 다시만들어서 넣어보자」 · 19:43 「레시피카드+레시피를 공우할수있는게 들어가면 좋겠어」)
 const 장카드 = () => `<style>${공통}${조각CSS}.카{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 18px 36px rgba(74,79,54,.24);border:8px solid #fffdf8;background:#fffdf8;z-index:4}.카 img{width:100%;display:block}
 .긴{left:500px;top:500px;width:540px;transform:rotate(1.5deg);z-index:6;border-width:10px;border-radius:24px}.딱{position:absolute;z-index:9;background:#c2703a;color:#fffdf8;font:400 36px/1 'Jua';padding:15px 26px 14px;border-radius:999px;box-shadow:0 8px 18px rgba(120,60,20,.24);white-space:nowrap}</style>
-${머리('카드 한 장에<br>레시피까지 톡', '뽑을 때마다 다른 카드 · 재료랑 만드는 법도 같이 가요')}${별(760, 110, 60)}${별(1000, 330, 44, .9)}
+${머리('레시피 카드로<br>친구에게 공유해요', '재료 · 만드는 법까지 카드 한 장으로 전송')}${별(760, 110, 60)}${별(1000, 330, 44, .9)}
 <div class="판">${[['comic', 34, 500, -4], ['news', 262, 560, 3], ['game', 30, 806, 3], ['board', 262, 860, -3], ['receipt', 40, 1130, -3]].map(([k, x, y, r]) => `<div class="카" style="left:${x}px;top:${y}px;width:236px;transform:rotate(${r}deg)"><img src="${b64(join(ROOT, 'design/promo/스토어v9-카드여섯-2612', k + '.png'))}"></div>`).join('')}
 <div class="카 긴"><img src="${b64(join(ROOT, 'design/promo/스토어v9-카드여섯-2612/긴장-상장.png'))}"></div>
 <div class="딱" style="left:470px;top:1130px">재료 · 만드는 법까지</div>${친('fr_02', 40, 1500, 440)}${친('kb_09', 292, 1215, 180)}</div>`
 
-// 🆕 06 해볼 것·최애 → 요리모드 → 일기 (창업자 19:40 「최애, 해볼 것 북마크+요리모드+일기도 한장에 넣자.」)
-const 장하루 = () => `<style>${공통}${조각CSS}</style>${머리('찜해 두고, 만들고,<br>일기로 남겨요', '큰 글씨 요리 모드 · 타이머 · 한 줄 일기')}${별(860, 130, 60)}${별(40, 960, 40, .9)}
-<div class="판">${조각('45-해볼것', '해볼 것', 40, 510, 480, 410, 250, -2)}${조각('46-최애', '최애', 562, 530, 480, 410, 250, 2)}${조각('47-요리모드-새김치찌개', '요리 모드', 40, 995, 560, 560, 374, -1.5, 5)}${조각('26-창업자-일꾸', '한끼 일기', 490, 1470, 550, 560, 60, 2.5, 6)}
-${친('gc_0801', 690, 1010, 300)}${친('kb_09', 130, 1590, 230)}</div>`
+// 🆕 06 해볼 것·최애 → 요리모드 → 일기 (창업자 19:40 「한장에 넣자」 · 19:44 「해볼 것 최애 북마크에 표시. 요리모드는 애매하게 잘려서 잘 모르겠어」 → 북마크 확대 · 요리모드는 화면 통째로)
+const 찜 = (f, 이름, y, r) => { const w = 372, 배 = w / 186, 줌 = 5.2; return `<div class="찜" style="left:44px;top:${y}px;width:${w}px;height:${Math.round(222 * 배)}px;transform:rotate(${r}deg)"><div class="속"><img style="width:${390 * 배}px;margin:${-262 * 배}px 0 0 ${-12 * 배}px" src="${앱(f)}"></div>
+<div class="돋"><img style="width:${390 * 줌}px;margin:${-262 * 줌}px 0 0 ${-149 * 줌}px" src="${앱(f)}"></div><b>${이름}</b></div>` }
+const 장하루 = () => `<style>${공통}${조각CSS}
+.찜{position:absolute;z-index:5}.찜 .속{width:100%;height:100%;overflow:hidden;border-radius:30px;border:10px solid #fffdf8;background:#f4f1ea;box-shadow:0 20px 42px rgba(74,79,54,.2)}.찜 .속 img,.돋 img{display:block;max-width:none}
+.돋{position:absolute;right:-46px;top:-40px;width:180px;height:180px;border-radius:50%;overflow:hidden;border:9px solid #ffd54a;background:#f4f1ea;box-shadow:0 14px 28px rgba(120,90,20,.3)}
+.찜>b{position:absolute;left:22px;top:-26px;background:#c2703a;color:#fffdf8;font:400 40px/1 'Jua';padding:14px 26px 13px;border-radius:999px;box-shadow:0 8px 18px rgba(120,60,20,.24)}</style>
+${머리('찜해 두고, 만들고,<br>일기로 남겨요', '콕 누르면 해볼 것 · 한 번 더 누르면 최애')}${별(860, 130, 60)}${별(470, 930, 40, .9)}
+<div class="판">${찜('45-해볼것', '해볼 것', 530, -2)}${찜('46-최애', '최애', 1030, 2)}${조각('47-요리모드-새김치찌개', '요리 모드', 512, 520, 524, 1134, 0, 1.5, 4)}${조각('26-창업자-일꾸', '한끼 일기', 44, 1520, 560, 480, 60, -2, 7)}
+${친('gc_0801', 745, 1545, 300)}</div>`
 
 // 🗂 8장 — ⛔순서가 곧 값어치다(앞 2~3장만 검색결과에 뜬다) · 파일 이름은 v8- 접두(latest-map)
 const 장들 = {
