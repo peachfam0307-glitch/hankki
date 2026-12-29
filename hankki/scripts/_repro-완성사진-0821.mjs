@@ -103,6 +103,7 @@ const 요리끝까지 = async (page, 제목) => {
     if (!t) return false; t.click(); return true
   }, 제목)
   if (!열림) { console.log('     ↳ 카드를 못 눌렀다'); return false }
+  await page.waitForFunction(() => document.querySelector('[data-coach="cook"]'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(700)
   // ⛔⛔ [2026-08-29] 옛 판은 «글자»(「요리 시작」)로 찾았다 → 창업자가 「요리모드 시작」으로
   //    이름을 바꾸자 여기서 못 들어가 **뒤 칸이 통째로 죽었다**(게이트가 «맞게» 걸린 것).
@@ -117,6 +118,7 @@ const 요리끝까지 = async (page, 제목) => {
       await page.evaluate(() => [...document.querySelectorAll('button')].map((x) => (x.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 14).join(' / ')))
     return false
   }
+  await page.waitForFunction(() => document.querySelector('.cook-navbtn'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(600)
   // 재료 준비 → 조리 단계 → … → 마지막
   for (let n = 0; n < 40; n++) {
@@ -315,19 +317,24 @@ console.log('\n④ 🏷 일기 사진도 «같은 말» — 「이 부분만 담
   chk('  일기 한 장을 심었다', !!대상)
 
   const p3 = await 새탭()
+  // ⏳ 시계가 아니라 «화면에 뜬 것»을 기다린다 — 검사가 몰리면 정해 둔 시간 안에 안 떠서 헛걸렸다(2026-12-29 세 번째)
+  const 뜰때까지 = (f, a) => p3.waitForFunction(f, a, { timeout: 20000 }).catch(() => {})
   await p3.evaluate(() => {
     const bs = [...document.querySelectorAll('nav button, .tabbar button, [class*="tab"] button, footer button')]
     bs.find((x) => (x.innerText || '').replace(/\s+/g, '').includes('레시피'))?.click()
   })
+  await 뜰때까지((T) => [...document.querySelectorAll('button')].some((x) => (x.innerText || '').trim().startsWith(T)), 대상.title)
   await p3.waitForTimeout(600)
   await p3.evaluate((T) => {
     [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim().startsWith(T))?.click()
   }, 대상.title)
+  await 뜰때까지(() => document.querySelector('.memo-note') || [...document.querySelectorAll('button')].some((x) => /검사용 한 줄/.test(x.innerText || '')))
   await p3.waitForTimeout(800)
   const 열림 = await p3.evaluate(() => {
     const t = document.querySelector('.memo-note') || [...document.querySelectorAll('button')].find((x) => /검사용 한 줄/.test(x.innerText || ''))
     if (!t) return false; t.click(); return true
   })
+  await 뜰때까지(() => /요리 기록 남기기/.test(document.body.innerText))
   await p3.waitForTimeout(600)
   chk('  요리 기록 시트가 열렸다', 열림 && /요리 기록 남기기/.test(await p3.evaluate(() => document.body.innerText)))
   await p3.setInputFiles('.diary-photo input[type=file]', { name: '일기.png', mimeType: 'image/png', buffer: 빨강PNG })
