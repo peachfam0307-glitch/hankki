@@ -103,6 +103,8 @@ window.render=(t)=>{
  if(표&&window.표움직임)window.표움직임(p)
  if(window.늘움직임)window.늘움직임(t,끝)
  $('머리').style.opacity=끝?0:(표?이즈(p*3):1);$('괘1').style.opacity=끝?0:(표?이즈(구간(p,0.1,0.4)):1)
+ // ✂️ 첫 화면(표지)에서만 제목을 150 내린다 — 인스타 프로필은 위 240을 잘라 보여준다(창업자 2026-12-29 「릴스제목이 다 잘려서 보여」)
+ const 내림='translateY('+(표?150*(1-이즈(구간(p,0.88,1))):0)+'px)';$('머리').style.transform=내림;$('괘1').style.transform=내림
  const 낙=$('머리').querySelector('.낙');낙.style.transform='rotate(6deg) scale('+(표?(1.6-0.6*이즈(구간(p,0.3,0.5))):1)+')';낙.style.opacity=표?이즈(구간(p,0.3,0.45)):1
  $('마을').style.opacity=끝?0:${o.마을 === false ? 0 : o.마을진하게 ? 0.9 : 0.6}
  const g=$('갈래');if(s.종류==='갈래'){g.style.opacity=이즈(p*4)*(1-구간(p,0.85,1));g.style.transform='translateY('+(24*(1-이즈(p*4)))+'px)';g.children[1].textContent=s.제목.replace(' · ','\\n')}else g.style.opacity=0
