@@ -277,6 +277,30 @@ export const WEEKLY = [
     why: '향긋한 더덕을 굽고, 볶고, 찧어서 무치는 네 가지로.',
     ids: ['basic-deodeok-muchim-tooktak', 'basic-deodeok-muchim-biryong', 'basic-deodeok-muchim-kimsunyoung', 'basic-deodeok-muchim-gui-aato'],
   },
+  {
+    // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
+    from: '2027-02-01', title: '나물·시금치', kicker: '이번 주 재료',
+    why: '겨울 시금치가 달아요. 설에 올릴 나물부터 한 그릇 덮밥까지 네 가지로.',
+    ids: ['basic-gosari-namul', 'basic-namul-3gaji', 'basic-ig-dd1xloyqp8', 'basic-ig-dexkqr6zlgj'],
+  },
+  {
+    // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
+    from: '2027-02-08', title: '미나리', kicker: '이번 주 재료',
+    why: '향긋한 미나리를 비비고, 짓고, 부치고, 말아서 굽는 네 가지로.',
+    ids: ['basic-ig-dvvl7wkygv', 'basic-ig-c2mdajvoz8w', 'basic-ig-dgauuvpgwcr', 'basic-ig-drx5bxewed'],
+  },
+  {
+    // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
+    from: '2027-02-15', title: '바지락·냉이', kicker: '이번 주 재료',
+    why: '바지락은 볶고 면에 넣고, 냉이는 끓이고 말아요. 봄이 먼저 오는 네 가지로.',
+    ids: ['basic-ig-ch9n7bykkh', 'basic-uju-myeongran-bajirak-pasta', 'basic-naengi-doenjang-jjigae', 'basic-ig-delbonistw5'],
+  },
+  {
+    // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
+    from: '2027-02-22', title: '봄동·대파', kicker: '이번 주 재료',
+    why: '달큰한 봄동과 대파로 무치고, 비비고, 쪄 먹는 네 가지로.',
+    ids: ['basic-bomdong-geotjeori', 'basic-ig-c3ejlkysck', 'basic-ig-duku3igewb', 'basic-ig-c90ttj6yfhq'],
+  },
   // 📋 다음에 채울 곳 = **2027-01-11 부터** (창업자 「좋아」 = 1/11 대구 · 1/18 톳 · 1/25 더덕).
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
   //    ⚠️ 51 묵은지는 11/30 에 «먼저 써버렸다» — 12월엔 다른 것으로.
