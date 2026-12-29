@@ -220,26 +220,41 @@ ${여섯.map(([f, 이름, r], i) => `<div class="pola" style="width:${폭}px;tra
 <img class="뾰" src="${스티커('xb_05')}"><img class="꼬" src="${스티커('kb_02')}">`
 }
 
+// 🧩 앱 화면 «조각» — 화면(390 폭)의 위에서 y 만큼 내려간 자리부터 보인다
+const 조각 = (f, 이름, x, y, w, h, 위, r = 0, z = 4) => `<div class="조" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg);z-index:${z}"><div><img style="margin-top:${-위 * w / 390}px" src="${앱(f)}"></div><b>${이름}</b></div>`
+const 조각CSS = `.조{position:absolute}.조>div{width:100%;height:100%;overflow:hidden;border-radius:34px;border:11px solid #fffdf8;background:#fffdf8;box-shadow:0 22px 46px rgba(74,79,54,.2)}.조 img{width:100%;display:block}
+.조>b{position:absolute;left:26px;top:-28px;background:#c2703a;color:#fffdf8;font:400 34px/1 'Jua';padding:13px 24px 12px;border-radius:999px;box-shadow:0 8px 18px rgba(120,60,20,.24);white-space:nowrap}.친{position:absolute;z-index:8;filter:drop-shadow(0 10px 18px rgba(74,79,54,.2))}
+${아이폰 ? '.판{position:absolute;inset:0;transform:translateY(120px) scale(1.0);transform-origin:50% 0}' : 아이패드 ? '.판{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:translate(0,40px) scale(.72);transform-origin:50% 0}' : ''}`
+const 친 = (k, x, y, w) => `<img class="친" style="left:${x}px;top:${y}px;width:${w}px" src="${스티커(k)}">`
+
+// 🆕 04 장보기 ＋ 가계부 ＋ 주부의 장바구니 (창업자 19:38 「우리장바구니+가계부+장보기」)
+const 장살림 = () => `<style>${공통}${조각CSS}</style>${머리('장보기부터<br>가계부까지', '살 것 적으면 금액까지 · 18년차 주부의 추천도')}${별(700, 120, 60)}${별(960, 330, 44, .9)}${별(60, 1000, 40, .85)}
+<div class="판">${조각('42-장보기-금액', '장보기', 40, 510, 640, 440, 212, -2)}${조각('43-가계부', '가계부', 400, 960, 640, 460, 238, 2, 5)}${조각('44-주부의장바구니', '주부의 장바구니', 40, 1440, 640, 520, 0, -1.5, 6)}
+${친('kc_01', 730, 560, 270)}${친('gp_gomtb', 60, 1040, 300)}${친('xb_07', 720, 1500, 320)}</div>`
+
+// 🆕 05 카드 ＋ 레시피까지 한 장 (「레시피카드샘플도 다시만들어서 넣어보자」 · 19:43 「레시피카드+레시피를 공우할수있는게 들어가면 좋겠어」)
+const 장카드 = () => `<style>${공통}${조각CSS}.카{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 18px 36px rgba(74,79,54,.24);border:8px solid #fffdf8;background:#fffdf8;z-index:4}.카 img{width:100%;display:block}
+.긴{left:500px;top:500px;width:540px;transform:rotate(1.5deg);z-index:6;border-width:10px;border-radius:24px}.딱{position:absolute;z-index:9;background:#c2703a;color:#fffdf8;font:400 36px/1 'Jua';padding:15px 26px 14px;border-radius:999px;box-shadow:0 8px 18px rgba(120,60,20,.24);white-space:nowrap}</style>
+${머리('카드 한 장에<br>레시피까지 톡', '뽑을 때마다 다른 카드 · 재료랑 만드는 법도 같이 가요')}${별(760, 110, 60)}${별(1000, 330, 44, .9)}
+<div class="판">${[['comic', 34, 500, -4], ['news', 262, 560, 3], ['game', 30, 806, 3], ['board', 262, 860, -3], ['receipt', 40, 1130, -3]].map(([k, x, y, r]) => `<div class="카" style="left:${x}px;top:${y}px;width:236px;transform:rotate(${r}deg)"><img src="${b64(join(ROOT, 'design/promo/스토어v9-카드여섯-2612', k + '.png'))}"></div>`).join('')}
+<div class="카 긴"><img src="${b64(join(ROOT, 'design/promo/스토어v9-카드여섯-2612/긴장-상장.png'))}"></div>
+<div class="딱" style="left:470px;top:1130px">재료 · 만드는 법까지</div>${친('fr_02', 40, 1500, 440)}${친('kb_09', 292, 1215, 180)}</div>`
+
+// 🆕 06 해볼 것·최애 → 요리모드 → 일기 (창업자 19:40 「최애, 해볼 것 북마크+요리모드+일기도 한장에 넣자.」)
+const 장하루 = () => `<style>${공통}${조각CSS}</style>${머리('찜해 두고, 만들고,<br>일기로 남겨요', '큰 글씨 요리 모드 · 타이머 · 한 줄 일기')}${별(860, 130, 60)}${별(40, 960, 40, .9)}
+<div class="판">${조각('45-해볼것', '해볼 것', 40, 510, 480, 410, 250, -2)}${조각('46-최애', '최애', 562, 530, 480, 410, 250, 2)}${조각('47-요리모드-새김치찌개', '요리 모드', 40, 995, 560, 560, 374, -1.5, 5)}${조각('26-창업자-일꾸', '한끼 일기', 490, 1470, 550, 560, 60, 2.5, 6)}
+${친('gc_0801', 690, 1010, 300)}${친('kb_09', 130, 1590, 230)}</div>`
+
 // 🗂 8장 — ⛔순서가 곧 값어치다(앞 2~3장만 검색결과에 뜬다) · 파일 이름은 v8- 접두(latest-map)
 const 장들 = {
   'v9-01-매주새레시피': 장매주,
   'v9-02-재료로골라요': 장두부,
   'v9-03-아기자기': 장계절,
-  'v8-03-레꾸': () => 장({ 머리: '레시피 정리? 우린<br>레시피 레꾸해요', 부제: '스티커 붙이고 배경 깔고 · 한 끼가 추억이 돼요', 파일: '23-창업자-간장비빔국수', 곰: 'pjs_03',
-    포인트: [['🍂', '계절마다 새 스티커', '지금은 가을'], ['🐻', '꼬르곰·펭펭도', '함께 붙여요']], 자리: 'top' }),
-  'v8-04-장보기': () => 장({ 머리: '재료는 한 번에<br>사러가기', 부제: '레시피 재료 그대로 톡 · 18년차 주부의 추천템까지', 파일: '27-장보기-사러가기', 곰: 'gp_gomtb',
-    포인트: [['🛒', '담기 한 번', '재료가 리스트로'], ['🔗', '줄마다 사러가기', '검색 없이 바로']] }),
-  'v8-05-요리모드': 장05,
-  'v8-06-일꾸': () => 장({ 머리: '오늘의 한 끼가<br>일기가 돼요', 부제: '속지 고르고 · 사진 한 장 · 한 줄 · 스티커까지', 파일: '26-창업자-일꾸', 곰: 'pjs_01', // 📮 [00:23] 창업자가 직접 꾸민 갈비탕 일기(⚠️ 임시 — 저장 띠는 잘랐고 사진 위 ✕ 는 남아 있다 · 깨끗한 재캡처 대기)
-    포인트: [['📔', '속지도 여러 가지', '선 · 종이 · 틀'], ['✏️', '손글씨 서체로', '그날 기분 그대로']] }),
-  // ⛔ 자랑 카드는 «아래 단추»(이 카드를 내 레시피 표지로)가 값어치다 → 폰을 덜 기울이고 위로 올려 아래가 남게
-  'v8-07-자랑': () => 장({ 머리: '오늘의 한 끼를<br>카드 한 장으로', 부제: '뽑을 때마다 달라지는 카드 · 친구에게 톡', 파일: '10-랜덤카드', 곰: 'duos_02',
-    포인트: [['🃏', '다시 뽑기', '마음에 드는 카드까지'], ['💬', '공유하기', '카톡으로 자랑']],
-    // 📮 [09-06 01:11] *"콩국수도 레꾸자랑뽑기가 보이면 좋겠고"* → 카드 «아래»(다시 뽑기·공유하기 단추 줄)가 보이는 자리로 자른다
-    자리: '50% 58%', 캐러셀자리: '50% 42%', 폰: '.front{top:520px;height:1440px;transform:rotate(-2.5deg)}',
-    아이폰폰: '.front{top:640px;height:1820px;transform:rotate(-2.5deg)}',
-    아이패드폰: '.front{top:330px;height:1090px;transform:rotate(-2.5deg)}' }), // 캐러셀은 폰이 짧아 58% 면 카드 «위»가 잘린다(13:44 창업자) → 42%
-  'v8-08-왜만들었나': 장08,
+  'v9-04-장보기가계부': 장살림,
+  'v9-05-레시피카드': 장카드,
+  'v9-06-찜요리일기': 장하루,
+  'v9-07-캡처정리': 장01,
+  'v9-08-왜만들었나': 장08,
 }
 
 const CHROMIUM = process.env.SMOKE_CHROMIUM
