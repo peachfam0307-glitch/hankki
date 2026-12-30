@@ -48,6 +48,13 @@ final class WidgetStore {
     /** 창업자 폰인가 — 이 폰에서는 쿠팡을 수익 링크가 아니라 보통 주소로 연다(본인이 산 것이 실적에 섞이지 않게) */
     static boolean mine(Context c) { return prefs(c).getBoolean("mine", false); }
 
+    /** 앱과 이어진 데까지 — 1 준비 · 2 확인 · 3 글문 · 4 주고받음. 앱을 켤 때마다 처음부터 */
+    static void link(Context c, String step) { prefs(c).edit().putString("link", step).putLong("linkat", System.currentTimeMillis()).apply(); }
+    static String linkText(Context c) {
+        String s = prefs(c).getString("link", "");
+        return "4".equals(s) ? "한끼 앱과 저절로 맞춰지고 있어요" : "한끼 앱을 켜면 저절로 맞춰져요 (" + (s.isEmpty() ? "0" : s) + ")";
+    }
+
     /** 「사러가기」에 보일 가게 */
     static JSONArray malls(Context c) {
         JSONArray a = new JSONArray(), old = read(c, "malls");

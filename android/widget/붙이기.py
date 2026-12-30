@@ -55,12 +55,14 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
         uri = WidgetStore.url(this, uri);
 
 ''')
-끼우기(자바 / 'LauncherActivity.java', '    @Override\n    protected Uri getLaunchingUrl() {', '''    // 🧺 앱이 켜져 있는 동안 위젯과 저절로 주고받는다(WidgetLink)
+끼우기(자바 / 'LauncherActivity.java', '    @Override\n    protected Uri getLaunchingUrl() {', '''    // 🧺 앱이 켜져 있는 동안 위젯과 저절로 주고받는다(WidgetLink). 크롬에 준비를 부른 «뒤에» 켠다 — 안 그러면 다 거절된다
+    @Override protected boolean shouldLaunchImmediately() { return false; }
     private final WidgetLink link = new WidgetLink();
     @Override protected androidx.browser.customtabs.CustomTabsCallback getCustomTabsCallback() { return link; }
     @Override protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() { return link.watch(this, super.createTwaLauncher()); }
 
 ''')
+끼우기(자바 / 'LauncherActivity.java', '        // Setting an orientation crashes', '        if (!isFinishing()) WidgetLink.warm(this, this::launchTwa);\n')
 (앱.parent.parent / 'widget-rules.pro').write_text('-keepclassmembers class com.google.androidbrowserhelper.trusted.TwaLauncher { *** mSession; }\n')
 그레 = 앱.parent.parent / 'build.gradle'
 s = 그레.read_text()

@@ -115,6 +115,16 @@ public class WidgetTest {
         for (String k : new String[]{"Width", "Height"}) assertEquals(x.getAttributeValue(ns, "min" + k), x.getAttributeValue(ns, "minResize" + k));   // minResize 가 min 보다 크면 폰이 무시한다
     }
 
+    @Test public void 크롬이_없거나_대답이_없어도_앱은_한_번_켜진다() {
+        int[] n = {0};
+        WidgetLink.warm(Robolectric.buildActivity(WidgetEditActivity.class).setup().get(), () -> n[0]++);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(1, n[0]);
+        assertTrue(WidgetStore.linkText(c).endsWith("(0)"));
+        WidgetStore.link(c, "4");
+        assertEquals("한끼 앱과 저절로 맞춰지고 있어요", WidgetStore.linkText(c));
+    }
+
     @Test public void 가게를_빼고_더한다() throws Exception {
         WidgetMallActivity a = mall();
         a.findViewById(R.id.l_pick).performClick();
