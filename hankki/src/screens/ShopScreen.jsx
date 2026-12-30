@@ -218,8 +218,8 @@ export default function ShopScreen({ mode = 'shop' }) {
         )}
         {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
         {모으기켬 && (
-          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { 모으기열림(); set모으기창(true) }}>
-            <Icon name="cart" size={20} color="var(--brown)" />요리 골라서 재료 모으기
+          <button className="press" data-gather="1" style={{ width: '100%', minHeight: 54, marginBottom: 14, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'var(--brown)', color: '#fff', fontSize: 17.5, fontWeight: 800, boxShadow: '0 5px 14px rgba(60,45,30,0.2)' }} onClick={() => { 모으기열림(); set모으기창(true) }}>
+            <Icon name="cart" size={21} color="#fff" />요리 골라서 재료 담기
           </button>
         )}
         {/* 📝📝 [2026-09-13 창업자 확정] 빈손 안내문을 «두 줄»로 줄이고 글씨를 키웠다(15 → 17px).

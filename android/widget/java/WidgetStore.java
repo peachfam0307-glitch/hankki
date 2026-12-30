@@ -48,6 +48,13 @@ final class WidgetStore {
     /** 창업자 폰인가 — 이 폰에서는 쿠팡을 수익 링크가 아니라 보통 주소로 연다(본인이 산 것이 실적에 섞이지 않게) */
     static boolean mine(Context c) { return prefs(c).getBoolean("mine", false); }
 
+    /** 앱과 이어진 데까지 — 1 준비 · 2 확인 · 3 글문 · 4 주고받음. 앱을 켤 때마다 처음부터 */
+    static void link(Context c, String step) { prefs(c).edit().putString("link", step).putLong("linkat", System.currentTimeMillis()).apply(); }
+    static String linkText(Context c) {
+        String s = prefs(c).getString("link", "");
+        return "4".equals(s) ? "한끼 앱과 저절로 맞춰지고 있어요" : "한끼 앱을 켜면 저절로 맞춰져요 (" + (s.isEmpty() ? "0" : s) + ")";
+    }
+
     /** 「사러가기」에 보일 가게 */
     static JSONArray malls(Context c) {
         JSONArray a = new JSONArray(), old = read(c, "malls");
@@ -98,7 +105,9 @@ final class WidgetStore {
             if (days != null) for (java.util.Iterator<String> i = days.keys(); i.hasNext(); ) { String k = i.next(); if (day(k) && days.optLong(k) > 0) s.days.put(k, days.optLong(k)); }
             else for (int i = 0; i < s.costs.length(); i++) s.spend(s.costs.getJSONObject(i).optString("d"), s.costs.getJSONObject(i).optLong("w"));   // 옛 웹앱은 날짜별 합계를 안 보낸다
             int ms = o.optInt("ms", 1), ws = o.optInt("ws", 1);
-            prefs(c).edit().putInt("mstart", ms >= 1 && ms <= 28 ? ms : 1).putInt("wstart", ws >= 0 && ws <= 6 ? ws : 1).putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
+            s.ms = ms >= 1 && ms <= 28 ? ms : 1;
+            s.ws = ws >= 0 && ws <= 6 ? ws : 1;
+            prefs(c).edit().putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
             JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
             // 아직 앱이 못 받은 «위젯에서 한 일»은 새 목록 위에 다시 얹는다 — 안 그러면 방금 한 체크가 풀려 보인다
             for (int i = 0; i < ops.length(); i++) s.apply(ops.getJSONObject(i));
@@ -130,6 +139,9 @@ final class WidgetStore {
     /** 쓴 돈 — kind: shop(장보기) | out(배달·외식) */
     static boolean cost(Context c, String kind, long won, String memo, String day) { return cost(c, "w" + shortId(), kind, won, memo, day); }
 
+    /** 합계를 며칠부터 · 무슨 요일부터 셀지 */
+    static boolean start(Context c, int ms, int ws) { return push(c, "t", "start", "ms", ms, "ws", ws); }
+
     static boolean removeCost(Context c, String id) { return push(c, "t", "costdel", "i", id); }
 
     /** 같은 번호가 있으면 고치고, 없으면 새로 적는다 */
@@ -142,7 +154,7 @@ final class WidgetStore {
         try {
             JSONArray ops = read(c, "ops");
             // 순서를 연달아 바꾸면 마지막 것만 남긴다(한 번이 아주 길다)
-            if ("order".equals(kv[1]) && ops.length() > 0 && "order".equals(ops.getJSONObject(ops.length() - 1).optString("t"))) ops.remove(ops.length() - 1);
+            if (("order".equals(kv[1]) || "start".equals(kv[1])) && ops.length() > 0 && kv[1].equals(ops.getJSONObject(ops.length() - 1).optString("t"))) ops.remove(ops.length() - 1);
             // 같은 줄을 껐다 켰다 해도 마지막 것만
             if ("check".equals(kv[1])) for (int i = ops.length() - 1; i >= 0; i--) { JSONObject x = ops.getJSONObject(i); if ("check".equals(x.optString("t")) && x.optString("i").equals(kv[3])) ops.remove(i); }
             // 가득 차면 «앱이 이미 켜져서 받아 간 것»부터 비운다 — 앱이 「받았다」를 못 알려 주는 폰에서도 안 막히게(앱은 같은 일을 두 번 안 한다)
@@ -156,6 +168,8 @@ final class WidgetStore {
             s.items = read(c, "items");
             s.costs = read(c, "costs");
             s.days = days(c);
+            s.ms = monthStart(c);
+            s.ws = weekStart(c);
             s.apply(op);
             if (!s.save(c, ops)) return false;
             WidgetLink.send(c);   // 한끼가 켜져 있으면 바로 알려 준다
@@ -168,6 +182,7 @@ final class WidgetStore {
     private static final class State {
         JSONArray items = new JSONArray(), costs = new JSONArray();
         JSONObject days = new JSONObject();
+        int ms = 1, ws = 1;   // 달 시작일 · 주 시작 요일
 
         void spend(String d, long won) throws JSONException { days.put(d, Math.max(0, days.optLong(d) + won)); }
 
@@ -201,6 +216,9 @@ final class WidgetStore {
                 if (!in) out.put(row);
                 costs = out;
                 spend(d, op.optLong("w"));
+            } else if ("start".equals(t)) {
+                ms = Math.max(1, Math.min(28, op.optInt("ms", 1)));
+                ws = Math.max(0, Math.min(6, op.optInt("ws", 1)));
             } else if ("costdel".equals(t)) {
                 dropCost(id);
             }
@@ -215,7 +233,7 @@ final class WidgetStore {
 
         boolean save(Context c, JSONArray ops) {
             return prefs(c).edit().putString("items", items.toString()).putString("costs", costs.toString())
-                    .putString("days", days.toString()).putString("ops", ops.toString()).commit();
+                    .putString("days", days.toString()).putInt("mstart", ms).putInt("wstart", ws).putString("ops", ops.toString()).commit();
         }
     }
 

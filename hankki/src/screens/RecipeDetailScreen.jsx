@@ -26,6 +26,8 @@ import { warmFontCSS } from '../fontEmbed'
 import SendNowSheet from '../components/SendNowSheet'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
+import { 위젯있나, 위젯수, 위젯에보내기 } from '../widget'
+import { 담을만한가 } from '../data/ingLinks'
 import { scaleIngredient, isIngHeader, ingGroup, stripIngGroup } from '../scale'   // 🏷 묶음 잣대 셋은 scale.js 한 곳(요리모드와 공유 · 2026-09-18)
 import { FoodIconSheet } from '../components/FoodIconPicker'
 import { dateLabel, openExternal as openUrl, ingredientName, fitImage } from '../utils'
@@ -138,7 +140,7 @@ const COACH_STEPS = [
 // ⛔ [2026-09-16] 「4칸까지만」 접기를 창업자가 뒤집었다 — 이 값은 이제 안 쓴다(지우지 않고 자취만 남긴다)
 
 export default function RecipeDetailScreen({ id }) {
-  const { recipes, toggleFavorite, cook, removeRecipe, addShopItems, addShopItem, diary, addDiary, removeDiary, updateDiary, updateRecipe } = useStore()
+  const { recipes, toggleFavorite, cook, removeRecipe, addShopItems, addShopItem, gatherShopItems, shoppingList, foodCost, foodBudget, widgetAck, diary, addDiary, removeDiary, updateDiary, updateRecipe } = useStore()
   const nav = useNav()
   useWakeLock() // 레시피를 보며 요리할 때 화면이 꺼지지 않게
   // ⏱ 📊 [2026-09-14] 5분 넘게 «앞에 두고» 있었나 — 「보면서 만든 사람」
@@ -1164,10 +1166,17 @@ export default function RecipeDetailScreen({ id }) {
                   //      환산해 봐야 그 숫자가 버려진다. 인분 환산은 «재료 목록 화면»이 하는 일이다.
                   // ☑️ [창업자 확정 2026-09-15] **체크한 것만** 담는다 — *"지금은 전체를 다 담고 직접 지워야 하잖아"*
                   if (담을재료.length === 0) { nav.showToast('담을 재료를 체크해 주세요'); return }
-                  addShopItems(담을재료)
+                  // 📱 위젯이 든 앱에서는 «누른 그 자리»에서 위젯까지 보낸다 — 장보기로 가서 또 누르지 않게(창업자 2026-12-30)
+                  const 위젯에 = 위젯있나() && 위젯수() !== '0'
+                  if (위젯에) {
+                    const 있던 = new Set(shoppingList.filter((i) => !i.done).map((i) => i.name))
+                    const 새것 = [...new Set(담을재료.map((n) => n.trim()))].filter((n) => n && !있던.has(n) && 담을만한가(n)).map((name) => ({ id: newId(), name }))
+                    위젯에보내기({ shoppingList: [...새것, ...shoppingList], foodCost, foodBudget, widgetAck })
+                    gatherShopItems(새것)
+                  } else addShopItems(담을재료)
                   // 📊 [2026-09-12] 담았다 — 재료가 몇 개든 «한 번» 누른 것이다.
                   장보기담음()
-                  nav.showToast(`재료 ${담을재료.length}개를 장보기 리스트에 담았어요`)
+                  nav.showToast(`재료 ${담을재료.length}개를 ${위젯에 ? '한끼 위젯' : '장보기 리스트'}에 담았어요`)
                 }}
               >
                 {/* 🛒 [창업자 2026-09-16] 장보기 담기 = **카트**, 주부의 장바구니 = **펭**. 둘을 맞바꿨다. */}

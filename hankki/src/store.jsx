@@ -1233,6 +1233,9 @@ function reducer(state, action) {
           const 있던 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
           const 줄 = { k: op.c === 'shop' ? 'shop' : 'out', won: op.w, memo: String(op.m || ''), d: /^20\d\d-[01]\d-[0-3]\d$/.test(op.d) ? op.d : todayKST() }
           s = reducer(s, 있던 ? { type: 'editFoodCost', id: 있던.id, patch: 줄 } : { type: 'addFoodCost', entry: { ...줄, id: String(op.i || newId()) } })
+        } else if (op.t === 'start') {   // 위젯에서 정한 달 시작일 · 주 시작 요일(27판부터)
+          const ms = Number(op.ms), ws = Number(op.ws)
+          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws) } }
         } else if (op.t === 'costdel') {
           const 줄 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
           s = reducer(s, { type: 'removeFoodCost', id: 줄 ? 줄.id : op.i })
