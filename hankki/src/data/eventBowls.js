@@ -230,7 +230,7 @@ export const 이벤트그릇 = {
       'basic-ig-daflhstatvi': 1, // 류수영 땡초간장 잡채밥(딸기사발 · n3273 · 2/3)
       'basic-ig-cmjn0bce4y': 1, // 마늘폭탄 소갈비(딸기꽃그릇 · n3274 · 2/3)
       'basic-ig-c4mdvcxsme': 1, // 파닭전(딸기접시 · n3275 · 2/3)
-      'basic-ig-c3clgs4rysa': 1, // 전기밥솥 약밥(딸기접시 · n3276 · 2/3)
+      'basic-ig-c3clgs4rysa': 2, // 전기밥솥 약밥(딸기접시 · n3276 · 2/3)
       'basic-ig-dwaac7aeqp0': 1, // 사과즙 LA갈비(딸기긴접시 · n3277 · 2/3)
       'basic-ig-c6yz3ocvwku': 1, // 오므라이스(딸기긴접시 · n3278 · 2/5)
       'basic-ig-cmdoj4cadcd': 1, // 떡꼬치(딸기꽃그릇 · n3279 · 2/5)

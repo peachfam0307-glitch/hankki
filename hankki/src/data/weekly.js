@@ -287,19 +287,19 @@ export const WEEKLY = [
     // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
     from: '2027-02-08', title: '미나리', kicker: '이번 주 재료',
     why: '요즘 미나리가 향긋하고 연해요. 비빔밥, 솥밥, 새우전, 삼겹살 말이로 만들어 보세요.',
-    ids: ['basic-ig-dvvl7wkygv', 'basic-ig-c2mdajvoz8w', 'basic-ig-dgauuvpgwcr', 'basic-ig-drx5bxewed'],
+    ids: ['basic-ig-dvvl7wkygv', 'basic-ig-c2mdajvoz8w', 'basic-ig-dgauuvpgwcr', 'basic-yt-lnxqgolhkuw'],
   },
   {
     // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
     from: '2027-02-15', title: '바지락·냉이', kicker: '이번 주 재료',
-    why: '바지락이랑 냉이가 맛있을 때예요. 숙주볶음, 파스타, 된장찌개, 김밥으로 만들어 보세요.',
-    ids: ['basic-ig-ch9n7bykkh', 'basic-uju-myeongran-bajirak-pasta', 'basic-naengi-doenjang-jjigae', 'basic-ig-delbonistw5'],
+    why: '바지락이랑 냉이가 맛있을 때예요. 술찜, 파스타, 된장찌개, 김밥으로 만들어 보세요.',
+    ids: ['basic-yt-xxsmuchezhk', 'basic-uju-myeongran-bajirak-pasta', 'basic-naengi-doenjang-jjigae', 'basic-ig-delbonistw5'],
   },
   {
     // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
     from: '2027-02-22', title: '봄동·대파', kicker: '이번 주 재료',
     why: '봄동은 지금이 제일 맛있어요. 겉절이, 비빔면, 비빔밥으로 먹고 대파는 수육에 듬뿍 넣어 보세요.',
-    ids: ['basic-bomdong-geotjeori', 'basic-ig-c3ejlkysck', 'basic-ig-duku3igewb', 'basic-ig-c90ttj6yfhq'],
+    ids: ['basic-bomdong-geotjeori', 'basic-ig-c3ejlkysck', 'basic-yt-g23vyjuofju', 'basic-ig-c90ttj6yfhq'],
   },
   // 📋 다음에 채울 곳 = **2027-01-11 부터** (창업자 「좋아」 = 1/11 대구 · 1/18 톳 · 1/25 더덕).
   //    바닥 = docs/52주-제철표-2026-08-01.md (50 동태·명태 · 51 묵은지 · 52 연말 홈파티)
