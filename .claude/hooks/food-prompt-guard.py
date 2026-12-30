@@ -71,7 +71,22 @@ for g, md in 글들:
     if 발급[h] is not None and sorted(발급[h]) != md:
         빠짐.append((g[:80], ['참고 그림(medias)이 발급 때와 다르다 — 도구가 찍은 medias 그대로']))
         continue
+    # 📷 [2026-12-30] 새 사진 틀(창업자 12:42 「이걸로 하자.」)은 여기서 따로 본다 · 창업자 17:05 「고치고 뽑아」
+    #    뿌리 = 새 틀엔 「real food」 낱말이 없어서 아래 검사를 «통째로 건너뛰었다» → 밥알 꽃모양(16:49·16:56 지적)을 못 걸렀다
+    if g.startswith('An unedited photo taken by hand with a phone at a home dinner table'):
+        설명 = g.split('window light from the left.', 1)[-1].split('The food looks a little messy', 1)[0].lower()
+        없는 = []
+        if 'no sesame seeds' not in g.lower(): 없는.append('깨 금지(No sesame seeds)')
+        if 'natural moist sheen' not in g: 없는.append('고기·토핑 윤기(natural moist sheen · 창업자 12/30 17:01)')
+        if re.search(r'\brice\b(?! (?:paper|noodle|cake|flour))|gimbap|bibimbap|seaweed roll', 설명) and 'rice underneath is completely hidden' not in g and 'rice is moist and glossy' not in g:
+            없는.append('밥 = 윤기 있게, 토핑 밑에 거의 숨김(rice is moist and glossy · 창업자 12/30 16:59)')
+        if re.search(r'grains sticking together|loose and slightly uneven', g): 없는.append('«서로 붙은 밥알» 문장 ✗(꽃모양으로 뭉친다 · 창업자 12/30 16:49)')
+        if re.search(r'noodle|pasta|spaghetti|udon|ramen|soba|vermicelli|namul|japchae|bean sprout', 설명) and 'picked up once with chopsticks' not in g:
+            없는.append('면·나물 = 젓가락으로 한 번 집어 담은 한 더미(picked up once with chopsticks · 격자 ✗)')
+        if 없는: 빠짐.append((g[:80], 없는))
+        continue
     if 'real food' not in g.lower() and 'food photograph' not in g.lower():
+        빠짐.append((g[:80], ['어느 틀인지 모르는 음식 문장 — 새 사진 틀도 옛 틀도 아니면 규칙 검사를 못 한다(2026-12-30 구멍 막음)']))
         continue
     # 🧪 [2026-12-15] 창업자 「응 33번 시험해봐」 — 그림뽑기 --긍정나물 판은 격자 금지 낱말 대신 «한 번 집은 한 더미» 긍정 문장(도구 발급본만 통과)
     긍정나물 = ('one small pinch picked up once with chopsticks and set down into the dish' in g) or ('simply grabbed by hand and dropped into the dish without any plating' in g)
