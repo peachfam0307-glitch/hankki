@@ -291,9 +291,9 @@ export const WEEKLY = [
   },
   {
     // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
-    from: '2027-02-15', title: '바지락·냉이', kicker: '이번 주 재료',
-    why: '바지락이랑 냉이가 맛있을 때예요. 술찜, 파스타, 된장찌개, 김밥으로 만들어 보세요.',
-    ids: ['basic-yt-xxsmuchezhk', 'basic-uju-myeongran-bajirak-pasta', 'basic-naengi-doenjang-jjigae', 'basic-ig-delbonistw5'],
+    from: '2027-02-15', title: '바지락', kicker: '이번 주 재료',
+    why: '바지락이 맛있을 때예요. 술찜, 파스타, 볶음, 해장국으로 만들어 보세요.',
+    ids: ['basic-yt-xxsmuchezhk', 'basic-uju-myeongran-bajirak-pasta', 'basic-ig-ch9n7bykkh', 'basic-yt-zzmop5yn2kk'],
   },
   {
     // 🌱 창업자 2026-12-29 「월요일 재료레시피는 재료를 2개 넣더라도 레시피4개는 맞추자」·「이 표로 확정하고 글부터 옮겨줘」 (문구 = 클로드 초안)
