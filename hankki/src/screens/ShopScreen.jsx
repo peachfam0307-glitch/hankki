@@ -133,7 +133,7 @@ export default function ShopScreen({ mode = 'shop' }) {
   const [편집, set편집] = useState(null)
   const [모으기켬] = useState(() => 모으기열쇠())
   const [모으기창, set모으기창] = useState(false)
-  useEffect(() => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
+  useEffect(() => { const 펴기 = () => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }; 펴기(); window.addEventListener('hankki:gather', 펴기); return () => window.removeEventListener('hankki:gather', 펴기) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
   useLayerBack(!!shopForm, () => setShopForm(null))

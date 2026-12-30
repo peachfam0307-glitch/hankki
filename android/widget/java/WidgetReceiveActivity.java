@@ -17,7 +17,7 @@ public class WidgetReceiveActivity extends Activity {
         Uri u = in == null ? null : in.getData();
         try {
             String d = u == null ? null : u.getQueryParameter("d");
-            if (d != null && d.length() < 20000 && WidgetStore.receive(this, d)) {
+            if (d != null && d.length() < 40000 && WidgetStore.receive(this, d)) {
                 ShoppingWidget.refresh(this);
                 if ("1".equals(u.getQueryParameter("pin"))) pin();
             }

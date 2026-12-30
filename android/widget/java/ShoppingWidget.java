@@ -28,7 +28,7 @@ public class ShoppingWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent in) {
         if (TOGGLE.equals(in.getAction())) {
             String id = in.getStringExtra(ID);
-            if (id != null) WidgetStore.toggle(c, id);
+            if (id != null && !WidgetStore.toggle(c, id)) android.widget.Toast.makeText(c, "한끼 앱을 한 번 열어 주세요", android.widget.Toast.LENGTH_SHORT).show();
             refresh(c);
         } else if (TAB.equals(in.getAction())) {
             WidgetStore.tab(c, in.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0), in.getIntExtra(WHICH, 0));

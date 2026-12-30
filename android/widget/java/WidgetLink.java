@@ -44,6 +44,7 @@ final class WidgetLink extends CustomTabsCallback {
     @Override public void onNavigationEvent(int event, Bundle extras) {
         if (event != NAVIGATION_FINISHED || c == null) return;
         ready = false;
+        WidgetStore.arrived(c);
         try {
             CustomTabsSession s = session();
             if (s == null) return;

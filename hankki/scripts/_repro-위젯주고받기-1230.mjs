@@ -18,7 +18,7 @@ const 갤 = 'Mozilla/5.0 (Linux; Android 16; SM-S931N) AppleWebKit/537.36 (KHTML
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ko-KR', userAgent: 갤 })
 await c.addInitScript(SEED_COACH_SEEN)
 await c.addInitScript(() => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1'); localStorage.setItem('hankki:nudge:cloudgate', '1'); localStorage.setItem('hankki:push:consent', 'no') } catch {} })
-const 오류 = [], 열기 = async (꼬리) => { const p = await c.newPage(); p.on('pageerror', (e) => 오류.push(String(e))); await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/${꼬리}`, { waitUntil: 'load' }); await p.waitForTimeout(2300); return p }
+const 오류 = [], 열기 = async (꼬리0, 앱안 = true) => { const 꼬리 = 꼬리0.startsWith('?wshell') ? '#' + 꼬리0.slice(1) + '&n=' + Math.random() : 꼬리0; const p = await c.newPage(); if (앱안) await p.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = (q) => /standalone/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {} } : m(q) }); p.on('pageerror', (e) => 오류.push(String(e))); await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/${꼬리}`, { waitUntil: 'load' }); await p.waitForTimeout(2300); return p }
 const 상태 = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('hankki:v1') || '{}'); return { 장: s.shoppingList || [], 냉: (s.pantry || []).map((x) => x.name), 돈: s.foodCost || [], ack: s.widgetAck || [] } })
 const 장보기 = async (p) => { await p.locator('.nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(700) }
 
@@ -63,5 +63,29 @@ const 주소 = 나간.find((u) => u.startsWith('intent:')); 본다('담는 순�
 if (주소) { const d = JSON.parse(decodeURIComponent(주소.match(/[?&]d=([^#&]*)/)[1])); 본다('보낸 목록 = 앱의 목록', JSON.stringify(d.items.map((x) => x.i).sort()) === JSON.stringify(s.장.map((x) => x.id).sort())); 본다('받은 일의 번호도 같이 간다', ['k1', 'k2', 'k3'].every((k) => d.ack.includes(k))) }
 const 긴 = 위젯주소({ shoppingList: Array.from({ length: 300 }, (_, i) => ({ id: 'x' + i, name: '아주 긴 재료 이름 '.repeat(9) })), foodCost: Array.from({ length: 900 }, (_, i) => ({ id: 'c' + i, d: '2026-12-01', won: 1000, memo: '메모 '.repeat(20), k: 'out' })) }); 본다('300줄이어도 껍데기가 받는 크기 안(100줄로 자른다)', JSON.parse(decodeURIComponent(긴.match(/d=([^#&]*)/)[1])).items.length === 100 && decodeURIComponent(긴).length < 20000, decodeURIComponent(긴).length + '자')
 await p.close(); p = await 열기('?wshell=1&wops=%7Bbroken'); 본다('깨진 소식에도 앱이 켜진다', (await p.locator('.nav-item').count()) > 0)
+await p.close()
+// 🔒 밖에서 만든 링크로는 아무것도 못 넣는다(2026-12-30 검토)
+const 나쁜 = encodeURIComponent(JSON.stringify([{ k: 'evil', t: 'cost', i: 'e1', w: 9999999, c: 'out', m: '가짜' }]))
+for (const [이름, 꼬리, 앱안] of [['인터넷 창에서 연 가짜 링크는 안 들어온다', '?wshell=1&wops=' + 나쁜, false], ['물음표 뒤 가짜 링크도 안 들어온다', '?x=1&wops=' + 나쁜, true]]) { p = await 열기(꼬리, 앱안); 본다(이름, !(await 상태(p)).돈.some((x) => x.id === 'e1' || x.memo === '가짜')); await p.close() }
+// 켜 둔 채 위젯을 또 누른다 = 주소의 # 뒤만 바뀐다
+p = await 열기('?wshell=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(400)
+const 또 = async (꼬리) => { await p.evaluate((h) => { location.hash = h }, `wshell=1&n=${Math.random()}&${꼬리}`); await p.waitForTimeout(1200) }
+await 또('go=money&wops=' + encodeURIComponent(JSON.stringify([{ k: 'k20', t: 'cost', i: 'c20', w: 7000, c: 'out', m: '김밥', d: '2026-12-30' }])))
+본다('켜 둔 채 가계부를 누르면 레시피가 닫히고 가계부가 열린다', (await p.locator('.fc-big').count()) === 1 && !(await p.evaluate(() => location.hash)))
+본다('켜 둔 채 적은 것도 들어온다', (await 상태(p)).돈.some((x) => x.id === 'c20'))
+await 또('go=gather'); 본다('켜 둔 채 「요리 담기」를 누르면 고르기가 열린다', (await p.locator('.gather').count()) === 1)
+await p.goBack(); await p.waitForTimeout(700); 본다('뒤로 가면 고르기만 닫힌다', (await p.locator('.gather').count()) === 0 && (await p.locator('.nav-item').count()) > 0)
+await 또('go=recipe:basic-kkomak-muchim'); 본다('켜 둔 채 레시피를 누르면 그 레시피', (await p.getByText('장보기 담기').count()) > 0)
+await 또('go=recipe:basic-eopneun-pyeon'); 본다('지운 레시피를 눌러도 안 죽는다', (await p.getByText('레시피를 찾을 수 없어요').count()) > 0)
+await p.close()
+const 많 = Array.from({ length: 200 }, (_, i) => ({ k: 'm' + i, t: 'cost', i: 'mm' + i, w: 1000 + i, c: 'out', m: '양념치킨 반마리 ' + i, d: '2026-12-30' })), 많은 = () => s.돈.filter((x) => String(x.id).startsWith('mm')).length
+p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.stringify(많))); await p.waitForTimeout(800); s = await 상태(p); 본다('200번 적은 것이 한 번에 다 들어온다', 많은() === 200)
+await p.close(); p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.stringify([{ k: 'x1', t: 'del', is: 'x' }, { k: 'x2', t: 'order', is: 5 }, ...많]))); await p.waitForTimeout(500); s = await 상태(p); 본다('또 와도 두 줄이 안 되고, 이상한 것이 섞여도 안 죽는다', 많은() === 200)
+// 💰 빈 가계부가 든 판을 불러와도(로그인해서 받아오는 길과 같은 importAll) 폰의 가계부가 안 사라진다
+const 옛돈 = s.돈.length; await p.locator('.nav-item').first().click(); await p.waitForTimeout(500); await p.getByLabel('설정', { exact: true }).first().click(); await p.waitForTimeout(900)
+await p.locator('input[type=file][accept*=json]').first().setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'hankki', recipes: [{ id: 'r1', title: '시험', ingredients: ['물'], steps: ['끓여요.'] }], folders: [], profile: {}, shoppingList: [], pantry: [], foodCost: [], diary: [] })) }); await p.waitForTimeout(900)
+await p.getByRole('button', { name: '불러오기', exact: true }).last().click().catch(() => {}); await p.waitForTimeout(1500)
+s = await 상태(p); const 왔나 = await p.evaluate(() => JSON.parse(localStorage.getItem('hankki:v1')).recipes.some((r) => r.id === 'r1'))
+본다('빈 가계부가 든 판을 불러와도 폰의 가계부가 남는다', 왔나 && s.돈.length === 옛돈, `불러옴 ${왔나} · ${옛돈} → ${s.돈.length}줄`)
 본다('화면 오류 0', 오류.length === 0, 오류.slice(0, 2).join(' | '))
 await b.close(); srv.close(); console.log(실패 ? `⛔ ${실패}칸 실패` : `✅ ${통과}칸 전부 통과`); process.exit(실패 ? 1 : 0)

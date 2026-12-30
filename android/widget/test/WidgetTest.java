@@ -154,9 +154,36 @@ public class WidgetTest {
         WidgetStore.add(c, "우유&두부 #1");
         Uri u = WidgetStore.url(c, Uri.parse(ShoppingWidget.HOME + "?go=gather"));
         assertEquals("https://example.com/", WidgetStore.url(c, Uri.parse("https://example.com/")).toString());
-        assertEquals("1", u.getQueryParameter("wshell"));
-        assertEquals("gather", u.getQueryParameter("go"));
-        assertEquals("우유&두부 #1", new JSONArray(u.getQueryParameter("wops")).getJSONObject(0).getString("n"));
+        assertNull(u.getQuery());   // 서버로 가는 자리에는 아무것도 안 붙는다
+        Uri f = Uri.parse("x://x?" + u.getEncodedFragment());
+        assertEquals("1", f.getQueryParameter("wshell"));
+        assertEquals("gather", f.getQueryParameter("go"));
+        assertEquals("우유&두부 #1", new JSONArray(f.getQueryParameter("wops")).getJSONObject(0).getString("n"));
+    }
+
+    @Test public void 앱이_받아_간_것은_가득_차면_비운다() throws Exception {
+        for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
+        assertFalse(WidgetStore.add(c, "막힘"));
+        WidgetStore.url(c, Uri.parse(ShoppingWidget.HOME));
+        assertFalse(WidgetStore.add(c, "아직 안 떴다"));
+        WidgetStore.arrived(c);
+        assertTrue(WidgetStore.add(c, "이제 된다"));
+        assertEquals(WidgetStore.MAX_OPS, WidgetStore.ops(c).length());
+        assertEquals("이제 된다", WidgetStore.ops(c).getJSONObject(WidgetStore.MAX_OPS - 1).getString("n"));
+    }
+
+    @Test public void 껐다_켰다_해도_하나만_남는다() throws Exception {
+        open(list("[]"));
+        for (int i = 0; i < 7; i++) assertTrue(WidgetStore.toggle(c, "a"));
+        assertEquals(1, WidgetStore.ops(c).length());
+        assertTrue(WidgetStore.ops(c).getJSONObject(0).getBoolean("d"));
+    }
+
+    @Test public void 순서를_여러_번_바꿔도_하나만_남는다() throws Exception {
+        open(list("[]"));
+        for (int i = 0; i < 5; i++) WidgetStore.order(c, new JSONArray("[\"d\",\"a\"]"));
+        assertEquals(1, WidgetStore.ops(c).length());
+        assertEquals("dabc", names());
     }
 
     @Test public void 그림() throws Exception {

@@ -17,7 +17,7 @@ import org.json.JSONObject;
  */
 final class WidgetStore {
     private static final String FILE = "hankki_widget";
-    static final int MAX_ITEMS = 100, MAX_COSTS = 60, MAX_OPS = 60;
+    static final int MAX_ITEMS = 100, MAX_COSTS = 60, MAX_OPS = 200;
 
     private WidgetStore() {}
 
@@ -83,12 +83,13 @@ final class WidgetStore {
         }
     }
 
-    static synchronized void toggle(Context c, String id) {
+    static synchronized boolean toggle(Context c, String id) {
         JSONArray items = read(c, "items");
         for (int i = 0; i < items.length(); i++) {
             JSONObject x = items.optJSONObject(i);
-            if (x != null && id.equals(x.optString("i"))) { push(c, "t", "check", "i", id, "d", !x.optBoolean("d")); return; }
+            if (x != null && id.equals(x.optString("i"))) return push(c, "t", "check", "i", id, "d", !x.optBoolean("d"));
         }
+        return true;
     }
 
     static boolean add(Context c, String name) {
@@ -114,7 +115,14 @@ final class WidgetStore {
     private static synchronized boolean push(Context c, Object... kv) {
         try {
             JSONArray ops = read(c, "ops");
-            if (ops.length() >= MAX_OPS) return false;   // 앱을 오래 안 열어 가득 찼다 — 부르는 쪽이 알려 준다
+            // 순서를 연달아 바꾸면 마지막 것만 남긴다(한 번이 아주 길다)
+            if ("order".equals(kv[1]) && ops.length() > 0 && "order".equals(ops.getJSONObject(ops.length() - 1).optString("t"))) ops.remove(ops.length() - 1);
+            // 같은 줄을 껐다 켰다 해도 마지막 것만
+            if ("check".equals(kv[1])) for (int i = ops.length() - 1; i >= 0; i--) { JSONObject x = ops.getJSONObject(i); if ("check".equals(x.optString("t")) && x.optString("i").equals(kv[3])) ops.remove(i); }
+            // 가득 차면 «앱이 이미 켜져서 받아 간 것»부터 비운다 — 앱이 「받았다」를 못 알려 주는 폰에서도 안 막히게(앱은 같은 일을 두 번 안 한다)
+            JSONArray seen = read(c, "seen");
+            for (int i = 0; ops.length() >= MAX_OPS && i < ops.length(); ) if (has(seen, ops.getJSONObject(i).optString("k"))) ops.remove(i); else i++;
+            if (ops.length() >= MAX_OPS) return false;   // 앱을 아주 오래 안 열었다 — 부르는 쪽이 알려 준다
             JSONObject op = new JSONObject().put("k", shortId());
             for (int i = 0; i < kv.length; i += 2) op.put((String) kv[i], kv[i + 1]);
             ops.put(op);
@@ -204,14 +212,27 @@ final class WidgetStore {
         return left;
     }
 
-    /** 한끼를 여는 주소에 «위젯이 있다»와 «위젯에서 한 일»을 붙인다. */
+    /**
+     * 한끼를 여는 주소에 «위젯이 있다»와 «위젯에서 한 일»을 붙인다.
+     *  ⛔ 꼭 «#» 뒤에 — «?» 로 붙이면 인터넷이 없을 때 앱이 안 열리고, 많이 적으면 서버가 긴 주소를 거절한다(2026-12-30 재현).
+     */
     static Uri url(Context c, Uri uri) {
         if (uri == null || !"peachfam0307-glitch.github.io".equals(uri.getHost())) return uri;
-        String ops = ops(c).toString();
-        Uri.Builder b = uri.buildUpon().appendQueryParameter("wshell", "1");
-        if (ops.length() > 2 && ops.length() < 12000) b.appendQueryParameter("wops", ops);
-        return b.build();
+        JSONArray ops = ops(c), sent = new JSONArray();
+        while (ops.toString().length() > 60000) ops.remove(ops.length() - 1);   // 앞에서부터 들어가는 만큼만. 나머지는 다음에
+        for (int i = 0; i < ops.length(); i++) sent.put(ops.optJSONObject(i).optString("k"));
+        prefs(c).edit().putString("sent", sent.toString()).apply();
+        Uri.Builder b = uri.buildUpon().clearQuery();
+        String go = "";
+        for (String k : uri.getQueryParameterNames()) if ("go".equals(k)) go = uri.getQueryParameter(k); else for (String x : uri.getQueryParameters(k)) b.appendQueryParameter(k, x);
+        String f = "wshell=1&n=" + shortId();
+        if (go != null && !go.isEmpty()) f += "&go=" + Uri.encode(go);
+        if (ops.length() > 0) f += "&wops=" + Uri.encode(ops.toString());
+        return b.encodedFragment(f).build();
     }
+
+    /** 화면이 다 떴다 — 주소에 실어 보낸 것은 앱이 받아 갔다고 본다(가득 찼을 때만 비운다) */
+    static synchronized void arrived(Context c) { prefs(c).edit().putString("seen", prefs(c).getString("sent", "[]")).apply(); }
 
     static boolean day(String d) { return d != null && d.matches("20\\d\\d-[01]\\d-[0-3]\\d"); }
 

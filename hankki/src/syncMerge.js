@@ -178,7 +178,7 @@ export function 합치기 ({ 내것, 받은것, 무덤 = [], 내가바꿨나 = n
 }
 
 // 💰 가계부 (2026-12-30) — 줄마다 번호가 있으니 번호로 합친다. 지운 줄은 foodCostGone 에 번호를 남겨 다른 폰에서 되살아나지 않게 한다.
-function 가계부합치기 (내판, 받은판) {
+export function 가계부합치기 (내판, 받은판) {
   const 지운 = [...new Set([...(받은판.foodCostGone || []), ...(내판.foodCostGone || [])].map(String))].slice(-300)
   const 안볼 = new Set(지운), 자리 = new Map()
   for (const e of [...(받은판.foodCost || []), ...(내판.foodCost || [])]) {
