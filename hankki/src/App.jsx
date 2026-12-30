@@ -16,7 +16,7 @@ import { 만회값 } from './retidy'   // 🧺 선반에서 받은 답을 얹는
 import { guessCategory, fitImage, imageSize } from './utils'
 // 🖼 「뭘 많이 썼나」를 재는 자리 — 나가는 건 «화면 이름 하나»뿐이다(자물쇠는 `src/stats.js`).
 import { 화면봄, 레시피저장, 꾸민게쌓였나, 읽어냄, 못읽음, 알림으로들어옴 } from './stats'
-import { 위젯이연곳, 위젯이옮기기 } from './widget'
+import { 위젯이연곳, 위젯이옮기기, 아이폰위젯켜기 } from './widget'
 // 🍱 [2026-08-28] 공유로 담으면 아이콘이 빈 접시로 굳던 것 — 뿌리·막이 설명은 `shareIcon.js` 주석에.
 import { 공유아이콘 } from './shareIcon'
 // 🎴 축소 루프가 «자랑카드 표지»를 건드리지 않게 — 잣대는 화면·클라우드와 «같은 한 곳»(2026-09-02)
@@ -193,12 +193,15 @@ export default function App() {
       const 곳 = 위젯이연곳()
       if (!곳) return
       if (stackRef.current.length || modalLayers.current.length) popAll()   // 켜 둔 채 위젯을 또 눌렀으면 열린 화면부터 정리
-      if (곳 === 'money') { try { sessionStorage.setItem('hankki:shopView', 'cost') } catch { /* noop */ } setTab('fridge') }
-      else if (곳 === 'shop' || 곳 === 'gather') { setTab('shop'); if (곳 === 'gather') window.dispatchEvent(new Event('hankki:gather')) }
+      if (곳 === 'money' || 곳 === 'cost') {   // cost = 아이폰 위젯의 「적기」 — 가계부를 열고 적는 판까지 편다
+        try { sessionStorage.setItem('hankki:shopView', 'cost'); if (곳 === 'cost') sessionStorage.setItem('hankki:costAdd', '1') } catch { /* noop */ }
+        setTab('fridge'); if (곳 === 'cost') window.dispatchEvent(new Event('hankki:costAdd'))
+      }
+      else if (곳 === 'shop' || 곳 === 'gather' || 곳 === 'add') { setTab('shop'); if (곳 === 'add') setTimeout(() => { const i = document.querySelector('input[aria-label="살 재료 적기"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus() } }, 350); if (곳 === 'gather') window.dispatchEvent(new Event('hankki:gather')) }
       else if (곳 === 'home') setTab('home')
       else if (곳.startsWith('recipe:')) setTimeout(() => push({ name: 'detail', id: 곳.slice(7) }), 60)
     }
-    위젯이옮기기(가기); 가기()
+    위젯이옮기기(가기); 가기(); 아이폰위젯켜기()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

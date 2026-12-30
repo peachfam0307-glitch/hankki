@@ -72,6 +72,11 @@ export default function FoodCostView() {
   const [적기, set적기] = useState(null)  // null | 'out' | 'shop'
   // 📊 식비 칸을 «열었다» — 이 판은 view==='cost' 일 때만 붙으니(ShopScreen) 붙는 순간이 곧 연 순간이다
   useEffect(() => { 식비열림() }, [])
+  // 📱 아이폰 위젯의 「적기」로 들어왔으면 적는 판까지 편다 (2026-12-30)
+  useEffect(() => {
+    const 펴기 = () => { try { if (sessionStorage.getItem('hankki:costAdd')) { sessionStorage.removeItem('hankki:costAdd'); set적기('out') } } catch { /* noop */ } }
+    펴기(); window.addEventListener('hankki:costAdd', 펴기); return () => window.removeEventListener('hankki:costAdd', 펴기)
+  }, [])
   const [지울것, set지울것] = useState(null)
   const [고칠것, set고칠것] = useState(null)  // ✏️ 창업자 2026-09-18 «저기도 수정가능하게»
   const [예산고치기, set예산고치기] = useState(false)

@@ -42,7 +42,19 @@ const 켜진채 = (e) => {
 if (typeof window !== 'undefined') { window.addEventListener('popstate', 켜진채); window.addEventListener('hashchange', 켜진채) }
 export const 위젯이옮기기 = (f) => { 옮기기 = f }
 
-export const 위젯있나 = () => { try { return sessionStorage.getItem(칸) === '1' } catch { return false } }
+// 🍎 아이폰 = 주소도 글문도 아니고 앱 안 부품(ios-app/…/WidgetBridgePlugin.swift)으로 주고받는다. 부품이 «있는» 판에서만 켜진다.
+export const 아이폰위젯 = () => { try { const c = window.Capacitor; return (c && c.isNativePlatform && c.isNativePlatform() && c.getPlatform() === 'ios' && c.Plugins && c.Plugins.HankkiWidget) || null } catch { return null } }
+const 아이폰일 = (r) => { try { const 일 = 일고르기(JSON.parse((r && r.ops) || '[]')); if (일.length && 일받기) 일받기(일) } catch { /* 모르는 글은 버린다 */ } }
+/** 앱이 켜질 때 한 번(App.jsx) — 위젯의 링크로 열린 것과, 위젯에서 체크한 것을 받는다 */
+export function 아이폰위젯켜기() {
+  const p = 아이폰위젯(); if (!p) return
+  const 받기 = () => p.take().then(아이폰일).catch(() => {})
+  받기()
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') 받기() })
+  p.addListener('widgetOpen', (e) => { 갈곳 = String((e && e.go) || ''); if (갈곳 && 옮기기) 옮기기() })
+}
+
+export const 위젯있나 = () => { if (아이폰위젯()) return true; try { return sessionStorage.getItem(칸) === '1' } catch { return false } }
 export const 위젯에서한일 = () => 받은일
 /** 위젯에서 «그 화면»을 눌러 들어왔나 — 한 번만 준다. gather · shop · money · recipe:<번호> */
 export const 위젯이연곳 = () => { const g = 갈곳; 갈곳 = ''; 고르기로 = g === 'gather'; return g }
@@ -81,12 +93,14 @@ export const 위젯일듣기 = (f) => { 일받기 = f }
 /** 바뀔 때마다 부른다 — 글문이 열려 있을 때만 나간다(없으면 조용히) */
 export function 저절로보내기(s) {
   마지막 = s
+  const 폰 = 아이폰위젯(); if (폰) { 폰.sync({ json: JSON.stringify(위젯글(s)) }).then(아이폰일).catch(() => {}); return true }
   if (!문) return false
   try { 문.postMessage(JSON.stringify(위젯글(s))); return true } catch { 문 = null; return false }
 }
 /** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
 export function 위젯에보내기(s, 붙이기 = false) {
   if (!위젯있나()) return false
+  if (아이폰위젯()) { 저절로보내기(s); return false }
   if (저절로보내기(s) && !붙이기) return false   // 글문으로 갔다 — 화면을 건드리지 않아도 된다
   try { location.href = 위젯주소(s, 붙이기); return true } catch { return false }
 }
