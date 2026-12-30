@@ -209,10 +209,10 @@ export function ingredientName(line = '') {
   if (!원문) return ''
   const 괄호뗀것 = 원문.replace(/[(（][^)）]*[)）]/g, ' ').replace(/\s+/g, ' ').trim()
   const m = 괄호뗀것.match(분량시작)
-  if (!m) return 괄호뗀것
+  if (!m) return 괄호뗀것.split(/\s*[-–—:=~]+$/)[0] || 괄호뗀것   // 「깻잎-」 → 깻잎
   // 🛒 「돼지고기 600g」·「양파 1망」은 그대로 둔다 — 그 숫자가 «살 때 필요한 정보»다
-  if (파는단위.test(괄호뗀것.slice(m.index))) return 괄호뗀것
-  const 이름 = 괄호뗀것.slice(0, m.index).replace(/[\s,·/]+$/, '').trim()
+  const 이름 = 괄호뗀것.slice(0, m.index).replace(/[\s,·/\-–—:=~]+$/, '').trim()   // 「오징어- 2마리」의 줄표도 뗀다
+  if (파는단위.test(괄호뗀것.slice(m.index))) return 이름 ? `${이름} ${괄호뗀것.slice(m.index).trim()}` : 괄호뗀것
   // ⛔ 잘랐더니 «남는 게 없으면» 원문 그대로 — 숫자가 이름 앞에 오는 재료가 있다(「1등급 한우」).
   //    ⚠️ 한 글자도 이름이다(물·꿀·무·파·깨) — 길이로 막으면 「물 500ml」이 통째로 남는다.
   return 이름 ? 이름 : 원문
