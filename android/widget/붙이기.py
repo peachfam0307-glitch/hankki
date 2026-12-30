@@ -18,7 +18,7 @@ def 끼우기(파일, 앞, 넣을것):
 
 for f in (여기 / 'java').glob('*.java'):
     shutil.copy(f, 자바)
-for f in (여기 / 'res').rglob('*.xml'):
+for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png')]:
     to = 앱 / 'res' / f.relative_to(여기 / 'res')
     to.parent.mkdir(parents=True, exist_ok=True)
     assert not to.exists(), f'⛔ 이름이 겹친다: {to}'
@@ -39,15 +39,15 @@ for f in (여기 / 'res').rglob('*.xml'):
                 <data android:scheme="hankki-widget" android:host="list" />
             </intent-filter>
         </activity>
+        <activity android:name=".WidgetEditActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
         <activity android:name=".WidgetInputActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
 ''')
 끼우기(자바 / 'LauncherActivity.java', '        return uri;', '''        // 🧺 위젯이 있는 껍데기라고 웹앱에 알리고, 위젯에서 «한 일»을 같이 넘긴다 — 웹앱이 받았다고 하면 그때 지운다
-        if (uri != null && "peachfam0307-glitch.github.io".equals(uri.getHost())) {
-            String ops = WidgetStore.ops(this).toString();
-            Uri.Builder b = uri.buildUpon().appendQueryParameter("wshell", "1");
-            if (ops.length() > 2 && ops.length() < 12000) b.appendQueryParameter("wops", ops);
-            uri = b.build();
-        }
+        uri = WidgetStore.url(this, uri);
 
 ''')
+그레 = 앱.parent.parent / 'build.gradle'
+s = 그레.read_text()
+assert 'recyclerview' not in s
+그레.write_text(s + "\ndependencies { implementation 'androidx.recyclerview:recyclerview:1.3.2' }\n")
 print('✅ 위젯을 붙였다 — 자바', len(list((여기 / 'java').glob('*.java'))), '개')

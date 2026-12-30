@@ -7,7 +7,7 @@ rm -rf "$2/app/src"; mkdir -p "$2"; cp -r "$1"/. "$2"/
 python3 "$H/붙이기.py" "$2"
 T="$2/app/src/test/java/io/github/peachfam0307_glitch/twa"; mkdir -p "$T"; cp "$H"/test/*.java "$T/"
 cat >> "$2/app/build.gradle" <<'G'
-android { testOptions { unitTests { includeAndroidResources = true; all { jvmArgs '-Dfile.encoding=UTF-8'; workingDir = projectDir } } } }
+android { testOptions { unitTests { includeAndroidResources = true; all { systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'; systemProperty 'robolectric.dependency.repo.id', 'gmirror'; jvmArgs '-Dfile.encoding=UTF-8'; workingDir = projectDir } } } }
 dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.14.1' }
 G
 echo "sdk.dir=$ANDROID_HOME" > "$2/local.properties"

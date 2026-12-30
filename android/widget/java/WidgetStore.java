@@ -2,59 +2,71 @@ package io.github.peachfam0307_glitch.twa;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * 장보기 위젯이 보는 목록과, 위젯에서 «한 일»을 폰 안에 적어 두는 곳.
- *  - items = [{i:번호, n:이름, d:샀나}]  웹앱이 보내 준 목록
- *  - ops   = [{k:열쇠, t:종류, …}]       위젯에서 한 일. 앱을 열 때 웹앱에 넘기고, 웹앱이 «받았다»고 한 것만 지운다.
+ * 메모지 위젯이 보는 것과, 위젯에서 «한 일»을 폰 안에 적어 두는 곳.
+ *  - items = [{i:번호, n:이름, d:샀나}]            살 것
+ *  - costs = [{i:번호, d:날짜, n:무엇, w:원}]       쓴 돈(최근 것부터) · month = {m:"2026-12", w:합계}
+ *  - ops   = [{k:열쇠, t:종류, …}]                  위젯에서 한 일. 앱을 열 때 웹앱에 넘기고, 웹앱이 «받았다»고 한 것만 지운다.
  * 서버로 나가는 것은 없다.
  */
 final class WidgetStore {
     private static final String FILE = "hankki_widget";
-    static final int MAX_ITEMS = 100;
-    static final int MAX_OPS = 60;
+    static final int MAX_ITEMS = 100, MAX_COSTS = 60, MAX_OPS = 60;
 
     private WidgetStore() {}
 
-    private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
-    }
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
 
     private static JSONArray read(Context c, String key) {
-        try {
-            return new JSONArray(prefs(c).getString(key, "[]"));
-        } catch (JSONException e) {
-            return new JSONArray();
-        }
+        try { return new JSONArray(prefs(c).getString(key, "[]")); } catch (JSONException e) { return new JSONArray(); }
     }
 
     static synchronized JSONArray items(Context c) { return read(c, "items"); }
-
+    static synchronized JSONArray costs(Context c) { return read(c, "costs"); }
     static synchronized JSONArray ops(Context c) { return read(c, "ops"); }
 
-    /** 웹앱이 보낸 목록을 받는다. {v:1, items:[…], ack:[받은 열쇠…]} — 모양이 틀리면 아무것도 안 바꾼다. */
+    /** 이번 달에 쓴 돈. 달이 바뀌었는데 앱을 안 열었으면 0 부터(지난달 합계를 이번 달이라고 보여 주지 않는다). */
+    static synchronized long month(Context c, String ym) {
+        SharedPreferences p = prefs(c);
+        return ym.equals(p.getString("month", "")) ? p.getLong("sum", 0) : 0;
+    }
+
+    /** 위젯마다 어느 장을 펴 뒀나 — 0 살 것 · 1 쓴 돈 */
+    static int tab(Context c, int id) { return prefs(c).getInt("tab" + id, 0); }
+    static void tab(Context c, int id, int t) { prefs(c).edit().putInt("tab" + id, t).commit(); }
+    static void forget(Context c, int[] ids) { SharedPreferences.Editor e = prefs(c).edit(); for (int i : ids) e.remove("tab" + i); e.apply(); }
+
+    /** 웹앱이 보낸 것. {v:1, items, costs, m, w, ack} — 모양이 틀리면 아무것도 안 바꾼다. */
     static synchronized boolean receive(Context c, String json) {
         try {
             JSONObject o = new JSONObject(json);
             if (o.optInt("v") != 1) return false;
-            JSONArray in = o.getJSONArray("items");
-            JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
-            JSONArray out = new JSONArray();
-            for (int i = 0; i < in.length() && out.length() < MAX_ITEMS; i++) {
+            State s = new State();
+            JSONArray in = o.getJSONArray("items"), co = o.optJSONArray("costs");
+            for (int i = 0; i < in.length() && s.items.length() < MAX_ITEMS; i++) {
                 JSONObject x = in.optJSONObject(i);
                 if (x == null) continue;
-                String name = clean(x.optString("n"), 40);
-                String id = x.optString("i");
-                if (name.isEmpty() || id.isEmpty() || id.length() > 40) continue;
-                out.put(new JSONObject().put("i", id).put("n", name).put("d", x.optBoolean("d")));
+                String name = clean(x.optString("n"), 40), id = x.optString("i");
+                if (!name.isEmpty() && !id.isEmpty() && id.length() <= 40)
+                    s.items.put(new JSONObject().put("i", id).put("n", name).put("d", x.optBoolean("d")));
             }
+            for (int i = 0; co != null && i < co.length() && s.costs.length() < MAX_COSTS; i++) {
+                JSONObject x = co.optJSONObject(i);
+                if (x == null || x.optLong("w") <= 0 || !day(x.optString("d"))) continue;
+                s.costs.put(new JSONObject().put("i", x.optString("i")).put("d", x.optString("d")).put("n", clean(x.optString("n"), 40)).put("w", x.optLong("w")));
+            }
+            s.month = o.optString("m");
+            s.sum = Math.max(0, o.optLong("w"));
+            JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
             // 아직 앱이 못 받은 «위젯에서 한 일»은 새 목록 위에 다시 얹는다 — 안 그러면 방금 한 체크가 풀려 보인다
-            for (int i = 0; i < ops.length(); i++) apply(out, ops.getJSONObject(i));
-            prefs(c).edit().putString("items", out.toString()).putString("ops", ops.toString()).commit();
+            for (int i = 0; i < ops.length(); i++) s.apply(ops.getJSONObject(i));
+            s.save(c, ops);
             return true;
         } catch (JSONException e) {
             return false;
@@ -65,73 +77,122 @@ final class WidgetStore {
         JSONArray items = read(c, "items");
         for (int i = 0; i < items.length(); i++) {
             JSONObject x = items.optJSONObject(i);
-            if (x == null || !id.equals(x.optString("i"))) continue;
-            try {
-                push(c, items, new JSONObject().put("t", "check").put("i", id).put("d", !x.optBoolean("d")));
-            } catch (JSONException ignored) { }
-            return;
+            if (x != null && id.equals(x.optString("i"))) { push(c, "t", "check", "i", id, "d", !x.optBoolean("d")); return; }
         }
     }
 
-    static synchronized boolean add(Context c, String name) {
+    static boolean add(Context c, String name) {
         String n = clean(name, 40);
-        if (n.isEmpty()) return false;
+        return !n.isEmpty() && push(c, "t", "add", "i", "w" + shortId(), "n", n);
+    }
+
+    static boolean remove(Context c, JSONArray ids) { return ids.length() == 0 || push(c, "t", "del", "is", ids); }
+
+    static boolean order(Context c, JSONArray ids) { return push(c, "t", "order", "is", ids); }
+
+    /** 쓴 돈 — kind: shop(장보기) | out(배달·외식) */
+    static boolean cost(Context c, String kind, long won, String memo, String day) {
+        return won > 0 && won <= 9999999 && day(day)
+                && push(c, "t", "cost", "i", "w" + shortId(), "c", "shop".equals(kind) ? "shop" : "out", "w", won, "m", clean(memo, 40), "d", day);
+    }
+
+    private static synchronized boolean push(Context c, Object... kv) {
         try {
-            return push(c, read(c, "items"), new JSONObject().put("t", "add").put("i", "w" + shortId()).put("n", n));
+            JSONArray ops = read(c, "ops");
+            if (ops.length() >= MAX_OPS) return false;   // 앱을 오래 안 열어 가득 찼다 — 부르는 쪽이 알려 준다
+            JSONObject op = new JSONObject().put("k", shortId());
+            for (int i = 0; i < kv.length; i += 2) op.put((String) kv[i], kv[i + 1]);
+            ops.put(op);
+            State s = new State();
+            s.items = read(c, "items");
+            s.costs = read(c, "costs");
+            s.month = prefs(c).getString("month", "");
+            s.sum = prefs(c).getLong("sum", 0);
+            s.apply(op);
+            return s.save(c, ops);
         } catch (JSONException e) {
             return false;
         }
     }
 
-    /** 가계부 — k: shop(장보기) | out(외식·배달) */
-    static synchronized boolean cost(Context c, String kind, long won, String memo) {
-        if (won <= 0 || won > 9999999) return false;
-        try {
-            return push(c, read(c, "items"), new JSONObject().put("t", "cost").put("c", "shop".equals(kind) ? "shop" : "out")
-                    .put("w", won).put("m", clean(memo, 40)).put("a", System.currentTimeMillis()));
-        } catch (JSONException e) {
-            return false;
-        }
-    }
+    private static final class State {
+        JSONArray items = new JSONArray(), costs = new JSONArray();
+        String month = "";
+        long sum;
 
-    private static boolean push(Context c, JSONArray items, JSONObject op) throws JSONException {
-        JSONArray ops = read(c, "ops");
-        if (ops.length() >= MAX_OPS) return false;   // 앱을 오래 안 열어 가득 찼다 — 조용히 버리지 않고 부르는 쪽이 알려 준다
-        op.put("k", shortId());
-        ops.put(op);
-        apply(items, op);
-        return prefs(c).edit().putString("items", items.toString()).putString("ops", ops.toString()).commit();
-    }
-
-    private static void apply(JSONArray items, JSONObject op) throws JSONException {
-        String t = op.optString("t"), id = op.optString("i");
-        if ("add".equals(t)) {
-            for (int i = 0; i < items.length(); i++) if (id.equals(items.getJSONObject(i).optString("i"))) return;
-            items.put(new JSONObject().put("i", id).put("n", op.optString("n")).put("d", false));
-        } else if ("check".equals(t)) {
-            for (int i = 0; i < items.length(); i++) {
-                JSONObject x = items.getJSONObject(i);
-                if (id.equals(x.optString("i"))) x.put("d", op.optBoolean("d"));
+        void apply(JSONObject op) throws JSONException {
+            String t = op.optString("t"), id = op.optString("i");
+            if ("add".equals(t)) {
+                if (at(items, id) < 0) items.put(new JSONObject().put("i", id).put("n", op.optString("n")).put("d", false));
+            } else if ("check".equals(t)) {
+                int i = at(items, id);
+                if (i >= 0) items.getJSONObject(i).put("d", op.optBoolean("d"));
+            } else if ("del".equals(t)) {
+                JSONArray left = new JSONArray();
+                for (int i = 0; i < items.length(); i++) if (!has(op.getJSONArray("is"), items.getJSONObject(i).optString("i"))) left.put(items.get(i));
+                items = left;
+            } else if ("order".equals(t)) {
+                JSONArray ids = op.getJSONArray("is"), out = new JSONArray();
+                for (int i = 0; i < ids.length(); i++) { int a = at(items, ids.optString(i)); if (a >= 0) out.put(items.get(a)); }
+                for (int i = 0; i < items.length(); i++) if (!has(ids, items.getJSONObject(i).optString("i"))) out.put(items.get(i));
+                items = out;
+            } else if ("cost".equals(t)) {
+                if (at(costs, id) >= 0) return;
+                String d = op.optString("d"), n = op.optString("m");
+                if (n.isEmpty()) n = "shop".equals(op.optString("c")) ? "장보기" : "외식·배달";
+                JSONObject row = new JSONObject().put("i", id).put("d", d).put("n", n).put("w", op.optLong("w"));
+                JSONArray out = new JSONArray();
+                boolean in = false;
+                for (int i = 0; i < costs.length(); i++) {
+                    if (!in && d.compareTo(costs.getJSONObject(i).optString("d")) >= 0) { out.put(row); in = true; }
+                    out.put(costs.get(i));
+                }
+                if (!in) out.put(row);
+                costs = out;
+                String ym = d.substring(0, 7);
+                if (month.isEmpty() || ym.compareTo(month) > 0) { month = ym; sum = 0; }
+                if (ym.equals(month)) sum += op.optLong("w");
             }
         }
+
+        boolean save(Context c, JSONArray ops) {
+            return prefs(c).edit().putString("items", items.toString()).putString("costs", costs.toString())
+                    .putString("month", month).putLong("sum", sum).putString("ops", ops.toString()).commit();
+        }
+    }
+
+    private static int at(JSONArray a, String id) {
+        for (int i = 0; i < a.length(); i++) { JSONObject x = a.optJSONObject(i); if (x != null && id.equals(x.optString("i"))) return i; }
+        return -1;
+    }
+
+    private static boolean has(JSONArray ids, String id) {
+        for (int i = 0; i < ids.length(); i++) if (id.equals(ids.optString(i))) return true;
+        return false;
     }
 
     private static JSONArray drop(JSONArray ops, JSONArray ack) throws JSONException {
         if (ack == null || ack.length() == 0) return ops;
         JSONArray left = new JSONArray();
-        for (int i = 0; i < ops.length(); i++) {
-            JSONObject o = ops.getJSONObject(i);
-            boolean got = false;
-            for (int j = 0; j < ack.length(); j++) if (o.optString("k").equals(ack.optString(j))) got = true;
-            if (!got) left.put(o);
-        }
+        for (int i = 0; i < ops.length(); i++) if (!has(ack, ops.getJSONObject(i).optString("k"))) left.put(ops.get(i));
         return left;
     }
 
+    /** 한끼를 여는 주소에 «위젯이 있다»와 «위젯에서 한 일»을 붙인다. */
+    static Uri url(Context c, Uri uri) {
+        if (uri == null || !"peachfam0307-glitch.github.io".equals(uri.getHost())) return uri;
+        String ops = ops(c).toString();
+        Uri.Builder b = uri.buildUpon().appendQueryParameter("wshell", "1");
+        if (ops.length() > 2 && ops.length() < 12000) b.appendQueryParameter("wops", ops);
+        return b.build();
+    }
+
+    static boolean day(String d) { return d != null && d.matches("20\\d\\d-[01]\\d-[0-3]\\d"); }
+
     private static String clean(String s, int max) {
-        String t = s == null ? "" : s.replaceAll("[\\p{Cntrl}]", " ").trim();
+        String t = s == null ? "" : s.replaceAll("\\p{Cntrl}", " ").trim();
         return t.length() > max ? t.substring(0, max) : t;
     }
 
-    private static String shortId() { return Long.toString(Math.abs(new java.security.SecureRandom().nextLong()), 36); }
+    private static String shortId() { return Long.toString(new java.security.SecureRandom().nextLong() >>> 1, 36); }
 }
