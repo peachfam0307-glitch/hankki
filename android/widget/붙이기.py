@@ -25,7 +25,9 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
     shutil.copy(f, to)
 
 # 이번 주 레시피를 받아 오려면 있어야 한다. bubblewrap 은 안 넣어 준다 → 25판은 레시피 칸이 늘 비었다(2026-12-30 폰에서 확인)
-끼우기(앱 / 'AndroidManifest.xml', '    <application', '    <uses-permission android:name="android.permission.INTERNET" />\n')
+끼우기(앱 / 'AndroidManifest.xml', '    <application', '    <uses-permission android:name="android.permission.INTERNET" />\n'
+     # 가게 앱이 깔려 있나 보려면 이름을 미리 적어야 한다(안드로이드 11부터)
+     + '    <queries>' + ''.join(f'<package android:name="{p}" />' for p in ('com.coupang.mobile', 'com.dbs.kurly.m2', 'kr.co.emart.emartmall', 'com.osp.lotte.mobile', 'com.gaeasoft.oasis')) + '</queries>\n')
 끼우기(앱 / 'AndroidManifest.xml', '    </application>', '''
         <!-- 🧺 장보기 위젯 (android/widget/붙이기.py) -->
         <receiver android:name=".ShoppingWidget" android:exported="false" android:label="@string/w_name">

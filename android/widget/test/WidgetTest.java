@@ -80,14 +80,27 @@ public class WidgetTest {
         assertEquals(230, WidgetStore.sum(c, "2026-12-13", "2027-01-12"));
     }
 
-    @Test public void 사러가기는_정해_둔_가게로만_간다() {
+    private String goMall(int button) {
         WidgetMallActivity a = Robolectric.buildActivity(WidgetMallActivity.class).setup().get();
-        assertEquals(WidgetMallActivity.COUPANG, a.coupang());
-        assertTrue(((android.widget.TextView) a.findViewById(R.id.l_note)).getText().toString().contains("쿠팡 파트너스 활동의 일환으로"));
-        a.findViewById(R.id.l_coupang).performClick();
-        assertEquals(WidgetMallActivity.COUPANG, org.robolectric.Shadows.shadowOf(a).getNextStartedActivity().getDataString());
+        assertTrue(((android.widget.TextView) a.findViewById(R.id.l_note)).getText().toString().equals("한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
+        a.findViewById(button).performClick();
+        assertTrue(a.isFinishing());
+        Intent in = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        return in.getDataString() != null ? in.getDataString() : in.getComponent().getPackageName();
+    }
+
+    @Test public void 사러가기는_정해_둔_가게로만_간다() {
+        assertEquals(WidgetMallActivity.COUPANG, goMall(R.id.l_coupang));
+        for (int i = 1; i < 6; i++) assertEquals(WidgetMallActivity.MALLS[i][0], goMall(WidgetMallActivity.BUTTONS[i]));   // 앱이 없으면 인터넷 창
+        android.content.ComponentName app = new android.content.ComponentName("com.gaeasoft.oasis", "x.Main");
+        org.robolectric.shadows.ShadowPackageManager pm = org.robolectric.Shadows.shadowOf(c.getPackageManager());
+        pm.addActivityIfNotPresent(app);
+        android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_MAIN);
+        f.addCategory(Intent.CATEGORY_LAUNCHER);
+        try { pm.addIntentFilterForActivity(app, f); } catch (android.content.pm.PackageManager.NameNotFoundException e) { fail(); }
+        assertEquals("com.gaeasoft.oasis", goMall(R.id.l_oasis));   // 깔려 있으면 앱
         open("{\"v\":1,\"items\":[],\"me\":1}");
-        assertEquals("https://www.coupang.com", a.coupang());   // 창업자 폰은 보통 주소로
+        assertEquals("https://www.coupang.com", goMall(R.id.l_coupang));   // 창업자 폰은 보통 주소로
     }
 
     private String names() throws Exception {
