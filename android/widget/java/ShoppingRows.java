@@ -3,14 +3,16 @@ package io.github.peachfam0307_glitch.twa;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Paint;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** 메모지의 줄 — 살 것(안 산 것이 위) · 쓴 돈(최근 것이 위). */
+/** 메모지의 줄 — 장보기(안 산 것이 위) · 가계부(최근 것이 위) · 레시피(제목 한 줄 ＋ 한 줄에 두 편). */
 public class ShoppingRows extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent in) {
@@ -21,7 +23,8 @@ public class ShoppingRows extends RemoteViewsService {
         private final Context c;
         private final int widget;
         private JSONArray rows = new JSONArray();
-        private boolean money;
+        private boolean money, cook;
+        private String title = "";
         private WidgetLook look;
 
         Rows(Context c, int widget) { this.c = c; this.widget = widget; }
@@ -30,8 +33,17 @@ public class ShoppingRows extends RemoteViewsService {
 
         @Override
         public void onDataSetChanged() {
-            money = WidgetStore.tab(c, widget) == 1;
             look = new WidgetLook(c, widget);
+            int page = ShoppingWidget.page(c, widget, look);
+            money = page == 1;
+            cook = page == 2;
+            if (cook) {
+                JSONObject w = WeekData.now(c, ShoppingWidget.today());
+                JSONArray it = w == null ? null : w.optJSONArray("items");
+                rows = it == null ? new JSONArray() : it;
+                title = w == null ? "" : "이번 주 재료, " + w.optString("title");
+                return;
+            }
             if (money) { rows = WidgetStore.costs(c); return; }
             JSONArray all = WidgetStore.items(c), out = new JSONArray();
             for (int pass = 0; pass < 2; pass++)
@@ -41,10 +53,11 @@ public class ShoppingRows extends RemoteViewsService {
         }
 
         @Override public void onDestroy() { }
-        @Override public int getCount() { return rows.length(); }
+        @Override public int getCount() { return !cook ? rows.length() : rows.length() == 0 ? 0 : 1 + (rows.length() + 1) / 2; }
 
         @Override
         public RemoteViews getViewAt(int at) {
+            if (cook) return cookRow(at);
             JSONObject x = rows.optJSONObject(at);
             RemoteViews v = new RemoteViews(c.getPackageName(), money ? R.layout.widget_row_money : R.layout.widget_row_buy);
             if (x == null) return v;
@@ -73,9 +86,32 @@ public class ShoppingRows extends RemoteViewsService {
             return v;
         }
 
+        private RemoteViews cookRow(int at) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), at == 0 ? R.layout.widget_row_week : R.layout.widget_row_food);
+            if (at == 0) {
+                v.setTextViewText(R.id.k_title, title);
+                look.ink(v, R.id.k_title, WidgetLook.OFF);
+                look.size(v, R.id.k_title, 15);
+                return v;
+            }
+            int[] cell = {R.id.f_c0, R.id.f_c1}, pic = {R.id.f_p0, R.id.f_p1}, name = {R.id.f_n0, R.id.f_n1};
+            for (int k = 0; k < 2; k++) {
+                JSONObject x = rows.optJSONObject((at - 1) * 2 + k);
+                v.setViewVisibility(cell[k], x == null ? View.INVISIBLE : View.VISIBLE);
+                if (x == null) continue;
+                Bitmap b = WeekData.small(c, x.optString("img"));
+                v.setTextViewText(name[k], x.optString("t"));
+                look.ink(v, name[k], WidgetLook.TEXT);
+                look.size(v, name[k], 14);
+                if (b != null) v.setImageViewBitmap(pic[k], b); else v.setImageViewResource(pic[k], R.drawable.w_gom);
+                v.setOnClickFillInIntent(cell[k], new Intent().setData(ShoppingWidget.address("recipe:" + x.optString("id"))));
+            }
+            return v;
+        }
+
         @Override public RemoteViews getLoadingView() { return null; }
-        @Override public int getViewTypeCount() { return 2; }
-        @Override public long getItemId(int at) { JSONObject x = rows.optJSONObject(at); return x == null ? at : x.optString("i").hashCode(); }
+        @Override public int getViewTypeCount() { return 4; }
+        @Override public long getItemId(int at) { if (cook) return at; JSONObject x = rows.optJSONObject(at); return x == null ? at : x.optString("i").hashCode(); }
         @Override public boolean hasStableIds() { return true; }
     }
 }

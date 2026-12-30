@@ -110,6 +110,13 @@ public class WidgetTest {
         JSONObject x = WidgetStore.costs(c).getJSONObject(0);
         assertEquals("배달", x.getString("n"));
         assertEquals(today, x.getString("d"));
+        a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost")).setup().get();
+        ((EditText) a.findViewById(R.id.i_won)).setText("9000");
+        a.findViewById(R.id.i_d2).performClick();   // 그저께
+        assertTrue(a.findViewById(R.id.i_d2).isSelected());
+        assertFalse(a.findViewById(R.id.i_d0).isSelected());
+        a.findViewById(R.id.i_save).performClick();
+        assertTrue(WidgetStore.costs(c).toString().contains(ShoppingWidget.day(-2)));
         a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "add")).setup().get();
         ((EditText) a.findViewById(R.id.i_text)).setText("우유");
         a.findViewById(R.id.i_save).performClick();
@@ -180,9 +187,20 @@ public class WidgetTest {
             if (src.exists()) java.nio.file.Files.copy(src.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             it.put(new JSONObject().put("id", "basic-kkomak-" + im[i]).put("t", nm[i]).put("img", path));
         }
-        shoot(RecipeWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 344, "food-empty");
+        WidgetStore.tab(c, 9, 2);
+        shoot(ShoppingWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 300, "food-empty");
         c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it))).toString()).commit();
-        shoot(RecipeWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 360, "food");
+        shoot(filled(9), 344, 300, "food");
+        WidgetStore.look(c, 9, 3, 100, 0);
+        shoot(filled(9), 344, 300, "food-dark");
+        WidgetStore.look(c, 9, 0, 100, 0);
+        WidgetLook.forTest = new int[]{180, 190};
+        shoot(filled(9), 180, 190, "food-small");
+        WidgetLook.forTest = new int[]{300, 160};
+        shoot(filled(9), 300, 160, "food-flat");
+        WidgetLook.forTest = new int[]{240, 160};
+        assertEquals(0, ShoppingWidget.page(c, 9, new WidgetLook(c, 9)));   // 납작하고 좁으면 장보기
+        WidgetLook.forTest = null;
         window(Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get(), 0, "setup");
         shoot(new RemoteViews(c.getPackageName(), R.layout.widget_memo_preview).apply(c, new FrameLayout(c)), 344, 300, "preview");
         for (String mode : new String[]{"cost", "add"}) window(Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", mode)).setup().get(), 0, mode);

@@ -30,10 +30,6 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shopping_info" />
         </receiver>
-        <receiver android:name=".RecipeWidget" android:exported="false" android:label="@string/wr_name">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_food_info" />
-        </receiver>
         <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
         <activity android:name=".WidgetSetupActivity" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>

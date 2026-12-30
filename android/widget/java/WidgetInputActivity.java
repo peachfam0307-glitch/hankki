@@ -10,10 +10,13 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /** 위젯에서 여는 작은 적기 창 — 살 것 · 쓴 돈(날짜, 무엇, 금액). 한끼 앱은 안 열린다. */
 public class WidgetInputActivity extends Activity {
+    private static final int[] NEAR = {R.id.i_d0, R.id.i_d1, R.id.i_d2};   // 오늘 · 어제 · 그저께
     private boolean cost;
     private String day = ShoppingWidget.today();
     private Button kind;
@@ -31,14 +34,12 @@ public class WidgetInputActivity extends Activity {
         text = findViewById(R.id.i_text);
         ((TextView) findViewById(R.id.i_title)).setText(cost ? "가계부 적기" : "살 것 적기");
         text.setHint(cost ? "치킨, 이마트" : "두부");
-        for (int id : new int[]{R.id.i_won, R.id.i_kinds, R.id.i_day}) findViewById(id).setVisibility(cost ? View.VISIBLE : View.GONE);
+        for (int id : new int[]{R.id.i_won, R.id.i_kinds, R.id.i_day, R.id.i_days}) findViewById(id).setVisibility(cost ? View.VISIBLE : View.GONE);
         for (int id : new int[]{R.id.i_deliver, R.id.i_out, R.id.i_shop}) findViewById(id).setOnClickListener(v -> pick((Button) v));
         pick(findViewById(R.id.i_deliver));
         showDay();
-        findViewById(R.id.i_day).setOnClickListener(v -> new DatePickerDialog(this, (p, y, m, d) -> {
-            day = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
-            showDay();
-        }, Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8))).show());
+        for (int k = 0; k < NEAR.length; k++) { int back = -k; findViewById(NEAR[k]).setOnClickListener(v -> { day = ShoppingWidget.day(back); showDay(); }); }
+        for (int id : new int[]{R.id.i_day, R.id.i_dx}) findViewById(id).setOnClickListener(v -> calendar());
         text.requestFocus();
         findViewById(R.id.i_cancel).setOnClickListener(v -> { if (editing.isEmpty()) finish(); else done(WidgetStore.removeCost(this, editing)); });
         fill(getIntent().getStringExtra("cost"));
@@ -71,8 +72,21 @@ public class WidgetInputActivity extends Activity {
     }
 
     private void showDay() {
-        ((TextView) findViewById(R.id.i_day)).setText(Integer.parseInt(day.substring(5, 7)) + "월 " + Integer.parseInt(day.substring(8)) + "일"
-                + (day.equals(ShoppingWidget.day(0)) ? " 오늘" : day.equals(ShoppingWidget.day(-1)) ? " 어제" : ""));
+        Calendar x = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        x.clear();
+        x.set(Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8)));
+        ((TextView) findViewById(R.id.i_day)).setText((x.get(Calendar.MONTH) + 1) + "월 " + x.get(Calendar.DAY_OF_MONTH) + "일 " + "일월화수목금토".charAt(x.get(Calendar.DAY_OF_WEEK) - 1));
+        boolean near = false;
+        for (int k = 0; k < NEAR.length; k++) { boolean on = day.equals(ShoppingWidget.day(-k)); near |= on; findViewById(NEAR[k]).setSelected(on); }
+        findViewById(R.id.i_dx).setSelected(!near);
+    }
+
+    /** 다른 날 — 앞으로 올 날은 못 고른다 */
+    private void calendar() {
+        DatePickerDialog p = new DatePickerDialog(this, (w, y, m, d) -> { day = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d); showDay(); },
+                Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8)));
+        p.getDatePicker().setMaxDate(System.currentTimeMillis());
+        p.show();
     }
 
     private void save() {
