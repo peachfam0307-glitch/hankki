@@ -156,7 +156,7 @@ if (담음새) { 참고.push(담음새); 꼬리 += ` Place the food exactly the 
 if (짝 && !밥임) { 참고.push(짝); 꼬리 += ` The food itself looks exactly like the food in reference image ${참고.length}; copy only the food, not that decorated plate.` }
 if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥 구슬이 따라온다) · 그릇·각도·밥 참고만 넣는다')
 // ➕ 2026-12-15 창업자 「밥 견본 빼고 한 장 더 뽑아줘」(미나리볶음밥 = 볶음밥 견본이 송이 뭉침을 끌고 오는 듯) → --밥견본없이
-if (밥임 && !process.argv.includes('--밥견본없이')) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
+if (밥임 && !process.argv.includes('--밥견본없이') && (!/^딸기/.test(그릇) || process.argv.includes('--옛문장'))) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
 if (면임) { const n = 참고.length; 참고.push(...면참고); 꼬리 += ` The noodles look like the real noodles in reference images ${n + 1} to ${n + 3}; copy only the noodle look, not their plates, toppings or watermarks.` }
 꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^(캡처|표):\s*/, '')}.`
 // 음식프롬프트.mjs --레시피 와 같은 «제목·걸음» 자동 켜기(데침·김밥·나물·소면·면·국)
@@ -180,13 +180,16 @@ console.log(`   🧩 켠 규칙: ${Object.entries(켬).filter(([, v]) => v).map(
 let 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
 // 📷 [창업자 2026-12-30 12:33 「진짜 음식같지않고 왜 다 그린것 같지?」 → 시험 1장(소갈비 b129a041) → 12:42 「이걸로 하자.」] 딸기 그릇부터 = «집에서 폰으로 찍은 사진» 짧은 문장
 //    옛 틀(405낱말 · 하지 마라 15번)은 번들거리고 플라스틱 같았다 · 바탕 = 그릇에 없는 연한 하늘색(회색은 그릇 밑면과 섞여 못 자른다) · 옛 틀로 뽑으려면 --옛문장
+// 🍚 [창업자 2026-12-30 16:49 「덮밥 계란밥 둘다 꽃모양이야」 · 16:58 「밥에 윤기를 좀 넣어봐」 → 16:59 「아주좋아. 밥뽑을떄 윤기를 넣어줘」] 밥 = 윤기 + 토핑 밑에 거의 숨김
+//    ⛔ «서로 붙은 밥알»이라고 적으면 꽃처럼 뭉친다 · 밥알을 길쭉하게 적으면 안남미가 된다 · 김밥은 자른 면을 안 보이게(옆면 김만) · 밥 견본 그림은 햄·계란을 끌고 와서 딸기 그릇엔 안 넣는다
 if (/^딸기/.test(그릇) && !process.argv.includes('--옛문장')) {
   const 볶음 = /fried rice|볶음밥|오므라이스/.test(낮)
   프롬프트 = [
     'An unedited photo taken by hand with a phone at a home dinner table, soft window light from the left.',
     음식.replace(/\.$/, '') + '.',
-    'The food looks a little messy, the way someone served it at home, mostly matte with only small wet highlights, real natural texture up close.',
-    밥임 ? (볶음 ? 'The fried rice is ordinary home fried rice, loose and slightly uneven.' : 'The rice is ordinary soft cooked rice, grains sticking together.') : '',
+    // ✨ [창업자 2026-12-30 17:01 「고기나 토핑에도 윤기를 넣어줘 그래야 진짜 음식같아」] 「mostly matte」(거의 윤기 없이) 를 뺐다 · 옛 틀처럼 온통 번들거리면 플라스틱 같아서 «빛 닿는 데만 · 고르지 않게»
+    'The food looks a little messy, the way someone served it at home, freshly cooked and juicy: the meat and toppings have a natural moist sheen from their own juices, oil and sauce, brighter where the window light hits and duller elsewhere, uneven like real food, with real natural texture up close.',
+    밥임 ? (볶음 ? 'The fried rice is moist and glossy, coated with a thin shine of oil so the light glides over it, its top mostly covered by the other ingredients, softly out of focus like one smooth shiny mass.' : 'The rice is moist and glossy, freshly cooked, with a thin natural shine so the light glides over it, mostly hidden under the toppings, and the little that shows looks like one soft smooth shiny mass.') : '',
     켬.나물임 || 켬.소면임 || 켬.면임 ? 'The noodles or greens were picked up once with chopsticks and dropped in as one loose heap, strands lying mostly the same way.' : '',
     켬.다짐임 ? 'The minced meat is in small loose bits.' : '',
     'The front of the dish is in focus and the back is slightly soft.',
@@ -230,4 +233,5 @@ appendFileSync('/tmp/그림뽑기-발급.txt', JSON.stringify({ 때: Date.now(),
 console.log(`\n🍽 그릇 = ${그릇} · 참고 ${참고.length}장 · 밥 참고 ${밥임 ? 'O' : '-'} · 면 참고 ${면임 ? 'O' : '-'}`)
 console.log('📋 힉스필드 generate_image params (그대로 넣는다 · 1장씩):')
 console.log(JSON.stringify({ model: 'gpt_image_2_6', aspect_ratio: '1:1', count: 1, use_unlim: false, medias: 참고.map((v) => ({ value: v, role: 'image_references' })), prompt: 프롬프트 }, null, 1))
+if (밥임 || /gimbap|seaweed roll|김밥/.test(낮)) console.log('\n🔍 밥이 있다 → 받은 뒤 창업자에게 보여주기 «전»에 밥알을 2배로 확대해 꽃모양 뭉침을 본다(2026-12-30 볶음밥·제육 김밥을 놓침)')
 console.log(`\n👉 뽑은 뒤: node hankki/scripts/그림뽑기.mjs --레시피 "${이름}" --적기 <job_id> --그릇 ${그릇}`)

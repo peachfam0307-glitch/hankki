@@ -245,6 +245,14 @@ export const 이벤트그릇 = {
       'basic-ig-cvzryngjtj': 1, // 초간단 쌀국수(딸기사발 · n3288 · 2/10)
       'basic-ig-c2qrodwvfuk': 1, // 딸기 생크림 샌드위치(딸기긴접시 · n3289 · 2/12)
       'basic-ig-c0jknpnp2t': 1, // 트러플 스테이크 솥밥(딸기꽃그릇 · n3290 · 2/12)
+      'basic-yt-lnxqgolhkuw': 1, // 통삼겹 미나리 말이구이(딸기긴접시 · n3291 · 2/8)
+      'basic-yt-fdfkrvdhvc8': 1, // 양배추 참치덮밥(딸기사발 · n3292 · 2/10)
+      'basic-yt-xxsmuchezhk': 1, // 바지락술찜(딸기꽃그릇 · n3293 · 2/15)
+      'basic-yt-qfupxtvjjo': 1, // 볶음밥과 계란국(딸기긴접시 · n3294 · 2/17)
+      'basic-yt-g23vyjuofju': 1, // 봄동비빔밥(딸기사발 · n3295 · 2/22)
+      'basic-yt-6lopovxzr1a': 1, // 산더미 제육볶음(딸기꽃그릇 · n3296 · 2/24)
+      'basic-yt-f3d9odpcgek': 1, // 냉제육(딸기긴접시 · n3297 · 2/24)
+      'basic-yt-jxwbjxunwy': 1, // 돼지고기 뒷다리살 스테이크(딸기접시 · n3298 · 2/24)
       // 🍓 끝
     },
   },
