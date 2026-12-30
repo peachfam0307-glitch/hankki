@@ -8,7 +8,7 @@ on:
 
 jobs:
   preview:
-    runs-on: macos-15   # macos-26 은 12/30 에 세 번 자리를 못 받았고, macos-15-intel 은 그래픽 장치가 없어 그리다 죽는다
+    runs-on: macos-15-intel   # macos-26·macos-15 는 12/30 에 다섯 번 자리를 못 받았다. 인텔은 그래픽 장치가 없어서 Preview.swift 가 다른 길로 그린다
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

@@ -38,9 +38,12 @@ import SwiftUI
             let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: 364, height: large ? 382 : 170)
                 .background(Skin(paper, phoneDark: dark, themeBase: "#F6F6F0").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
                 .environment(\.colorScheme, dark ? .dark : .light)
-            let r = ImageRenderer(content: v); r.scale = 2
-            guard let c = r.cgImage else { print("⛔ 못 그림", name); exit(1) }
-            try NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
+            // 그래픽 장치가 없는 맥(인텔)에서도 되게 — ImageRenderer 는 Metal 이 없으면 죽는다
+            let h = NSHostingView(rootView: v); h.frame = NSRect(origin: .zero, size: h.fittingSize); h.layoutSubtreeIfNeeded()
+            let n = h.bounds.size
+            guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(n.width * 2), pixelsHigh: Int(n.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { print("⛔ 못 그림", name); exit(1) }
+            rep.size = n; h.cacheDisplay(in: h.bounds, to: rep)
+            try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
         }
         for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
         try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)
