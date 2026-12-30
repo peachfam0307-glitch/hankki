@@ -26,4 +26,14 @@ ref=np.median(L[m>.9]);T=np.array(목표);k=(L/ref)[...,None]
 # 기준 밝기 = 목표색 · 어두우면 곱해서 그늘 · 밝으면 흰색으로 섞어 광택
 y=np.where(k<=1,T*k**1.05,T+(1-T)*np.clip((L[...,None]-ref)/(1-ref),0,1))
 z=x*(1-m[...,None])+y*m[...,None]
+# 음식에 바짝 붙은 «짙은 그늘»의 초록기 = 같은 밝기의 따뜻한 갈색 그늘로 (연두 접시는 그대로 둬도 어울려서 건너뛴다)
+if 색!='연두':
+    Y,X=np.where(m>.9);qy=np.percentile(Y,[.2,99.8]);qx=np.percentile(X,[.2,99.8])
+    yy,xx=np.mgrid[:L.shape[0],:L.shape[1]];R=np.hypot((xx-qx.mean())/(np.ptp(qx)/2),(yy-qy.mean())/(np.ptp(qy)/2))
+    잎=N.binary_opening((((h>76)&(s>.27))|((h>54)&(s>.37)))&(h<150)&(L<.66)&(R>.60),iterations=2)
+    이,_=N.label(잎);밖=np.unique(이[(R>.84)&잎]);잎=N.binary_dilation(np.isin(이,밖[밖>0]),iterations=7);잎=N.binary_fill_holes(잎)
+    그늘=(h>46)&(h<160)&((L<.55)|((L<.78)&(결<.10)))&(R<.90)&~잎&N.binary_dilation(m>.5,iterations=22)
+    w=N.gaussian_filter(그늘.astype(float),1.3)[...,None]*(1-m[...,None])
+    따뜻=T/(T*[.299,.587,.114]).sum()*L[...,None]*np.array([1.05,.985,.93])
+    z=z*(1-w)+따뜻*w
 Image.fromarray((np.clip(z,0,1)*255).round().astype('uint8')).save(b)
