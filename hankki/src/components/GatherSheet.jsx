@@ -26,7 +26,7 @@ const Check = ({ on }) => (
 
 export default function GatherSheet({ onClose, 처음 = [] }) {
   useModalBack(onClose)
-  const { recipes, pantry, shoppingList, widgetAck, gatherShopItems } = useStore()
+  const { recipes, pantry, shoppingList, foodCost, widgetAck, gatherShopItems } = useStore()
   const nav = useNav()
   const [고른, set고른] = useState(처음)
   const [걸음, set걸음] = useState(1)
@@ -58,7 +58,7 @@ export default function GatherSheet({ onClose, 처음 = [] }) {
     const 있던 = new Set(shoppingList.filter((i) => !i.done).map((i) => i.name))
     const 새것 = 살이름.filter((n) => !있던.has(n) && 담을만한가(n)).map((name) => ({ id: newId(), name }))
     const 새 = 새것.length
-    const 보냄 = 위젯에보내기([...새것, ...shoppingList], widgetAck)   // ⛔ 누른 «그 자리»에서 — 기다리면 크롬이 막는다
+    const 보냄 = 위젯에보내기({ shoppingList: [...새것, ...shoppingList], foodCost, widgetAck })   // ⛔ 누른 «그 자리»에서 — 기다리면 크롬이 막는다
     gatherShopItems(새것)
     장보기담음(); 모으기담음()
     nav.showToast(새 === 0 ? '이미 장보기 리스트에 다 있어요' : 새 < 살이름.length ? `${새}개를 담았어요 · ${살이름.length - 새}개는 이미 있어요` : `재료 ${새}개를 장보기 리스트에 담았어요`)

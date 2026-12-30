@@ -16,6 +16,7 @@ import { 만회값 } from './retidy'   // 🧺 선반에서 받은 답을 얹는
 import { guessCategory, fitImage, imageSize } from './utils'
 // 🖼 「뭘 많이 썼나」를 재는 자리 — 나가는 건 «화면 이름 하나»뿐이다(자물쇠는 `src/stats.js`).
 import { 화면봄, 레시피저장, 꾸민게쌓였나, 읽어냄, 못읽음, 알림으로들어옴 } from './stats'
+import { 위젯이연곳 } from './widget'
 // 🍱 [2026-08-28] 공유로 담으면 아이콘이 빈 접시로 굳던 것 — 뿌리·막이 설명은 `shareIcon.js` 주석에.
 import { 공유아이콘 } from './shareIcon'
 // 🎴 축소 루프가 «자랑카드 표지»를 건드리지 않게 — 잣대는 화면·클라우드와 «같은 한 곳»(2026-09-02)
@@ -184,6 +185,17 @@ export default function App() {
       u.searchParams.delete('push')
       window.history.replaceState(null, '', u.pathname + u.search + u.hash)
     } catch { /* ⛔ 통계가 죽어도 앱은 그대로 돈다 */ }
+  }, [])
+
+  // 📱 바탕화면 위젯에서 «그 화면»을 눌러 들어왔다 (2026-12-30) — 요리 고르기 · 장보기 · 가계부 · 레시피 하나
+  useEffect(() => {
+    const 곳 = 위젯이연곳()
+    if (!곳) return
+    if (곳 === 'money') { try { sessionStorage.setItem('hankki:shopView', 'cost') } catch { /* noop */ } setTab('fridge') }
+    else if (곳 === 'shop' || 곳 === 'gather') setTab('shop')
+    else if (곳.startsWith('recipe:')) push({ name: 'detail', id: 곳.slice(7) })
+    try { history.replaceState(history.state, '', location.pathname) } catch { /* noop */ }   // 새로고침에 또 열리지 않게
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // 🍎 아이폰 «앱»은 서비스워커가 없어 위 표(`?push=1`)가 안 온다 → 애플 사건을 직접 듣는다.

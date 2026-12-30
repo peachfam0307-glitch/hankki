@@ -54,6 +54,8 @@ export async function 백업만들기(store) {
     _photos: 셈.담김, _photosMissing: 셈.못담김,
     recipes, folders: store.folders, profile,
     shops: store.shops, wishlist: store.wishlist, shoppingList: store.shoppingList, pantry: store.pantry,
+    // 💰 [2026-12-30] 가계부도 담는다 — 여태 빠져 있어서 폰을 바꾸면 쓴 돈 기록이 안 따라왔다
+    foodCost: store.foodCost, foodCostGone: store.foodCostGone, foodBudget: store.foodBudget, costShops: store.costShops,
     diary: await 백업용잠그기(diary0, 일기글자칸),
     seedV: store.seedV, memoCleanV: store.memoCleanV, removedSeedIds: store.removedSeedIds,
     // 🔢🔢 **[2026-09-02] 「이사 도장」도 담는다 — 안 담으면 되살릴 때 이사가 «처음부터 또» 돈다.**

@@ -39,6 +39,8 @@ public class ShoppingWidget extends AppWidgetProvider {
     }
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); }
+    /** 크기를 바꾸면 그 크기에 맞게 다시 그린다 */
+    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { draw(c, m, new int[]{id}); }
     @Override public void onDeleted(Context c, int[] ids) { WidgetStore.forget(c, ids); }
 
     static void refresh(Context c) {
@@ -57,15 +59,28 @@ public class ShoppingWidget extends AppWidgetProvider {
         JSONArray items = WidgetStore.items(c);
         int left = 0;
         for (int i = 0; i < items.length(); i++) if (!items.optJSONObject(i).optBoolean("d")) left++;
-        v.setInt(R.id.w_paper, "setBackgroundResource", money ? R.drawable.w_paper_money : R.drawable.w_paper_buy);
-        v.setTextViewText(R.id.w_buy, left > 0 ? "살 것 " + left : "살 것");
-        v.setTextColor(R.id.w_buy, c.getColor(money ? R.color.w_off : R.color.w_text));
-        v.setTextColor(R.id.w_money, c.getColor(money ? R.color.w_text : R.color.w_off));
+        WidgetLook look = new WidgetLook(c, id);
+        boolean narrow = look.width > 0 && look.width < 250, tiny = look.width > 0 && look.width < 200, flat = look.height > 0 && look.height < 170;
+        look.paper(v, R.id.w_bg);
+        look.icon(v, R.id.w_add, R.drawable.w_add, R.drawable.w_add_night);
+        v.setTextViewText(R.id.w_buy, left > 0 && !tiny ? "살 것 " + left : "살 것");
+        look.ink(v, R.id.w_buy, money ? WidgetLook.OFF : WidgetLook.TEXT);
+        look.ink(v, R.id.w_money, money ? WidgetLook.TEXT : WidgetLook.OFF);
+        look.ink(v, R.id.w_empty, WidgetLook.OFF);
+        look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
+        look.ink(v, R.id.w_find, WidgetLook.MAIN);
+        for (int t : new int[]{R.id.w_buy, R.id.w_money}) look.size(v, t, tiny ? 15 : narrow ? 17 : 19);
+        look.size(v, R.id.w_edit, 16);
+        look.size(v, R.id.w_find, 16);
+        look.size(v, R.id.w_empty, narrow ? 13 : 15);
+        v.setViewVisibility(R.id.w_foot, flat ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.w_peng, tiny ? View.GONE : View.VISIBLE);
         v.setContentDescription(R.id.w_add, money ? "쓴 돈 적기" : "살 것 적기");
         v.setTextViewText(R.id.w_empty, money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 골라 보세요");
+        boolean all = !money && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
         v.setTextViewText(R.id.w_edit, money ? monthText(c) : "고치기");
-        v.setTextColor(R.id.w_edit, c.getColor(money ? R.color.w_text : R.color.w_main));
-        v.setViewVisibility(R.id.w_find, money ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.w_find, all ? "다 샀어요! 얼마 썼어요?" : "요리 골라 담기");
+        v.setViewVisibility(R.id.w_find, money || narrow || look.scale > 1.2f && look.width < 320 && look.width > 0 ? View.GONE : View.VISIBLE);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게
@@ -73,13 +88,14 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setEmptyView(R.id.w_list, R.id.w_empty);
 
         int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;   // 줄마다 번호를 채워 넣어야 해서
-        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 0,
-                new Intent(c, ShoppingWidget.class).setAction(TOGGLE), PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+        v.setPendingIntentTemplate(R.id.w_list, money
+                ? PendingIntent.getActivity(c, 1, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | mutable)
+                : PendingIntent.getBroadcast(c, 0, new Intent(c, ShoppingWidget.class).setAction(TOGGLE), PendingIntent.FLAG_UPDATE_CURRENT | mutable));
         v.setOnClickPendingIntent(R.id.w_buy, tab(c, id, 0));
         v.setOnClickPendingIntent(R.id.w_money, tab(c, id, 1));
         v.setOnClickPendingIntent(R.id.w_add, open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
-        v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 4, new Intent(c, WidgetEditActivity.class)));
-        v.setOnClickPendingIntent(R.id.w_find, page(c, 6, "gather"));
+        v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
+        v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : page(c, 6, "gather"));
         v.setOnClickPendingIntent(R.id.w_peng, page(c, 7, "shop"));
         return v;
     }

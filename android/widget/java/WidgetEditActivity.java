@@ -52,6 +52,10 @@ public class WidgetEditActivity extends Activity {
         findViewById(R.id.e_clear).setOnClickListener(v -> {
             for (int i = rows.size() - 1; i >= 0; i--) if (rows.get(i).optBoolean("d")) { remove(i); a.notifyItemRemoved(i); }
         });
+        findViewById(R.id.e_look).setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, WidgetSetupActivity.class).putExtras(getIntent()));
+            finish();
+        });
         findViewById(R.id.e_done).setOnClickListener(v -> save());
     }
 

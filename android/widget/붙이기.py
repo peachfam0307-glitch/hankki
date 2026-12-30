@@ -18,7 +18,7 @@ def 끼우기(파일, 앞, 넣을것):
 
 for f in (여기 / 'java').glob('*.java'):
     shutil.copy(f, 자바)
-for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png')]:
+for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png', '.webp')]:
     to = 앱 / 'res' / f.relative_to(여기 / 'res')
     to.parent.mkdir(parents=True, exist_ok=True)
     assert not to.exists(), f'⛔ 이름이 겹친다: {to}'
@@ -30,6 +30,14 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png')
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shopping_info" />
         </receiver>
+        <receiver android:name=".RecipeWidget" android:exported="false" android:label="@string/wr_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_food_info" />
+        </receiver>
+        <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
+        <activity android:name=".WidgetSetupActivity" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
         <service android:name=".ShoppingRows" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity android:name=".WidgetReceiveActivity" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -46,8 +54,15 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png')
         uri = WidgetStore.url(this, uri);
 
 ''')
+끼우기(자바 / 'LauncherActivity.java', '    @Override\n    protected Uri getLaunchingUrl() {', '''    // 🧺 앱이 켜져 있는 동안 위젯과 저절로 주고받는다(WidgetLink)
+    private final WidgetLink link = new WidgetLink();
+    @Override protected androidx.browser.customtabs.CustomTabsCallback getCustomTabsCallback() { return link; }
+    @Override protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() { return link.watch(this, super.createTwaLauncher()); }
+
+''')
+(앱.parent.parent / 'widget-rules.pro').write_text('-keepclassmembers class com.google.androidbrowserhelper.trusted.TwaLauncher { *** mSession; }\n')
 그레 = 앱.parent.parent / 'build.gradle'
 s = 그레.read_text()
 assert 'recyclerview' not in s
-그레.write_text(s + "\ndependencies { implementation 'androidx.recyclerview:recyclerview:1.3.2' }\n")
+그레.write_text(s + "\ndependencies { implementation 'androidx.recyclerview:recyclerview:1.3.2' }\nandroid { buildTypes { release { proguardFile 'widget-rules.pro' } } }\n")
 print('✅ 위젯을 붙였다 — 자바', len(list((여기 / 'java').glob('*.java'))), '개')

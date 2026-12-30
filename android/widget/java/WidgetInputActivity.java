@@ -18,6 +18,7 @@ public class WidgetInputActivity extends Activity {
     private String day = ShoppingWidget.today();
     private Button kind;
     private EditText won, text;
+    private String editing = "";   // 고치는 중인 쓴 돈 번호
 
     @Override
     protected void onCreate(Bundle b) {
@@ -39,10 +40,29 @@ public class WidgetInputActivity extends Activity {
             showDay();
         }, Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8))).show());
         text.requestFocus();
-        findViewById(R.id.i_cancel).setOnClickListener(v -> finish());
+        findViewById(R.id.i_cancel).setOnClickListener(v -> { if (editing.isEmpty()) finish(); else done(WidgetStore.removeCost(this, editing)); });
+        fill(getIntent().getStringExtra("cost"));
+        if ("shop".equals(getIntent().getStringExtra("kind"))) pick(findViewById(R.id.i_shop));
         findViewById(R.id.i_save).setOnClickListener(v -> save());
         won.setOnEditorActionListener((v, a, e) -> { save(); return true; });
         text.setOnEditorActionListener((v, a, e) -> { if (cost) won.requestFocus(); else save(); return true; });
+    }
+
+    /** 적어 둔 줄을 눌렀다 — 그 값을 채우고 「닫기」 자리를 「지우기」로 */
+    private void fill(String row) {
+        if (row == null) return;
+        try {
+            org.json.JSONObject x = new org.json.JSONObject(row);
+            editing = x.getString("i");
+            day = x.getString("d");
+            text.setText(x.optString("n"));
+            won.setText(String.valueOf(x.optLong("w")));
+            pick(findViewById("shop".equals(x.optString("c")) ? R.id.i_shop : R.id.i_deliver));
+            showDay();
+            ((TextView) findViewById(R.id.i_title)).setText("쓴 돈 고치기");
+            ((Button) findViewById(R.id.i_cancel)).setText("지우기");
+            ((Button) findViewById(R.id.i_save)).setText("고치기");
+        } catch (org.json.JSONException e) { editing = ""; }
     }
 
     private void pick(Button b) {
@@ -66,7 +86,8 @@ public class WidgetInputActivity extends Activity {
         try { n = Long.parseLong(won.getText().toString().replaceAll("[^0-9]", "")); } catch (NumberFormatException ignored) { }
         if (n <= 0) { say("금액을 적어 주세요"); return; }
         if (n > 9999999) { say("금액이 너무 커요"); return; }
-        done(WidgetStore.cost(this, kind.getId() == R.id.i_shop ? "shop" : "out", n, memo.isEmpty() ? kind.getText().toString() : memo, day));
+        String k = kind.getId() == R.id.i_shop ? "shop" : "out", what = memo.isEmpty() ? kind.getText().toString() : memo;
+        done(editing.isEmpty() ? WidgetStore.cost(this, k, n, what, day) : WidgetStore.cost(this, editing, k, n, what, day));
     }
 
     private void done(boolean ok) {

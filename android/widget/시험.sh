@@ -15,4 +15,5 @@ cat > "$2/init.gradle" <<'G'
 def m = 'https://maven-central.storage-download.googleapis.com/maven2/'
 allprojects { buildscript { repositories { maven { url m }; google() } }; repositories { maven { url m }; google() } }
 G
+export HANKKI_PUBLIC="$H/../../hankki/public"
 cd "$2" && gradle --no-daemon -q --max-workers=2 -I init.gradle testDebugUnitTest

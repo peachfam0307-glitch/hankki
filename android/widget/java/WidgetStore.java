@@ -40,7 +40,17 @@ final class WidgetStore {
     /** 위젯마다 어느 장을 펴 뒀나 — 0 살 것 · 1 쓴 돈 */
     static int tab(Context c, int id) { return prefs(c).getInt("tab" + id, 0); }
     static void tab(Context c, int id, int t) { prefs(c).edit().putInt("tab" + id, t).commit(); }
-    static void forget(Context c, int[] ids) { SharedPreferences.Editor e = prefs(c).edit(); for (int i : ids) e.remove("tab" + i); e.apply(); }
+    static void forget(Context c, int[] ids) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        for (int i : ids) for (String k : new String[]{"tab", "color", "alpha", "size"}) e.remove(k + i);
+        e.apply();
+    }
+
+    /** 꾸미기 — color 0~5 · alpha 30~100(%) · size 0~2 */
+    static int look(Context c, String what, int id) { return prefs(c).getInt(what + id, "alpha".equals(what) ? 100 : 0); }
+    static void look(Context c, int id, int color, int alpha, int size) {
+        prefs(c).edit().putInt("color" + id, color).putInt("alpha" + id, alpha).putInt("size" + id, size).commit();
+    }
 
     /** 웹앱이 보낸 것. {v:1, items, costs, m, w, ack} — 모양이 틀리면 아무것도 안 바꾼다. */
     static synchronized boolean receive(Context c, String json) {
@@ -59,7 +69,7 @@ final class WidgetStore {
             for (int i = 0; co != null && i < co.length() && s.costs.length() < MAX_COSTS; i++) {
                 JSONObject x = co.optJSONObject(i);
                 if (x == null || x.optLong("w") <= 0 || !day(x.optString("d"))) continue;
-                s.costs.put(new JSONObject().put("i", x.optString("i")).put("d", x.optString("d")).put("n", clean(x.optString("n"), 40)).put("w", x.optLong("w")));
+                s.costs.put(new JSONObject().put("i", x.optString("i")).put("d", x.optString("d")).put("n", clean(x.optString("n"), 40)).put("w", x.optLong("w")).put("c", x.optString("c")));
             }
             s.month = o.optString("m");
             s.sum = Math.max(0, o.optLong("w"));
@@ -91,9 +101,14 @@ final class WidgetStore {
     static boolean order(Context c, JSONArray ids) { return push(c, "t", "order", "is", ids); }
 
     /** 쓴 돈 — kind: shop(장보기) | out(배달·외식) */
-    static boolean cost(Context c, String kind, long won, String memo, String day) {
+    static boolean cost(Context c, String kind, long won, String memo, String day) { return cost(c, "w" + shortId(), kind, won, memo, day); }
+
+    static boolean removeCost(Context c, String id) { return push(c, "t", "costdel", "i", id); }
+
+    /** 같은 번호가 있으면 고치고, 없으면 새로 적는다 */
+    static boolean cost(Context c, String id, String kind, long won, String memo, String day) {
         return won > 0 && won <= 9999999 && day(day)
-                && push(c, "t", "cost", "i", "w" + shortId(), "c", "shop".equals(kind) ? "shop" : "out", "w", won, "m", clean(memo, 40), "d", day);
+                && push(c, "t", "cost", "i", id, "c", "shop".equals(kind) ? "shop" : "out", "w", won, "m", clean(memo, 40), "d", day);
     }
 
     private static synchronized boolean push(Context c, Object... kv) {
@@ -109,7 +124,9 @@ final class WidgetStore {
             s.month = prefs(c).getString("month", "");
             s.sum = prefs(c).getLong("sum", 0);
             s.apply(op);
-            return s.save(c, ops);
+            if (!s.save(c, ops)) return false;
+            WidgetLink.send(c);   // 한끼가 켜져 있으면 바로 알려 준다
+            return true;
         } catch (JSONException e) {
             return false;
         }
@@ -137,10 +154,10 @@ final class WidgetStore {
                 for (int i = 0; i < items.length(); i++) if (!has(ids, items.getJSONObject(i).optString("i"))) out.put(items.get(i));
                 items = out;
             } else if ("cost".equals(t)) {
-                if (at(costs, id) >= 0) return;
+                dropCost(id);
                 String d = op.optString("d"), n = op.optString("m");
                 if (n.isEmpty()) n = "shop".equals(op.optString("c")) ? "장보기" : "외식·배달";
-                JSONObject row = new JSONObject().put("i", id).put("d", d).put("n", n).put("w", op.optLong("w"));
+                JSONObject row = new JSONObject().put("i", id).put("d", d).put("n", n).put("w", op.optLong("w")).put("c", op.optString("c"));
                 JSONArray out = new JSONArray();
                 boolean in = false;
                 for (int i = 0; i < costs.length(); i++) {
@@ -152,7 +169,16 @@ final class WidgetStore {
                 String ym = d.substring(0, 7);
                 if (month.isEmpty() || ym.compareTo(month) > 0) { month = ym; sum = 0; }
                 if (ym.equals(month)) sum += op.optLong("w");
+            } else if ("costdel".equals(t)) {
+                dropCost(id);
             }
+        }
+
+        private void dropCost(String id) throws JSONException {
+            int i = at(costs, id);
+            if (i < 0) return;
+            if (costs.getJSONObject(i).optString("d").startsWith(month)) sum = Math.max(0, sum - costs.getJSONObject(i).optLong("w"));
+            costs.remove(i);
         }
 
         boolean save(Context c, JSONArray ops) {

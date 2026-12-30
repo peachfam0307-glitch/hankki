@@ -116,6 +116,28 @@ public class WidgetTest {
         assertEquals("우유", WidgetStore.items(c).getJSONObject(0).getString("n"));
     }
 
+    @Test public void 쓴돈을_고치고_지운다() throws Exception {
+        open(list("[]"));
+        WidgetInputActivity a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost").putExtra("cost", WidgetStore.costs(c).getJSONObject(0).toString())).setup().get();
+        assertEquals("43500", ((EditText) a.findViewById(R.id.i_won)).getText().toString());
+        ((EditText) a.findViewById(R.id.i_won)).setText("40000");
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals(2, WidgetStore.costs(c).length());
+        assertEquals(227200, WidgetStore.month(c, ym));
+        a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost").putExtra("cost", WidgetStore.costs(c).getJSONObject(0).toString())).setup().get();
+        a.findViewById(R.id.i_cancel).performClick();
+        assertEquals(1, WidgetStore.costs(c).length());
+        assertEquals(187200, WidgetStore.month(c, ym));
+        assertEquals("costdel", WidgetStore.ops(c).getJSONObject(1).getString("t"));
+    }
+
+    @Test public void 이번주는_시작한_것중_제일_늦은_주() throws Exception {
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", "{\"v\":1,\"weeks\":[{\"from\":\"2026-12-28\",\"title\":\"꼬막\"},{\"from\":\"2027-01-04\",\"title\":\"매생이\"}]}").commit();
+        assertEquals("꼬막", WeekData.now(c, "2027-01-03").getString("title"));
+        assertEquals("매생이", WeekData.now(c, "2027-01-04").getString("title"));
+        assertNull(WeekData.now(c, "2026-12-27"));
+    }
+
     @Test public void 가득_차면_버리지_않고_알린다() {
         for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
         assertFalse(WidgetStore.add(c, "하나 더"));
@@ -138,7 +160,30 @@ public class WidgetTest {
             shoot(filled(7), 344, 300, tab == 0 ? "buy" : "money");
         }
         WidgetStore.tab(c, 7, 0);
-        shoot(filled(7), 180, 200, "small");
+        for (int k = 0; k < WidgetLook.NAMES.length; k++) { WidgetStore.look(c, 7, k, 100, 0); shoot(filled(7), 344, 300, "paper" + k); }
+        WidgetStore.look(c, 7, 5, 60, 0);
+        shoot(filled(7), 344, 300, "clear");
+        WidgetStore.look(c, 7, 0, 100, 2);
+        shoot(filled(7), 344, 340, "big");
+        WidgetStore.look(c, 7, 0, 100, 0);
+        WidgetLook.forTest = new int[]{180, 190};
+        shoot(filled(7), 180, 190, "small");
+        WidgetLook.forTest = new int[]{240, 160};
+        shoot(filled(7), 240, 160, "flat");
+        WidgetLook.forTest = null;
+        String[] im = {"muchim", "bibimbap-paik", "jjim-buchu", "minari-jeon"}, nm = {"꼬막무침", "백종원 꼬막비빔밥", "꼬막찜 부추양념장", "꼬막미나리전"};
+        JSONArray it = new JSONArray();
+        for (int i = 0; i < 4; i++) {
+            String path = "ev/xmas/basic-kkomak-" + im[i] + ".webp";
+            java.io.File f = WeekData.file(c, path), src = new java.io.File(System.getenv("HANKKI_PUBLIC"), path);
+            f.getParentFile().mkdirs();
+            if (src.exists()) java.nio.file.Files.copy(src.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            it.put(new JSONObject().put("id", "basic-kkomak-" + im[i]).put("t", nm[i]).put("img", path));
+        }
+        shoot(RecipeWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 344, "food-empty");
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it))).toString()).commit();
+        shoot(RecipeWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 360, "food");
+        window(Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get(), 0, "setup");
         shoot(new RemoteViews(c.getPackageName(), R.layout.widget_memo_preview).apply(c, new FrameLayout(c)), 344, 300, "preview");
         for (String mode : new String[]{"cost", "add"}) window(Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", mode)).setup().get(), 0, mode);
         window(Robolectric.buildActivity(WidgetEditActivity.class).setup().get(), 400, "edit");

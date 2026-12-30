@@ -22,6 +22,7 @@ public class ShoppingRows extends RemoteViewsService {
         private final int widget;
         private JSONArray rows = new JSONArray();
         private boolean money;
+        private WidgetLook look;
 
         Rows(Context c, int widget) { this.c = c; this.widget = widget; }
 
@@ -30,6 +31,7 @@ public class ShoppingRows extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             money = WidgetStore.tab(c, widget) == 1;
+            look = new WidgetLook(c, widget);
             if (money) { rows = WidgetStore.costs(c); return; }
             JSONArray all = WidgetStore.items(c), out = new JSONArray();
             for (int pass = 0; pass < 2; pass++)
@@ -51,13 +53,21 @@ public class ShoppingRows extends RemoteViewsService {
                 v.setTextViewText(R.id.m_day, d.length() == 10 ? Integer.parseInt(d.substring(5, 7)) + "/" + Integer.parseInt(d.substring(8)) : "");
                 v.setTextViewText(R.id.m_name, x.optString("n"));
                 v.setTextViewText(R.id.m_won, ShoppingWidget.won(x.optLong("w")));
+                look.ink(v, R.id.m_day, WidgetLook.OFF);
+                look.ink(v, R.id.m_name, WidgetLook.TEXT);
+                look.ink(v, R.id.m_won, WidgetLook.TEXT);
+                look.size(v, R.id.m_day, 15);
+                look.size(v, R.id.m_name, 17);
+                look.size(v, R.id.m_won, 17);
+                v.setOnClickFillInIntent(R.id.m_row, new Intent().putExtra("cost", x.toString()));
                 return v;
             }
             boolean done = x.optBoolean("d");
             v.setTextViewText(R.id.r_name, x.optString("n"));
             v.setInt(R.id.r_name, "setPaintFlags", Paint.ANTI_ALIAS_FLAG | (done ? Paint.STRIKE_THRU_TEXT_FLAG : 0));
-            v.setTextColor(R.id.r_name, c.getColor(done ? R.color.w_off : R.color.w_text));
-            v.setImageViewResource(R.id.r_box, done ? R.drawable.w_box_on : R.drawable.w_box_off);
+            look.ink(v, R.id.r_name, done ? WidgetLook.OFF : WidgetLook.TEXT);
+            look.size(v, R.id.r_name, 17);
+            look.icon(v, R.id.r_box, done ? R.drawable.w_box_on : R.drawable.w_box_off, done ? R.drawable.w_box_on_night : R.drawable.w_box_off_night);
             v.setContentDescription(R.id.r_box, done ? "샀어요" : "아직 안 샀어요");
             v.setOnClickFillInIntent(R.id.r_row, new Intent().putExtra(ShoppingWidget.ID, x.optString("i")));
             return v;

@@ -244,6 +244,7 @@ export function 사람지켜보기(알림) {
 
 // 백업 JSON 에서 «레시피·일기를 뺀 나머지» = 문서 하나(`users/{구글번호}`)에 들어간다.
 const 메타칸 = ['folders', 'profile', 'shops', 'wishlist', 'shoppingList', 'pantry',
+  'foodCost', 'foodCostGone', 'foodBudget', 'costShops',   // 💰 [2026-12-30] 가계부 — 여태 빠져 있었다
   'seedV', 'memoCleanV', 'removedSeedIds']
 
 // 🖼 **사진 빼기** — 값이 `data:` 로 시작하는 «모든» 글자를 턴다.
@@ -562,6 +563,10 @@ export async function 내려받기({ 이후 = null, 메타문서 = null } = {}) 
     wishlist: 메타.wishlist,
     shoppingList: 메타.shoppingList,
     pantry: 메타.pantry,
+    foodCost: 메타.foodCost,
+    foodCostGone: 메타.foodCostGone,
+    foodBudget: 메타.foodBudget,
+    costShops: 메타.costShops,
     seedV: 메타.seedV,
     memoCleanV: 메타.memoCleanV,
     removedSeedIds: 메타.removedSeedIds,

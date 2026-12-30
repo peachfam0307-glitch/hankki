@@ -170,9 +170,29 @@ export function 합치기 ({ 내것, 받은것, 무덤 = [], 내가바꿨나 = n
     shoppingList: 이름으로합치기(내판.shoppingList, 받은판.shoppingList),
     pantry: 이름으로합치기(내판.pantry, 받은판.pantry),
     wishlist: 이름으로합치기(내판.wishlist, 받은판.wishlist),
+    ...가계부합치기(내판, 받은판),
     // 📁 폴더·프로필은 한 덩어리라 쪼갤 게 없다 — 내 것을 지킨다(잃지 않는 쪽)
     folders: 내판.folders !== undefined ? 내판.folders : 받은판.folders,
     profile: 내판.profile !== undefined ? 내판.profile : 받은판.profile,
+  }
+}
+
+// 💰 가계부 (2026-12-30) — 줄마다 번호가 있으니 번호로 합친다. 지운 줄은 foodCostGone 에 번호를 남겨 다른 폰에서 되살아나지 않게 한다.
+function 가계부합치기 (내판, 받은판) {
+  const 지운 = [...new Set([...(받은판.foodCostGone || []), ...(내판.foodCostGone || [])].map(String))].slice(-300)
+  const 안볼 = new Set(지운), 자리 = new Map()
+  for (const e of [...(받은판.foodCost || []), ...(내판.foodCost || [])]) {
+    if (!e || e.id == null || 안볼.has(String(e.id))) continue
+    const 있던 = 자리.get(String(e.id))
+    if (!있던 || 때(e) >= 때(있던)) 자리.set(String(e.id), e)   // 뒤에 오는 «내 것»이 같은 때면 이긴다
+  }
+  const 줄 = [...자리.values()].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+  const 내예산 = 내판.foodBudget, 세웠나 = (b) => Number(b?.w) > 0 || Number(b?.m) > 0
+  return {
+    foodCost: 줄,
+    foodCostGone: 지운,
+    foodBudget: 세웠나(내예산) || !받은판.foodBudget ? 내예산 : 받은판.foodBudget,
+    costShops: 내판.costShops?.length ? 내판.costShops : 받은판.costShops,
   }
 }
 

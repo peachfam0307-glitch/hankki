@@ -8,7 +8,7 @@ import { 유통기한날짜맞추기 } from './pushSubscribe.js'   // 🔔📅 D
 //      이 자리를 지나므로, 링크를 여기서 붙이면 화면마다 따로 손댈 곳이 없다.
 import { ingLink, 담을만한가 } from './data/ingLinks'
 import { todayKST } from './today'
-import { 위젯에서한일 } from './widget'
+import { 위젯에서한일, 위젯일듣기, 저절로보내기 } from './widget'
 import { makeSampleDiary, SAMPLE_DIARY_ID, SAMPLE_READY } from './data/sampleDiary'
 // ⛔ `FOOD_ICON_GROUPS` 를 빠뜨리면 v96 패스가 ReferenceError 로 죽고
 //    **그 앞의 v13·v34·v38·v88 마이그레이션까지 통째로 안 돈다**(같은 함수 안이라서).
@@ -989,6 +989,7 @@ function initialState() {
       shoppingList: foldWishIntoShopping(saved.wishlist, saved.shoppingList || migrateShopping()),
       pantry: saved.pantry || [],
       foodCost: Array.isArray(saved.foodCost) ? saved.foodCost : [],
+      foodCostGone: Array.isArray(saved.foodCostGone) ? saved.foodCostGone : [],
       widgetAck: Array.isArray(saved.widgetAck) ? saved.widgetAck : [],   // 📱 바탕화면 위젯에서 이미 받은 일(두 번 적용 막기)
       costShops: Array.isArray(saved.costShops) && saved.costShops.length ? saved.costShops : [...기본식비가게],
       foodBudget: { w: 0, m: 0, ...(saved.foodBudget || {}) },
@@ -1217,8 +1218,19 @@ function reducer(state, action) {
         } else if (op.t === 'add') {
           const name = String(op.n || '').trim().slice(0, 40)
           if (name && !s.shoppingList.some((x) => x.id === op.i)) s = { ...s, shoppingList: [{ id: String(op.i), name, done: false, url: ingLink(name) || undefined }, ...s.shoppingList] }
+        } else if (op.t === 'del') {
+          const 뺄 = new Set((op.is || []).map(String))
+          s = { ...s, shoppingList: s.shoppingList.filter((x) => !뺄.has(String(x.id))) }
+        } else if (op.t === 'order') {
+          const 자리 = new Map((op.is || []).map((id, n) => [String(id), n]))   // 위젯이 모르는 줄(그새 앱에서 담은 것)은 맨 앞에 그대로
+          const 아는 = s.shoppingList.filter((x) => 자리.has(String(x.id))).sort((a, b) => 자리.get(String(a.id)) - 자리.get(String(b.id)))
+          s = { ...s, shoppingList: [...s.shoppingList.filter((x) => !자리.has(String(x.id))), ...아는] }
         } else if (op.t === 'cost') {
-          s = reducer(s, { type: 'addFoodCost', entry: { k: op.c === 'shop' ? 'shop' : 'out', won: op.w, memo: op.m, ...(Number(op.a) > 0 ? { d: todayKST(new Date(Number(op.a))) } : {}) } })
+          const 있던 = (s.foodCost || []).some((e) => e.id === op.i)
+          const 줄 = { k: op.c === 'shop' ? 'shop' : 'out', won: op.w, memo: String(op.m || ''), d: /^20\d\d-[01]\d-[0-3]\d$/.test(op.d) ? op.d : todayKST() }
+          s = reducer(s, 있던 ? { type: 'editFoodCost', id: op.i, patch: 줄 } : { type: 'addFoodCost', entry: { ...줄, id: String(op.i || newId()) } })
+        } else if (op.t === 'costdel') {
+          s = reducer(s, { type: 'removeFoodCost', id: op.i })
         }
       }
       return s === state && 받음.size === (state.widgetAck || []).length ? state : { ...s, widgetAck: [...받음].slice(-120) }
@@ -1324,7 +1336,7 @@ function reducer(state, action) {
     case 'addFoodCost': {
       const won = Math.min(9999999, Math.max(0, Math.floor(Number(action.entry?.won) || 0)))
       if (!won) return state
-      const e = { id: newId(), d: action.entry.d || 오늘날짜(), k: action.entry.k === 'out' ? 'out' : 'shop', won }
+      const e = { id: action.entry.id || newId(), d: action.entry.d || 오늘날짜(), k: action.entry.k === 'out' ? 'out' : 'shop', won }
       if (action.entry.memo) e.memo = String(action.entry.memo).slice(0, 40)
       if (Array.isArray(action.entry.items) && action.entry.items.length) e.items = action.entry.items
       return { ...state, foodCost: [e, ...(state.foodCost || [])] }
@@ -1380,7 +1392,7 @@ function reducer(state, action) {
         ...state,
         foodCost: (state.foodCost || []).map((e) => {
           if (e.id !== action.id) return e
-          const 새것 = { ...e, won, d: action.patch.d || e.d, k: action.patch.k === 'out' ? 'out' : 'shop' }
+          const 새것 = { ...e, won, d: action.patch.d || e.d, k: action.patch.k === 'out' ? 'out' : 'shop', 고친때: Date.now() }
           const memo = (action.patch.memo || '').trim()
           if (memo) 새것.memo = memo.slice(0, 40)
           else delete 새것.memo
@@ -1389,7 +1401,8 @@ function reducer(state, action) {
       }
     }
     case 'removeFoodCost': {
-      return { ...state, foodCost: (state.foodCost || []).filter((e) => e.id !== action.id) }
+      // 🪦 지운 번호를 남긴다 — 다른 폰과 합칠 때 되살아나지 않게(syncMerge 가계부합치기)
+      return { ...state, foodCost: (state.foodCost || []).filter((e) => e.id !== action.id), foodCostGone: [...(state.foodCostGone || []), action.id].slice(-300) }
     }
     case 'clearShopItemsAll': {
       return { ...state, shoppingList: [] }
@@ -1493,6 +1506,7 @@ function reducer(state, action) {
         shoppingList: foldWishIntoShopping(d.wishlist, d.shoppingList || []),
         pantry: d.pantry || [],
         foodCost: Array.isArray(d.foodCost) ? d.foodCost : (state.foodCost || []),   // 💰 백업에 식비가 없으면(옛 백업) 지금 폰 것을 지킨다
+        foodCostGone: Array.isArray(d.foodCostGone) ? d.foodCostGone : (state.foodCostGone || []),
         costShops: Array.isArray(d.costShops) && d.costShops.length ? d.costShops : (state.costShops || [...기본식비가게]),
         foodBudget: { w: 0, m: 0, ...(state.foodBudget || {}), ...(d.foodBudget || {}) },   // 💰 옛 백업이면 지금 폰 예산을 지킨다
         diary: d.diary || [],
@@ -1509,7 +1523,12 @@ const Ctx = createContext(null)
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
   // 📱 바탕화면 위젯에서 한 일(체크·더 적기·쓴 돈)을 켤 때 한 번 받는다
-  useEffect(() => { const ops = 위젯에서한일(); if (ops.length) dispatch({ type: 'widgetOps', ops }) }, [])
+  useEffect(() => {
+    const ops = 위젯에서한일(); if (ops.length) dispatch({ type: 'widgetOps', ops })
+    위젯일듣기((새일) => { if (새일.length) dispatch({ type: 'widgetOps', ops: 새일 }) })   // 앱이 켜져 있는 동안 위젯에서 한 일
+  }, [])
+  // 앱에서 체크하거나 적으면 바탕화면 메모지도 저절로 바뀐다(글문이 열려 있을 때만)
+  useEffect(() => { const t = setTimeout(() => 저절로보내기(state), 400); return () => clearTimeout(t) }, [state.shoppingList, state.foodCost, state.widgetAck])
 
   // 🧷🧷 **[2026-09-02 · 창업자 제보로 잡은 사고] 「지금 상태」를 참조로 들고 있는다.**
   //   ⛔⛔ 아래 「주인 없는 사진 청소」가 `[]` 로 걸려 있어 **8초 뒤에 도는 코드가

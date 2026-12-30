@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { COACH } from '../coach'
 import { useStore, newId } from '../store'
 import { pantryExpiryCount } from '../pantryExpiry'
@@ -36,7 +36,7 @@ import FoodIcon from '../components/FoodIcon'
 import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
-import { 위젯있나, 위젯에보내기 } from '../widget'
+import { 위젯있나, 위젯에보내기, 고르기펼까 } from '../widget'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -133,6 +133,7 @@ export default function ShopScreen({ mode = 'shop' }) {
   const [편집, set편집] = useState(null)
   const [모으기켬] = useState(() => 모으기열쇠())
   const [모으기창, set모으기창] = useState(false)
+  useEffect(() => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
   useLayerBack(!!shopForm, () => setShopForm(null))
@@ -209,7 +210,7 @@ export default function ShopScreen({ mode = 'shop' }) {
         <ChecklistAdd 식비켬={식비켬} />
         {/* 📱 바탕화면 위젯이 있는 앱에서만 보인다 (2026-12-30) */}
         {위젯있나() && shoppingList.length > 0 && (
-          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => 위젯에보내기(shoppingList, store.widgetAck, true)}>
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => 위젯에보내기(store, true)}>
             바탕화면 메모에 보내기
           </button>
         )}
