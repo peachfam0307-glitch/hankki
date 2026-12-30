@@ -8,7 +8,7 @@ def cut(src, png, webp=None):
     im = np.array(Image.open(src).convert('RGB')); h, w = im.shape[:2]
     g = cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.2); 파 = (g[..., 2] - g[..., 0]) / (g.max(2) + 1) * 255
     e = int(w * .04); 바탕 = np.median(np.r_[파[:e].ravel(), 파[-e:].ravel(), 파[:, :e].ravel(), 파[:, -e:].ravel()])
-    m = 파 < 바탕 * .5
+    m = 파 < min(바탕 * .5, 6)   # 🔧 2026-12-30 잰 값: 그릇 < 4 · 그림자 13~17 · 바탕 29~40 (바탕의 절반에서 가르니 짙은 그림자가 남았다)
     m = N.binary_fill_holes(N.binary_closing(np.pad(m, 20), iterations=6)[20:-20, 20:-20]); m = N.binary_opening(m, iterations=6)
     l, n = N.label(m); m = l == 1 + np.argmax(N.sum(m, l, range(1, n + 1)))
     c = max(cv2.findContours(m.astype(np.uint8), 0, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0].astype(float)
