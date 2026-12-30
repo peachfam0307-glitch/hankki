@@ -57,6 +57,7 @@ await p.close(); p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.st
 본다('위젯에서 적은 것을 받아도 단추가 없다', (await 상태(p)).장.some((x) => x.id === 'w10') && (await 단추()) === 0)
 await p.getByLabel('살 재료 적기').fill('어묵'); await p.keyboard.press('Enter'); await p.waitForTimeout(700)
 본다('글문이 없을 때 앱에서만 바뀌면 단추가 보인다', (await 단추()) === 1)
+await p.getByText('한끼 위젯에 보내기').click(); await p.waitForTimeout(400); 본다('보내기를 누르면 보냈다고 말하고 단추가 사라진다', (await p.getByText('장보기를 한끼 위젯에 보냈어요').count()) > 0 && (await 단추()) === 0)
 if (OUT) await p.screenshot({ path: OUT + '/위젯단추.png' })
 // 담는 순간 나가는 주소를 잡는다
 const cdp = await c.newCDPSession(p); await cdp.send('Page.enable'); const 나간 = []; cdp.on('Page.frameRequestedNavigation', (e) => 나간.push(e.url)); cdp.on('Page.frameScheduledNavigation', (e) => 나간.push(e.url))
