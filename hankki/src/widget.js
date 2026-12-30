@@ -6,7 +6,7 @@
 //   ⛔⛔ 꼭 «#» 뒤에 붙인다(2026-12-30 재현) — «?» 로 붙이면 ㉮인터넷이 없을 때 앱이 안 열리고(서비스워커가 다른 주소로 본다)
 //      ㉯많이 적으면 주소가 길어 서버가 거절하고(414 · 8천 자쯤) ㉰적은 글이 서버로 나간다. # 뒤는 폰 밖으로 안 나간다.
 //   💰 목록은 폰 안에서만 오간다 — 서버 0.
-import { todayKST } from './today.js'
+import { todayKST, daysAheadKST } from './today.js'
 import { 창업자폰 } from './utils.js'
 
 const 꾸러미 = 'io.github.peachfam0307_glitch.twa'
@@ -52,8 +52,7 @@ let 고르기로 = false
 export const 고르기펼까 = () => { const g = 고르기로 || 갈곳 === 'gather'; 고르기로 = false; return g }
 
 const 날합 = (돈, 오늘) => {
-  const d = new Date(오늘 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 62)
-  const 처음 = d.toISOString().slice(0, 10), 합 = {}
+  const 처음 = daysAheadKST(-62, new Date(오늘 + 'T12:00:00+09:00')), 합 = {}
   for (const e of 돈) if (String(e.d) >= 처음 && Number(e.won) > 0) 합[e.d] = (합[e.d] || 0) + Number(e.won)
   return 합
 }
