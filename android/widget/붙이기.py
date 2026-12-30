@@ -46,6 +46,7 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
             </intent-filter>
         </activity>
         <activity android:name=".WidgetEditActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
+        <activity android:name=".WidgetMallActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
         <activity android:name=".WidgetInputActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
 ''')
 끼우기(자바 / 'LauncherActivity.java', '        return uri;', '''        // 🧺 위젯이 있는 껍데기라고 웹앱에 알리고, 위젯에서 «한 일»을 같이 넘긴다 — 웹앱이 받았다고 하면 그때 지운다

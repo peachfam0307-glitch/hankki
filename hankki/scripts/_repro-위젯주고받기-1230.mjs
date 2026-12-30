@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { SEED_COACH_SEEN } from '../src/coach.js'
-import { 위젯주소 } from '../src/widget.js'
+import { 위젯주소, 위젯글 } from '../src/widget.js'
 const OUT = process.argv[2], DIST = join(new URL('..', import.meta.url).pathname, 'dist')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
 const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/hankki/, ''); if (p === '/' || !p) p = '/index.html'
@@ -23,7 +23,7 @@ const 상태 = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getIt
 const 장보기 = async (p) => { await p.locator('.nav-item').filter({ hasText: '장보기' }).first().click(); await p.waitForTimeout(700) }
 
 let p = await 열기(''); await 장보기(p)
-본다('위젯 없는 앱에서는 단추가 없다', (await p.getByText('바탕화면 메모에 보내기').count()) === 0 && (await p.getByText('요리 골라서 재료 모으기').count()) === 0)
+본다('위젯 없는 앱에서는 단추가 없다', (await p.getByText('한끼 위젯에 보내기').count()) === 0 && (await p.getByText('요리 골라서 재료 모으기').count()) === 0)
 for (const t of ['대파', '두부']) { await p.getByLabel('살 재료 적기').fill(t); await p.keyboard.press('Enter'); await p.waitForTimeout(200) }
 await p.waitForTimeout(600); const 대파 = (await 상태(p)).장.find((x) => x.name === '대파'); await p.close()
 
@@ -51,7 +51,7 @@ await p.goBack(); await p.waitForTimeout(500); await 장보기(p); await p.getBy
 await p.evaluate(() => window.__문.postMessage(JSON.stringify({ ops: [{ t: 'add', i: 'w9', n: '식빵', k: 'k11' }] }))); await p.waitForTimeout(900)
 본다('앱이 켜진 채로 위젯에서 적으면 바로 들어온다', (await p.locator('.shop-row').filter({ hasText: '식빵' }).count()) === 1 && await p.evaluate(() => window.__온.at(-1).ack.includes('k11')))
 await p.close(); p = await 열기('?wshell=1')
-const 단추 = async (말 = '바탕화면 메모에 보내기') => p.getByText(말).count()
+const 단추 = async (말 = '한끼 위젯에 보내기') => p.getByText(말).count()
 await 장보기(p); 본다('메모가 앱과 같으면 「보내기」 단추가 없다', (await 단추()) === 0 && (await p.getByText('요리 골라서 재료 모으기').count()) === 1)
 await p.close(); p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.stringify([{ t: 'add', i: 'w10', n: '김', k: 'k12' }]))); await p.waitForTimeout(600); await 장보기(p)
 본다('위젯에서 적은 것을 받아도 단추가 없다', (await 상태(p)).장.some((x) => x.id === 'w10') && (await 단추()) === 0)
@@ -62,13 +62,15 @@ if (OUT) await p.screenshot({ path: OUT + '/위젯단추.png' })
 const cdp = await c.newCDPSession(p); await cdp.send('Page.enable'); const 나간 = []; cdp.on('Page.frameRequestedNavigation', (e) => 나간.push(e.url)); cdp.on('Page.frameScheduledNavigation', (e) => 나간.push(e.url))
 await p.getByText('요리 골라서 재료 모으기').click(); await p.waitForTimeout(400)
 await p.getByLabel('요리 찾기').fill('제육볶음'); await p.waitForTimeout(250); await p.locator('.gather-row').filter({ has: p.locator('b', { hasText: /^제육볶음$/ }) }).first().click(); await p.locator('.gather-foot .btn-primary').click(); await p.waitForTimeout(300)
-await p.locator('.gather-foot .btn-primary').click(); await p.waitForTimeout(500); 본다('담으면 메모에도 담겼다고 말한다', (await p.getByText(/장보기와 바탕화면 메모에 담았어요/).count()) > 0); if (OUT) await p.screenshot({ path: OUT + '/담은뒤.png' }); await p.waitForTimeout(800)
+await p.locator('.gather-foot .btn-primary').click(); await p.waitForTimeout(500); 본다('담으면 메모에도 담겼다고 말한다', (await p.getByText(/한끼 위젯에 담았어요/).count()) > 0); if (OUT) await p.screenshot({ path: OUT + '/담은뒤.png' }); await p.waitForTimeout(800)
 본다('담고 나면 「보내기」 단추가 없다', (await 단추()) === 0)
 s = await 상태(p); 본다('담으면 장보기에 들어가고 판이 닫힌다', s.장.some((x) => x.name === '돼지고기 앞다리살') && (await p.locator('.gather').count()) === 0)
 const 주소 = 나간.find((u) => u.startsWith('intent:')); 본다('담는 순간 위젯으로 간다', !!주소, 나간.map((u) => u.slice(0, 40)).join(' , '))
 if (주소) { const d = JSON.parse(decodeURIComponent(주소.match(/[?&]d=([^#&]*)/)[1])); 본다('보낸 목록 = 앱의 목록', JSON.stringify(d.items.map((x) => x.i).sort()) === JSON.stringify(s.장.map((x) => x.id).sort())); 본다('받은 일의 번호도 같이 간다', ['k1', 'k2', 'k3'].every((k) => d.ack.includes(k))) }
+{ const g = 위젯글({ foodCost: [{ id: 1, d: '2026-12-30', won: 5000, k: 'out' }, { id: 2, d: '2026-12-30', won: 700, k: 'shop' }, { id: 3, d: '2026-11-01', won: 30, k: 'out' }, { id: 4, d: '2026-08-01', won: 9, k: 'out' }], foodBudget: { w: 100, m: 0, start: 13, wstart: 0 } }, '2026-12-30')
+본다('날짜별 합계와 앱에서 정한 시작일·예산이 간다', JSON.stringify(g.days) === '{"2026-12-30":5700,"2026-11-01":30}' && g.ms === 13 && g.ws === 0 && g.bw === 100 && !g.me, JSON.stringify(g.days)) }
 const 긴 = 위젯주소({ shoppingList: Array.from({ length: 300 }, (_, i) => ({ id: 'x' + i, name: '아주 긴 재료 이름 '.repeat(9) })), foodCost: Array.from({ length: 900 }, (_, i) => ({ id: 'c' + i, d: '2026-12-01', won: 1000, memo: '메모 '.repeat(20), k: 'out' })) }); 본다('300줄이어도 껍데기가 받는 크기 안(100줄로 자른다)', JSON.parse(decodeURIComponent(긴.match(/d=([^#&]*)/)[1])).items.length === 100 && decodeURIComponent(긴).length < 20000, decodeURIComponent(긴).length + '자')
-await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 메모 붙이기')) === 1 && (await 단추()) === 0)
+await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 한끼 위젯 붙이기')) === 1 && (await 단추()) === 0)
 await p.close(); p = await 열기('?wshell=1&wops=%7Bbroken'); 본다('깨진 소식에도 앱이 켜진다', (await p.locator('.nav-item').count()) > 0)
 await p.close()
 // 🔒 밖에서 만든 링크로는 아무것도 못 넣는다(2026-12-30 검토)

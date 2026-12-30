@@ -15,13 +15,15 @@ import org.json.JSONArray;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
 /** 바탕화면 메모지 — 장보기 · 가계부 · 레시피 세 장. 줄을 누르면 앱을 열지 않고 체크된다. */
 public class ShoppingWidget extends AppWidgetProvider {
-    static final String TOGGLE = "io.github.peachfam0307_glitch.twa.WIDGET_TOGGLE", TAB = "io.github.peachfam0307_glitch.twa.WIDGET_TAB";
+    static final String TOGGLE = "io.github.peachfam0307_glitch.twa.WIDGET_TOGGLE", TAB = "io.github.peachfam0307_glitch.twa.WIDGET_TAB",
+            DAY = "io.github.peachfam0307_glitch.twa.WIDGET_DAY";
     static final String ID = "id", WHICH = "tab", HOME = "https://peachfam0307-glitch.github.io/hankki/";
 
     @Override
@@ -34,6 +36,9 @@ public class ShoppingWidget extends AppWidgetProvider {
             WidgetStore.tab(c, in.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0), in.getIntExtra(WHICH, 0));
             refresh(c);
             if (in.getIntExtra(WHICH, 0) == 2) week(c);
+        } else if (DAY.equals(in.getAction())) {   // 날이 바뀌었다 — 「오늘」 합계와 이번 주 레시피
+            refresh(c);
+            week(c);
         } else {
             super.onReceive(c, in);
         }
@@ -70,6 +75,14 @@ public class ShoppingWidget extends AppWidgetProvider {
     private static void draw(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) m.updateAppWidget(id, views(c, id));
         m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+        if (ids.length > 0) tomorrow(c);
+    }
+
+    /** 자정이 지나 폰을 켜면 한 번 다시 그린다 — 폰을 깨우지는 않는다 */
+    private static void tomorrow(Context c) {
+        android.app.AlarmManager a = c.getSystemService(android.app.AlarmManager.class);
+        long nine = 9 * 3600000L, one = 86400000L, next = ((System.currentTimeMillis() + nine) / one + 1) * one - nine + 60000;
+        if (a != null) a.set(android.app.AlarmManager.RTC, next, PendingIntent.getBroadcast(c, 9, new Intent(c, ShoppingWidget.class).setAction(DAY), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     }
 
     static RemoteViews views(Context c, int id) {
@@ -108,6 +121,9 @@ public class ShoppingWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(tab[k], tab(c, id, k));
         }
 
+        show(v, R.id.w_sums, money && !flat);
+        if (money) sums(c, v, look, w);
+
         boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
         for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) look.size(v, t, 16);
         look.size(v, R.id.w_search_t, 15);
@@ -116,8 +132,8 @@ public class ShoppingWidget extends AppWidgetProvider {
         look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
         for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
         v.setTextViewText(R.id.w_write, w < 72 + (money ? 215 : 150) * look.scale ? "＋" : "＋ 적기");
-        v.setTextViewText(R.id.w_edit, money ? monthText(c) : "고치기");
-        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "요리 담기");
+        v.setTextViewText(R.id.w_edit, money ? "가계부 보기" : "고치기");
+        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "사러가기");
         v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
         show(v, R.id.w_write, !cook);
@@ -140,7 +156,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_search, page(c, 6, "gather"));
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
         v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
-        v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : page(c, 6, "gather"));
+        v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : open(c, 10, new Intent(c, WidgetMallActivity.class)));
         PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         v.setOnClickPendingIntent(R.id.w_gear, deco);
         v.setOnClickPendingIntent(R.id.w_gear_top, deco);
@@ -150,9 +166,60 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     private static void show(RemoteViews v, int view, boolean yes) { v.setViewVisibility(view, yes ? View.VISIBLE : View.GONE); }
 
-    private static String monthText(Context c) {
-        String ym = today().substring(0, 7);
-        return Integer.parseInt(ym.substring(5)) + "월 " + won(WidgetStore.month(c, ym)) + "원";
+    /** 오늘 · 이번 주 · 이번 달을 한 줄에. 달·주가 언제 시작하는지와 예산은 앱에서 정한 대로 */
+    private static void sums(Context c, RemoteViews v, WidgetLook look, int w) {
+        String t = today();
+        String[] from = {t, weekFrom(t, WidgetStore.weekStart(c)), monthFrom(t, WidgetStore.monthStart(c))}, to = {t, last(from[1], 2), last(from[2], 0)};
+        String[] name = {"오늘", "이번 주", Integer.parseInt(from[2].substring(5, 7)) + "월"};
+        long[] budget = {0, WidgetStore.budget(c, "w"), WidgetStore.budget(c, "m")};
+        int[] box = {R.id.w_s0, R.id.w_s1, R.id.w_s2}, k = {R.id.w_s0_k, R.id.w_s1_k, R.id.w_s2_k}, n = {R.id.w_s0_n, R.id.w_s1_n, R.id.w_s2_n}, b = {R.id.w_s0_b, R.id.w_s1_b, R.id.w_s2_b};
+        boolean narrow = w < 250;   // 좁으면 이번 달만
+        show(v, box[0], !narrow);
+        show(v, box[1], !narrow);
+        float cell = narrow ? w - 60 : (w - 74) / 3f, font = c.getResources().getConfiguration().fontScale;
+        for (int i = 0; i < 3; i++) {
+            long sum = WidgetStore.sum(c, from[i], to[i]), left = budget[i] - sum;
+            v.setTextViewText(k[i], name[i]);
+            v.setTextViewText(n[i], won(sum) + "원");
+            v.setTextViewText(b[i], budget[i] == 0 ? "" : left >= 0 ? won(left) + "원 남음" : won(-left) + "원 더 씀");
+            show(v, b[i], budget[1] + budget[2] > 0);
+            look.ink(v, k[i], WidgetLook.MAIN);
+            look.ink(v, n[i], WidgetLook.TEXT);
+            look.ink(v, b[i], WidgetLook.MAIN);
+            look.size(v, k[i], 12);
+            look.size(v, n[i], Math.min(16, cell / ((won(sum).length() + 1) * .6f * font * look.scale)));   // 칸에 다 들어가게
+            look.size(v, b[i], Math.min(11, cell / ((won(Math.abs(left)).length() + 4) * .62f * font * look.scale)));
+        }
+    }
+
+    private static Calendar at(String d) {
+        Calendar k = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        k.clear();
+        k.set(Integer.parseInt(d.substring(0, 4)), Integer.parseInt(d.substring(5, 7)) - 1, Integer.parseInt(d.substring(8)));
+        return k;
+    }
+
+    private static String text(Calendar k) { return String.format(Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DATE)); }
+
+    static String weekFrom(String day, int start) {
+        Calendar k = at(day);
+        k.add(Calendar.DATE, -((k.get(Calendar.DAY_OF_WEEK) - 1 - start + 7) % 7));
+        return text(k);
+    }
+
+    static String monthFrom(String day, int start) {
+        Calendar k = at(day);
+        boolean before = k.get(Calendar.DATE) < start;
+        k.set(Calendar.DATE, start);
+        if (before) k.add(Calendar.MONTH, -1);
+        return text(k);
+    }
+
+    /** 그 칸의 마지막 날 — 앞날로 적어 둔 것도 앱처럼 같이 센다 */
+    static String last(String from, int span) {
+        Calendar k = at(from);
+        if (span == 0) { k.add(Calendar.MONTH, 1); k.add(Calendar.DATE, -1); } else if (span == 2) k.add(Calendar.DATE, 6);
+        return text(k);
     }
 
     static String won(long n) { return NumberFormat.getIntegerInstance(Locale.KOREA).format(n); }

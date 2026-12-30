@@ -213,7 +213,7 @@ export default function ShopScreen({ mode = 'shop' }) {
         {/* 📱 바탕화면 메모가 앱과 «다를 때만» 보인다 (2026-12-30 창업자 「이걸 눌러야 메모에 넣어지나 고민했었어」) */}
         {위젯할일(store) && (
           <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => 위젯에보내기(store, true)}>
-            {위젯할일(store) === '붙이기' ? '바탕화면에 메모 붙이기' : '바탕화면 메모에 보내기'}
+            {위젯할일(store) === '붙이기' ? '바탕화면에 한끼 위젯 붙이기' : '한끼 위젯에 보내기'}
           </button>
         )}
         {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
