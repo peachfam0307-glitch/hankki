@@ -24,7 +24,6 @@ public class ShoppingRows extends RemoteViewsService {
         private final int widget;
         private JSONArray rows = new JSONArray();
         private boolean money, cook;
-        private String title = "";
         private WidgetLook look;
 
         Rows(Context c, int widget) { this.c = c; this.widget = widget; }
@@ -38,10 +37,9 @@ public class ShoppingRows extends RemoteViewsService {
             money = page == 1;
             cook = page == 2;
             if (cook) {
-                JSONObject w = WeekData.now(c, ShoppingWidget.today());
-                JSONArray it = w == null ? null : w.optJSONArray("items");
-                rows = it == null ? new JSONArray() : it;
-                title = w == null ? "" : "이번 주 재료, " + w.optString("title");
+                rows = new JSONArray();
+                JSONArray all = WeekData.sections(c, ShoppingWidget.today());
+                for (int i = 0; i < all.length(); i++) week(all.optJSONArray(i).optString(0), all.optJSONArray(i).optJSONArray(1));
                 return;
             }
             if (money) { rows = WidgetStore.costs(c); return; }
@@ -52,8 +50,15 @@ public class ShoppingRows extends RemoteViewsService {
             rows = out;
         }
 
+        /** 제목 한 줄, 그 아래 두 개씩 */
+        private void week(String head, JSONArray it) {
+            if (it == null || it.length() == 0) return;
+            rows.put(head);
+            for (int i = 0; i < it.length(); i += 2) rows.put(new JSONArray().put(it.optJSONObject(i)).put(it.optJSONObject(i + 1)));
+        }
+
         @Override public void onDestroy() { }
-        @Override public int getCount() { return !cook ? rows.length() : rows.length() == 0 ? 0 : 1 + (rows.length() + 1) / 2; }
+        @Override public int getCount() { return rows.length(); }
 
         @Override
         public RemoteViews getViewAt(int at) {
@@ -87,16 +92,22 @@ public class ShoppingRows extends RemoteViewsService {
         }
 
         private RemoteViews cookRow(int at) {
-            RemoteViews v = new RemoteViews(c.getPackageName(), at == 0 ? R.layout.widget_row_week : R.layout.widget_row_food);
-            if (at == 0) {
-                v.setTextViewText(R.id.k_title, title);
-                look.ink(v, R.id.k_title, WidgetLook.OFF);
-                look.size(v, R.id.k_title, 15);
+            RemoteViews v = new RemoteViews(c.getPackageName(), rows.optJSONArray(at) == null ? R.layout.widget_row_week : R.layout.widget_row_food);
+            JSONArray two = rows.optJSONArray(at);
+            if (two == null) {
+                String[] t = rows.optString(at).split(", ", 2);   // 「이번 주 재료, 꼬막」 → 굵은 제목과 색 이름표
+                v.setTextViewText(R.id.k_title, t[0]);
+                v.setTextViewText(R.id.k_tag, t.length > 1 ? t[1] : "");
+                v.setViewVisibility(R.id.k_tag, t.length > 1 ? View.VISIBLE : View.GONE);
+                v.setViewVisibility(R.id.k_gap, at > 0 ? View.VISIBLE : View.GONE);
+                look.ink(v, R.id.k_title, WidgetLook.TEXT);
+                look.size(v, R.id.k_title, 17);
+                look.size(v, R.id.k_tag, 14);
                 return v;
             }
             int[] cell = {R.id.f_c0, R.id.f_c1}, pic = {R.id.f_p0, R.id.f_p1}, name = {R.id.f_n0, R.id.f_n1};
             for (int k = 0; k < 2; k++) {
-                JSONObject x = rows.optJSONObject((at - 1) * 2 + k);
+                JSONObject x = two.optJSONObject(k);
                 v.setViewVisibility(cell[k], x == null ? View.INVISIBLE : View.VISIBLE);
                 if (x == null) continue;
                 Bitmap b = WeekData.small(c, x.optString("img"));

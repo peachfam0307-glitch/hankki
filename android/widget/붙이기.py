@@ -24,6 +24,10 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
     assert not to.exists(), f'⛔ 이름이 겹친다: {to}'
     shutil.copy(f, to)
 
+# 이번 주 레시피를 받아 오려면 있어야 한다. bubblewrap 은 안 넣어 준다 → 25판은 레시피 칸이 늘 비었다(2026-12-30 폰에서 확인)
+끼우기(앱 / 'AndroidManifest.xml', '    <application', '    <uses-permission android:name="android.permission.INTERNET" />\n'
+     # 가게 앱이 깔려 있나 보려면 이름을 미리 적어야 한다(안드로이드 11부터)
+     + '    <queries>' + ''.join(f'<package android:name="{p}" />' for p in ('com.coupang.mobile', 'com.dbs.kurly.m2', 'kr.co.emart.emartmall', 'com.osp.lotte.mobile', 'com.gaeasoft.oasis', 'com.naturaldream.app', 'kr.or.hansalim.shop', 'kr.co.ssg', 'com.choroc.mgreen.app', 'com.elevenst', 'com.ebay.kr.gmarket')) + '</queries>\n')
 끼우기(앱 / 'AndroidManifest.xml', '    </application>', '''
         <!-- 🧺 장보기 위젯 (android/widget/붙이기.py) -->
         <receiver android:name=".ShoppingWidget" android:exported="false" android:label="@string/w_name">
@@ -44,6 +48,7 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
             </intent-filter>
         </activity>
         <activity android:name=".WidgetEditActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
+        <activity android:name=".WidgetMallActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
         <activity android:name=".WidgetInputActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
 ''')
 끼우기(자바 / 'LauncherActivity.java', '        return uri;', '''        // 🧺 위젯이 있는 껍데기라고 웹앱에 알리고, 위젯에서 «한 일»을 같이 넘긴다 — 웹앱이 받았다고 하면 그때 지운다

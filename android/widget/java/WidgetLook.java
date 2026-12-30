@@ -107,7 +107,7 @@ final class WidgetLook {
     /** 종이 한 장을 그린다. 화면보다 조금 성글게(1dp = 1.5칸) 그려서 가볍다. */
     Bitmap paper(boolean phoneDark) {
         float d = 1.5f, r = 24 * d;
-        int w = Math.round((width > 0 ? Math.min(width, 700) : 340) * d), h = Math.round(Math.max(40, (height > 0 ? Math.min(height, 700) : 300) - top) * d);
+        int w = Math.round((width > 0 ? Math.min(width, 700) : 340) * d), h = Math.round(Math.max(40, (height > 0 ? Math.min(height, 1000) : 300) - top) * d);
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888), in = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas p = new Canvas(in);
         Paint q = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);

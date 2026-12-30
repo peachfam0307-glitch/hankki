@@ -12,6 +12,12 @@ struct WBox: Codable {
     var costs: [WCost] = []
     var m = ""
     var w = 0
+    // 날짜별 합계 · 달 시작일 · 주 시작 요일 · 주 예산 · 달 예산 (옛 웹이면 없다)
+    var days: [String: Int]?
+    var ms: Int?
+    var ws: Int?
+    var bw: Int?
+    var bm: Int?
     var ops: [WOp] = []
     var tab = 0
 }
@@ -54,6 +60,9 @@ enum WidgetBox {
         }
         b.m = o["m"] as? String ?? ""
         b.w = max(0, (o["w"] as? NSNumber)?.intValue ?? 0)
+        func num(_ k: String) -> Int? { (o[k] as? NSNumber)?.intValue }
+        b.days = (o["days"] as? [String: Any])?.compactMapValues { ($0 as? NSNumber)?.intValue }
+        b.ms = num("ms"); b.ws = num("ws"); b.bw = num("bw"); b.bm = num("bm")
         let ack = Set((o["ack"] as? [String]) ?? [])
         b.ops.removeAll { ack.contains($0.k) }
         for op in b.ops { if let at = b.items.firstIndex(where: { $0.i == op.i }) { b.items[at].d = op.d } }
@@ -82,6 +91,24 @@ enum WidgetBox {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Seoul")!
         let p = c.dateComponents([.year, .month, .day], from: now)
         return String(format: "%04d-%02d-%02d", p.year!, p.month!, p.day!)
+    }
+
+    struct Span: Hashable { var name: String; var sum: Int; var left: Int? }
+
+    /// 오늘 · 이번 주 · 이번 달 — 달·주가 언제 시작하는지는 앱에서 정한 대로(갤럭시 ShoppingWidget.sums 와 같다)
+    static func spans(_ b: WBox, _ day: String) -> [Span] {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        func text(_ d: Date) -> String { let p = c.dateComponents([.year, .month, .day], from: d); return String(format: "%04d-%02d-%02d", p.year!, p.month!, p.day!) }
+        let n = day.split(separator: "-").compactMap { Int($0) }
+        guard n.count == 3, let t = c.date(from: DateComponents(year: n[0], month: n[1], day: n[2])) else { return [] }
+        let ms = min(28, max(1, b.ms ?? 1)), ws = min(6, max(0, b.ws ?? 1))
+        let week = c.date(byAdding: .day, value: -((c.component(.weekday, from: t) - 1 - ws + 7) % 7), to: t)!
+        let month = c.date(from: DateComponents(year: n[0], month: n[2] < ms ? n[1] - 1 : n[1], day: ms))!
+        let list = b.days ?? Dictionary(b.costs.map { ($0.d, $0.w) }, uniquingKeysWith: +)
+        func sum(_ from: Date, _ to: Date) -> Int { let a = text(from), z = text(to); return list.reduce(0) { $1.key >= a && $1.key <= z ? $0 + $1.value : $0 } }
+        let s = [sum(t, t), sum(week, c.date(byAdding: .day, value: 6, to: week)!), sum(month, c.date(byAdding: .day, value: -1, to: c.date(byAdding: .month, value: 1, to: month)!)!)]
+        func left(_ k: Int?, _ v: Int) -> Int? { (k ?? 0) > 0 ? k! - v : nil }
+        return [Span(name: "오늘", sum: s[0], left: nil), Span(name: "이번 주", sum: s[1], left: left(b.bw, s[1])), Span(name: "\(c.component(.month, from: month))월", sum: s[2], left: left(b.bm, s[2]))]
     }
 
     static func nextMidnight(_ now: Date = Date()) -> Date {

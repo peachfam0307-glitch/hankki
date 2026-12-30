@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /**
  * 메모지 위젯이 보는 것과, 위젯에서 «한 일»을 폰 안에 적어 두는 곳.
  *  - items = [{i:번호, n:이름, d:샀나}]            살 것
- *  - costs = [{i:번호, d:날짜, n:무엇, w:원}]       쓴 돈(최근 것부터) · month = {m:"2026-12", w:합계}
+ *  - costs = [{i:번호, d:날짜, n:무엇, w:원}]       쓴 돈(최근 것부터) · days = {날짜: 그날 쓴 돈}  (합계는 여기서 더한다)
  *  - ops   = [{k:열쇠, t:종류, …}]                  위젯에서 한 일. 앱을 열 때 웹앱에 넘기고, 웹앱이 «받았다»고 한 것만 지운다.
  * 서버로 나가는 것은 없다.
  */
@@ -31,11 +31,34 @@ final class WidgetStore {
     static synchronized JSONArray costs(Context c) { return read(c, "costs"); }
     static synchronized JSONArray ops(Context c) { return read(c, "ops"); }
 
-    /** 이번 달에 쓴 돈. 달이 바뀌었는데 앱을 안 열었으면 0 부터(지난달 합계를 이번 달이라고 보여 주지 않는다). */
-    static synchronized long month(Context c, String ym) {
-        SharedPreferences p = prefs(c);
-        return ym.equals(p.getString("month", "")) ? p.getLong("sum", 0) : 0;
+    private static JSONObject days(Context c) { try { return new JSONObject(prefs(c).getString("days", "{}")); } catch (JSONException e) { return new JSONObject(); } }
+
+    /** 그 날부터 그 날까지 쓴 돈(두 날 다 넣는다) */
+    static synchronized long sum(Context c, String from, String to) {
+        JSONObject d = days(c);
+        long s = 0;
+        for (java.util.Iterator<String> i = d.keys(); i.hasNext(); ) { String k = i.next(); if (k.compareTo(from) >= 0 && k.compareTo(to) <= 0) s += d.optLong(k); }
+        return s;
     }
+
+    /** 앱에서 정한 달 시작일(1~28)과 주 시작 요일(0=일) */
+    static int monthStart(Context c) { return prefs(c).getInt("mstart", 1); }
+    static int weekStart(Context c) { return prefs(c).getInt("wstart", 1); }
+
+    /** 창업자 폰인가 — 이 폰에서는 쿠팡을 수익 링크가 아니라 보통 주소로 연다(본인이 산 것이 실적에 섞이지 않게) */
+    static boolean mine(Context c) { return prefs(c).getBoolean("mine", false); }
+
+    /** 「사러가기」에 보일 가게 */
+    static JSONArray malls(Context c) {
+        JSONArray a = new JSONArray(), old = read(c, "malls");
+        for (int i = 0; i < old.length(); i++) if (WidgetMallActivity.known(old.opt(i)) >= 0) a.put(old.opt(i));
+        if (a.length() == 0) for (int i = 0; i < WidgetMallActivity.BASIC; i++) a.put(WidgetMallActivity.MALLS[i][0]);
+        return a;
+    }
+    static void malls(Context c, JSONArray a) { prefs(c).edit().putString("malls", a.toString()).commit(); }
+
+    /** 앱에서 정한 예산 — which: w(주) · m(달). 안 정했으면 0 */
+    static long budget(Context c, String which) { return prefs(c).getLong("budget" + which, 0); }
 
     /** 위젯마다 어느 장을 펴 뒀나 — 0 살 것 · 1 쓴 돈 */
     static int tab(Context c, int id) { return prefs(c).getInt("tab" + id, 0); }
@@ -52,7 +75,7 @@ final class WidgetStore {
         prefs(c).edit().putInt("color" + id, color).putInt("alpha" + id, alpha).putInt("size" + id, size).commit();
     }
 
-    /** 웹앱이 보낸 것. {v:1, items, costs, m, w, ack} — 모양이 틀리면 아무것도 안 바꾼다. */
+    /** 웹앱이 보낸 것. {v:1, items, costs, days, ms, ws, bw, bm, me, ack} — 모양이 틀리면 아무것도 안 바꾼다. */
     static synchronized boolean receive(Context c, String json) {
         try {
             JSONObject o = new JSONObject(json);
@@ -71,8 +94,11 @@ final class WidgetStore {
                 if (x == null || x.optLong("w") <= 0 || !day(x.optString("d"))) continue;
                 s.costs.put(new JSONObject().put("i", x.optString("i")).put("d", x.optString("d")).put("n", clean(x.optString("n"), 40)).put("w", x.optLong("w")).put("c", x.optString("c")));
             }
-            s.month = o.optString("m");
-            s.sum = Math.max(0, o.optLong("w"));
+            JSONObject days = o.optJSONObject("days");
+            if (days != null) for (java.util.Iterator<String> i = days.keys(); i.hasNext(); ) { String k = i.next(); if (day(k) && days.optLong(k) > 0) s.days.put(k, days.optLong(k)); }
+            else for (int i = 0; i < s.costs.length(); i++) s.spend(s.costs.getJSONObject(i).optString("d"), s.costs.getJSONObject(i).optLong("w"));   // 옛 웹앱은 날짜별 합계를 안 보낸다
+            int ms = o.optInt("ms", 1), ws = o.optInt("ws", 1);
+            prefs(c).edit().putInt("mstart", ms >= 1 && ms <= 28 ? ms : 1).putInt("wstart", ws >= 0 && ws <= 6 ? ws : 1).putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
             JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
             // 아직 앱이 못 받은 «위젯에서 한 일»은 새 목록 위에 다시 얹는다 — 안 그러면 방금 한 체크가 풀려 보인다
             for (int i = 0; i < ops.length(); i++) s.apply(ops.getJSONObject(i));
@@ -129,8 +155,7 @@ final class WidgetStore {
             State s = new State();
             s.items = read(c, "items");
             s.costs = read(c, "costs");
-            s.month = prefs(c).getString("month", "");
-            s.sum = prefs(c).getLong("sum", 0);
+            s.days = days(c);
             s.apply(op);
             if (!s.save(c, ops)) return false;
             WidgetLink.send(c);   // 한끼가 켜져 있으면 바로 알려 준다
@@ -142,8 +167,9 @@ final class WidgetStore {
 
     private static final class State {
         JSONArray items = new JSONArray(), costs = new JSONArray();
-        String month = "";
-        long sum;
+        JSONObject days = new JSONObject();
+
+        void spend(String d, long won) throws JSONException { days.put(d, Math.max(0, days.optLong(d) + won)); }
 
         void apply(JSONObject op) throws JSONException {
             String t = op.optString("t"), id = op.optString("i");
@@ -174,9 +200,7 @@ final class WidgetStore {
                 }
                 if (!in) out.put(row);
                 costs = out;
-                String ym = d.substring(0, 7);
-                if (month.isEmpty() || ym.compareTo(month) > 0) { month = ym; sum = 0; }
-                if (ym.equals(month)) sum += op.optLong("w");
+                spend(d, op.optLong("w"));
             } else if ("costdel".equals(t)) {
                 dropCost(id);
             }
@@ -185,13 +209,13 @@ final class WidgetStore {
         private void dropCost(String id) throws JSONException {
             int i = at(costs, id);
             if (i < 0) return;
-            if (costs.getJSONObject(i).optString("d").startsWith(month)) sum = Math.max(0, sum - costs.getJSONObject(i).optLong("w"));
+            spend(costs.getJSONObject(i).optString("d"), -costs.getJSONObject(i).optLong("w"));
             costs.remove(i);
         }
 
         boolean save(Context c, JSONArray ops) {
             return prefs(c).edit().putString("items", items.toString()).putString("costs", costs.toString())
-                    .putString("month", month).putLong("sum", sum).putString("ops", ops.toString()).commit();
+                    .putString("days", days.toString()).putString("ops", ops.toString()).commit();
         }
     }
 
@@ -225,7 +249,7 @@ final class WidgetStore {
         Uri.Builder b = uri.buildUpon().clearQuery();
         String go = "";
         for (String k : uri.getQueryParameterNames()) if ("go".equals(k)) go = uri.getQueryParameter(k); else for (String x : uri.getQueryParameters(k)) b.appendQueryParameter(k, x);
-        String f = "wshell=1&n=" + shortId();
+        String f = "wshell=1&n=" + shortId() + "&w=" + android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(new android.content.ComponentName(c, ShoppingWidget.class)).length;   // w = 바탕화면에 붙인 메모 수
         if (go != null && !go.isEmpty()) f += "&go=" + Uri.encode(go);
         if (ops.length() > 0) f += "&wops=" + Uri.encode(ops.toString());
         return b.encodedFragment(f).build();

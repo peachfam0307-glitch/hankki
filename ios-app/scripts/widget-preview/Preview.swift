@@ -8,7 +8,7 @@ import SwiftUI
         // ── 저장칸 시험
         func check(_ name: String, _ ok: Bool) { print(ok ? "  ✓" : "  ✗", name); if !ok { exit(1) } }
         let ym = String(WidgetBox.today().prefix(7))
-        let json = "{\"v\":1,\"ack\":[],\"m\":\"\(ym)\",\"w\":248700,\"items\":[{\"i\":\"a\",\"n\":\"돼지고기 앞다리살\"},{\"i\":\"b\",\"n\":\"대파\"},{\"i\":\"c\",\"n\":\"애호박\"},{\"i\":\"d\",\"n\":\"감자\",\"d\":true}],\"costs\":[{\"i\":\"z\",\"d\":\"\(ym)-30\",\"n\":\"치킨\",\"w\":18000},{\"i\":\"x\",\"d\":\"\(ym)-02\",\"n\":\"이마트\",\"w\":43500},{\"i\":\"y\",\"d\":\"\(ym)-01\",\"n\":\"짜장면\",\"w\":16000}]}"
+        let json = "{\"v\":1,\"ack\":[],\"m\":\"\(ym)\",\"w\":248700,\"days\":{\"\(ym)-30\":18000,\"\(ym)-02\":43500,\"\(ym)-01\":187200},\"ms\":1,\"ws\":1,\"bw\":100000,\"bm\":400000,\"items\":[{\"i\":\"a\",\"n\":\"돼지고기 앞다리살\"},{\"i\":\"b\",\"n\":\"대파\"},{\"i\":\"c\",\"n\":\"애호박\"},{\"i\":\"d\",\"n\":\"감자\",\"d\":true}],\"costs\":[{\"i\":\"z\",\"d\":\"\(ym)-30\",\"n\":\"치킨\",\"w\":18000},{\"i\":\"x\",\"d\":\"\(ym)-02\",\"n\":\"이마트\",\"w\":43500},{\"i\":\"y\",\"d\":\"\(ym)-01\",\"n\":\"짜장면\",\"w\":16000}]}"
         check("웹이 보낸 것이 들어온다", WidgetBox.receive(json) && WidgetBox.read().items.count == 4 && WidgetBox.read().w == 248700)
         check("이상한 글은 버린다", !WidgetBox.receive("{") && !WidgetBox.receive("{\"v\":2,\"items\":[]}") && WidgetBox.read().items.count == 4)
         WidgetBox.toggle("b"); WidgetBox.toggle("b"); WidgetBox.toggle("b")
@@ -18,6 +18,9 @@ import SwiftUI
         let k = WidgetBox.read().ops[0].k
         WidgetBox.receive(json.replacingOccurrences(of: "\"ack\":[]", with: "\"ack\":[\"\(k)\"]"))
         check("받았다고 하면 지운다", WidgetBox.read().ops.isEmpty && WidgetBox.read().items[1].d == false)
+        let t = WidgetBox.spans({ var b = WBox(); b.days = ["2026-12-12": 1000, "2026-12-13": 200, "2026-12-28": 40, "2026-12-30": 5, "2027-01-12": 30]; b.ms = 13; b.ws = 1; b.bw = 40; return b }(), "2026-12-30")
+        check("오늘 · 이번 주 · 이번 달이 앱에서 정한 시작일대로", t.map(\.sum) == [5, 45, 275] && t.map(\.name) == ["오늘", "이번 주", "12월"] && t[1].left == -5)
+        check("해가 바뀌어도 달 첫날이 맞다", WidgetBox.spans({ var b = WBox(); b.days = ["2026-12-13": 7]; b.ms = 13; return b }(), "2027-01-05")[2] == WidgetBox.Span(name: "12월", sum: 7, left: nil))
         // ── 이번 주 레시피(진짜 사이트에서)
         await WidgetWeek.refresh(day: WidgetBox.today())
         let w = WidgetWeek.now(WidgetBox.today())

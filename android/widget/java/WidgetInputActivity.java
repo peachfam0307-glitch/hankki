@@ -60,9 +60,9 @@ public class WidgetInputActivity extends Activity {
             won.setText(String.valueOf(x.optLong("w")));
             pick(findViewById("shop".equals(x.optString("c")) ? R.id.i_shop : R.id.i_deliver));
             showDay();
-            ((TextView) findViewById(R.id.i_title)).setText("가계부 고치기");
+            ((TextView) findViewById(R.id.i_title)).setText("가계부 수정");
             ((Button) findViewById(R.id.i_cancel)).setText("지우기");
-            ((Button) findViewById(R.id.i_save)).setText("고치기");
+            ((Button) findViewById(R.id.i_save)).setText("수정");
         } catch (org.json.JSONException e) { editing = ""; }
     }
 

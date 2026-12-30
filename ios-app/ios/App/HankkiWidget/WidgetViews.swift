@@ -185,6 +185,31 @@ struct MemoBoard: View {
 
     // MARK: 가계부
     private var money: some View {
+        VStack(spacing: 6) {
+            if !e.box.costs.isEmpty && large { sums }
+            costs
+        }
+    }
+
+    /// 큰 크기 = 오늘 · 이번 주 · 이번 달을 한 줄에. 중간 크기는 자리가 없어서 아랫줄에 이번 달만
+    private var sums: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(WidgetBox.spans(e.box, WidgetBox.today(e.date)), id: \.self) { s in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(s.name).font(.system(size: 12)).foregroundStyle(skin.main)
+                    Text(won(s.sum)).font(.system(size: 16, weight: .bold)).foregroundStyle(skin.text)
+                    if let l = s.left { Text(l >= 0 ? won(l) + " 남음" : won(-l) + " 더 씀").font(.system(size: 11)).foregroundStyle(skin.main) }
+                }
+                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, 13).padding(.vertical, 8)
+        .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func won(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) + "원" }
+
+    private var costs: some View {
         rows(e.box.costs, height: 32, empty: "배달이나 장본 돈을\n적어 보세요") { x in
             Link(destination: go("money")) {
                 HStack(spacing: 10) {
@@ -204,8 +229,13 @@ struct MemoBoard: View {
                 note("인터넷이 되면\n이번 주 레시피가 여기 나와요")
             } else if large {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(e.weekTitle).font(pt(14)).foregroundStyle(skin.off).lineLimit(1).frame(height: 20)
-                    let h = max(40, (g.size.height - 24) / CGFloat(e.dishes.count > 2 ? 2 : 1) - 4)
+                    let t = e.weekTitle.components(separatedBy: ", ")   // 「이번 주 재료, 꼬막」 → 굵은 제목과 색 이름표
+                    HStack(spacing: 8) {
+                        Text(t[0]).font(pt(15).weight(.bold)).foregroundStyle(skin.text)
+                        if t.count > 1 { Text(t[1]).font(pt(13).weight(.bold)).foregroundStyle(Color(hex: 0x5A443A)).padding(.horizontal, 9).padding(.vertical, 2).background(Color(hex: 0xF0D5CB), in: Capsule()) }
+                    }
+                    .lineLimit(1).frame(height: 24)
+                    let h = max(40, (g.size.height - 28) / CGFloat(e.dishes.count > 2 ? 2 : 1) - 4)
                     ForEach(Array(stride(from: 0, to: e.dishes.count, by: 2)), id: \.self) { i in
                         HStack(spacing: 6) { ForEach(e.dishes[i..<min(i + 2, e.dishes.count)], id: \.id) { d in dish(d, height: h) } }
                     }
@@ -251,7 +281,7 @@ struct MemoBoard: View {
                     let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
                     if all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off) }
                 } else {
-                    Link(destination: go("money")) { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
+                    Link(destination: go("money")) { Text(large && !e.box.costs.isEmpty ? "가계부 보기" : month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
                     Spacer(minLength: 0)
                 }
             }
@@ -261,8 +291,8 @@ struct MemoBoard: View {
 
     private var footH: CGFloat { large ? 34 : 28 }
     private var month: String {
-        let ym = String(WidgetBox.today(e.date).prefix(7))
-        return "\(Int(ym.suffix(2)) ?? 0)월 \((e.box.m == ym ? e.box.w : 0).formatted(.number.grouping(.automatic)))원"
+        guard let s = WidgetBox.spans(e.box, WidgetBox.today(e.date)).last else { return "" }
+        return s.name + " " + won(s.sum)
     }
 
     private func note(_ s: String) -> some View {

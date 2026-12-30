@@ -34,6 +34,24 @@ final class WeekData {
     /** 오늘이 든 주 — 시작한 것 중 제일 늦은 것 */
     static JSONObject now(Context c, String today) { return latest(all(c).optJSONArray("weeks"), today); }
 
+    /** 오늘 보여줄 덩이들 — [제목, [{id,t,img}…]] 이 차례로. 무엇을 보일지는 웹이 정한다(widget-week.mjs) */
+    static JSONArray sections(Context c, String today) {
+        JSONArray out = new JSONArray();
+        JSONObject d = latest(all(c).optJSONArray("days"), today), r = all(c).optJSONObject("r");
+        JSONArray s = d == null || r == null ? null : d.optJSONArray("s");
+        for (int i = 0; s != null && i < s.length(); i++) {
+            JSONArray one = s.optJSONArray(i), ids = one == null ? null : one.optJSONArray(1), items = new JSONArray();
+            for (int k = 0; ids != null && k < ids.length() && k < 12; k++) {
+                JSONArray x = r.optJSONArray(ids.optString(k));
+                try { if (x != null) items.put(new JSONObject().put("id", ids.optString(k)).put("t", x.optString(0)).put("img", x.optString(1))); } catch (JSONException ignored) { }
+            }
+            if (items.length() > 0) out.put(new JSONArray().put(one.optString(0)).put(items));
+        }
+        JSONObject w = out.length() > 0 ? null : now(c, today);   // 옛 파일이면 이번 주 재료만
+        if (w != null && w.optJSONArray("items") != null) out.put(new JSONArray().put("이번 주 재료, " + w.optString("title")).put(w.optJSONArray("items")));
+        return out;
+    }
+
     private static JSONObject latest(JSONArray a, String today) {
         JSONObject best = null;
         for (int i = 0; a != null && i < a.length(); i++) {
@@ -57,17 +75,22 @@ final class WeekData {
     static boolean old(Context c) { return Math.abs(System.currentTimeMillis() - prefs(c).getLong("at", 0)) > EVERY; }
 
     /** 받아 온다(화면 밖에서 부를 것). 하나라도 실패하면 가진 것을 그대로 쓴다. */
-    static void fetch(Context c) {
+    static void fetch(Context c, Runnable shown) {
         try {
             JSONObject o = new JSONObject(new String(get(ShoppingWidget.HOME + "widget/week.json", 200000), "UTF-8"));
             if (o.optInt("v") != 1 || o.optJSONArray("weeks") == null) return;
             prefs(c).edit().putString("week", o.toString()).putLong("at", System.currentTimeMillis()).commit();
         } catch (IOException | JSONException e) { return; }
+        shown.run();   // 글부터 보이고 그림은 받는 대로
         String today = ShoppingWidget.today();
-        JSONObject w = now(c, today), t = theme(c);
+        JSONObject t = theme(c);
         if (t != null) image(c, t.optString("img"));
-        JSONArray it = w == null ? null : w.optJSONArray("items");
-        for (int i = 0; it != null && i < it.length() && i < 4; i++) image(c, it.optJSONObject(i).optString("img"));
+        JSONArray all = sections(c, today);
+        for (int i = 0; i < all.length(); i++) {
+            JSONArray it = all.optJSONArray(i).optJSONArray(1);
+            for (int k = 0; k < it.length(); k++) image(c, it.optJSONObject(k).optString("img"));
+            shown.run();   // 한 덩이 받을 때마다 보인다
+        }
         sweep(c);
     }
 

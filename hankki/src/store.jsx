@@ -9,7 +9,7 @@ import { 유통기한날짜맞추기 } from './pushSubscribe.js'   // 🔔📅 D
 import { ingLink, 담을만한가 } from './data/ingLinks'
 import { todayKST } from './today'
 import { 가계부합치기 } from './syncMerge'
-import { 위젯에서한일, 위젯일듣기, 저절로보내기 } from './widget'
+import { 위젯에서한일, 위젯일듣기, 위젯처음, 저절로보내기 } from './widget'
 import { makeSampleDiary, SAMPLE_DIARY_ID, SAMPLE_READY } from './data/sampleDiary'
 // ⛔ `FOOD_ICON_GROUPS` 를 빠뜨리면 v96 패스가 ReferenceError 로 죽고
 //    **그 앞의 v13·v34·v38·v88 마이그레이션까지 통째로 안 돈다**(같은 함수 안이라서).
@@ -1527,11 +1527,12 @@ export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
   // 📱 바탕화면 위젯에서 한 일(체크·더 적기·쓴 돈)을 켤 때 한 번 받는다
   useEffect(() => {
-    const ops = 위젯에서한일(); if (ops.length) dispatch({ type: 'widgetOps', ops })
-    위젯일듣기((새일) => { if (새일.length) dispatch({ type: 'widgetOps', ops: 새일 }) })   // 앱이 켜져 있는 동안 위젯에서 한 일
+    위젯처음(state)
+    const 받기 = (ops) => { if (ops.length) dispatch({ type: 'widgetOps', ops }) }
+    받기(위젯에서한일()); 위젯일듣기(받기)   // 앱이 켜져 있는 동안 위젯에서 한 일
   }, [])
   // 앱에서 체크하거나 적으면 바탕화면 메모지도 저절로 바뀐다(글문이 열려 있을 때만)
-  useEffect(() => { const t = setTimeout(() => 저절로보내기(state), 400); return () => clearTimeout(t) }, [state.shoppingList, state.foodCost, state.widgetAck])
+  useEffect(() => { const t = setTimeout(() => 저절로보내기(state), 400); return () => clearTimeout(t) }, [state.shoppingList, state.foodCost, state.foodBudget, state.widgetAck])
 
   // 🧷🧷 **[2026-09-02 · 창업자 제보로 잡은 사고] 「지금 상태」를 참조로 들고 있는다.**
   //   ⛔⛔ 아래 「주인 없는 사진 청소」가 `[]` 로 걸려 있어 **8초 뒤에 도는 코드가
