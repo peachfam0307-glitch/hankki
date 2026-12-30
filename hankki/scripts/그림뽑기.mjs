@@ -101,25 +101,8 @@ if (영상) {
     if (existsSync(p)) console.log(`   🖼 완성 이미지(썸네일): ${p}`)
   }
 } else if (/instagram\.com\/(p|reel|reels|tv)\//.test(r.sourceUrl || '')) {
-  // ➕ 2026-12-14 인스타 편 = 게시물 «표지»(og:image)를 받는다 — 49편을 창업자 캡처로 받을 수는 없다(창업자 「한번에 한달치」)
-  //   ⚠️ 표지가 완성 모양이 아닐 수 있다(손질 장면·글자만) → 클로드가 «눈으로 보고» 아니면 그때만 창업자에게 청한다
-  const 코드 = r.sourceUrl.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/)[1]
-  const 폴더 = join(받는곳, 코드)
-  mkdirSync(폴더, { recursive: true })
-  const p = join(폴더, '완성-인스타표지.jpg')
-  if (!existsSync(p)) {
-    // ⚠️ 인스타는 연달아 부르면 가끔 빈 쪽을 준다(12/14 실측 2번 중 1번) → 3번까지 쉬었다 다시
-    for (let 번 = 0; 번 < 3 && !existsSync(p); 번++) {
-      try {
-        if (번) execFileSync('sleep', [String(3 * 번)])
-        const h = execFileSync('curl', ['-s', '-m', '20', '-A', 'Mozilla/5.0', r.sourceUrl], { encoding: 'utf8', maxBuffer: 1 << 24 })
-        const m = h.match(/"og:image" content="([^"]+)"/)
-        if (m) execFileSync('curl', ['-sf', '-m', '20', '-o', p, m[1].split('&amp;').join('&')])
-      } catch { /* 다음 번 */ }
-    }
-  }
-  if (existsSync(p)) console.log(`   🖼 완성 이미지(인스타 표지): ${p}`)
-  else console.log(`   📸 인스타 표지를 못 받았다(${r.sourceUrl}) → 완성 모양 캡처를 창업자에게 청한다`)
+  // 🚫 2026-12-30 인스타에서 저절로 받지 않는다(인스타가 막았고, 더 받지 않기로 했다) — 완성 모양은 창업자 캡처 또는 창업자가 OK 한 모습 표로만
+  console.log(`   📸 인스타 편(${r.sourceUrl}) → 창업자 캡처(--완성봄 "캡처: …") 또는 창업자가 OK 한 모습 표(--완성봄 "표: …")`)
 } else console.log(`   📸 유튜브가 아니다(${r.sourceUrl || '출처 없음'}) → 완성 모양 캡처를 창업자에게 청한다`)
 
 const 본것 = 값('--완성봄')
@@ -127,9 +110,9 @@ if (!본것) { console.error('\n⛔ 위 완성 이미지를 «눈으로 보고»
 if (/아님|안 보|못 봄|얼굴|글씨뿐/.test(본것) && !/^캡처/.test(본것)) { console.error('⛔ 썸네일이 완성 모양이 아니면 창업자 캡처를 받는다 → --완성봄 "캡처: <본 것>"'); process.exit(2) }
 // 🔧 [감사 7] 유튜브가 아니면 썸네일이 없다 → 창업자 캡처를 본 것만 받는다 · 한 단어짜리 「x」 같은 건 본 게 아니다
 // ➕ 2026-12-14 인스타 표지를 받아 «눈으로 본» 편도 통과(창업자 「1번 ㄱㄱ」 = 썸네일·표지의 실제 완성 모양)
-const 인스타표지 = /instagram\.com\//.test(r.sourceUrl || '') && existsSync(join(받는곳, (r.sourceUrl.match(/\/(?:p|reel|reels|tv)\/([\w-]+)/) || [])[1] || '-', '완성-인스타표지.jpg'))
-if (!영상 && !인스타표지 && !/^캡처:/.test(본것)) { console.error('⛔ 유튜브 편이 아니다 → 창업자에게 완성 모양 캡처를 받고 --완성봄 "캡처: <본 것>"'); process.exit(2) }
-if (본것.replace(/^캡처:\s*/, '').trim().split(/\s+/).length < 6) { console.error('⛔ --완성봄 은 «본 완성 모양»을 영어 6낱말 이상으로(담음새·위에 올린 것·색) — 한두 낱말은 본 게 아니다'); process.exit(2) }
+const 인스타표지 = false   // 🚫 2026-12-30 저절로 받은 표지는 쓰지 않는다
+if (!영상 && !인스타표지 && !/^(캡처|표):/.test(본것)) { console.error('⛔ 유튜브 편이 아니다 → --완성봄 "캡처: <창업자 캡처에서 본 것>" 또는 "표: <창업자가 OK 한 모습 표>"'); process.exit(2) }
+if (본것.replace(/^(캡처|표):\s*/, '').trim().split(/\s+/).length < 6) { console.error('⛔ --완성봄 은 «본 완성 모양»을 영어 6낱말 이상으로(담음새·위에 올린 것·색) — 한두 낱말은 본 게 아니다'); process.exit(2) }
 
 // ⑤ 음식 설명 검사
 const 음식 = 값('--음식')
@@ -154,7 +137,7 @@ if (그릇 !== '흰' && 최근.length === 3 && 최근.every((g) => g === 그릇)
 
 // ④ 참고 그림 + 프롬프트
 const 낮 = (음식 + ' ' + r.title).toLowerCase()
-const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮) && !/술밥$/.test(r.title) && !/키토/.test(r.title)   // 🔧 2026-12-15 키토김밥 = 밥 없음(지단으로 쌈) — 창업자 「응 고치고」
+const 밥임 = /\brice\b(?! paper)|bibimbap|gimbap|donburi|fried rice|deopbap|jumeokbap|rice ball|밥$|김밥|덮밥|주먹밥|솥밥|볶음밥/.test(낮) && !/술밥$|약밥$/.test(r.title) && !/키토/.test(r.title)   // 🔧 2026-12-15 키토김밥 = 밥 없음(지단으로 쌈) — 창업자 「응 고치고」
 // 🔧 [감사 9] 면 참고 사진 3장 = 창업자 «실사 파스타» → 파스타·우동·라면류에만(소면·잡채·냉면에 파스타 사진 ✗)
 const 면임 = /pasta|spaghetti|fettuccine|udon|ramen|파스타|우동|라면/.test(낮) && !/somen|소면|국수|잡채|냉면/.test(낮)
 const 참고 = []
@@ -175,7 +158,7 @@ if (짝 && 밥임) console.log('   ⚠️ 밥 요리 짝판 = 짝 그림 ✗(밥
 // ➕ 2026-12-15 창업자 「밥 견본 빼고 한 장 더 뽑아줘」(미나리볶음밥 = 볶음밥 견본이 송이 뭉침을 끌고 오는 듯) → --밥견본없이
 if (밥임 && !process.argv.includes('--밥견본없이')) { const 볶음 = /fried rice|bokkeumbap|볶음밥/.test(낮); 참고.push(볶음 ? 볶음밥참고 : 밥참고); 꼬리 += ` The rice has the same soft natural real ${볶음 ? 'fried rice' : 'rice'} look as the rice in reference image ${참고.length}; copy only the rice look, not that bowl or other food.` }
 if (면임) { const n = 참고.length; 참고.push(...면참고); 꼬리 += ` The noodles look like the real noodles in reference images ${n + 1} to ${n + 3}; copy only the noodle look, not their plates, toppings or watermarks.` }
-꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^캡처:\s*/, '')}.`
+꼬리 += ` The finished dish matches the recipe's final look: ${본것.replace(/^(캡처|표):\s*/, '')}.`
 // 음식프롬프트.mjs --레시피 와 같은 «제목·걸음» 자동 켜기(데침·김밥·나물·소면·면·국)
 const 걸음 = (r.steps || []).map(글).join(' ')
 const 재료글 = (r.ingredients || []).map(글).join(' ')
@@ -195,6 +178,24 @@ const 켬 = {
 켬.면임 = !켬.소면임 && /파스타|우동|라면|짬뽕|볶음면|칼국수/.test(r.title)
 console.log(`   🧩 켠 규칙: ${Object.entries(켬).filter(([, v]) => v).map(([k]) => k.replace('임', '')).join('·') || '기본(면·고기·밥 무늬·쌓기 금지는 늘)'}`)
 let 프롬프트 = 'Drawn from the recipe finished shape. ' + 음식프롬프트(음식, 켬) + ' ' + 꼬리
+// 📷 [창업자 2026-12-30 12:33 「진짜 음식같지않고 왜 다 그린것 같지?」 → 시험 1장(소갈비 b129a041) → 12:42 「이걸로 하자.」] 딸기 그릇부터 = «집에서 폰으로 찍은 사진» 짧은 문장
+//    옛 틀(405낱말 · 하지 마라 15번)은 번들거리고 플라스틱 같았다 · 바탕 = 그릇에 없는 연한 하늘색(회색은 그릇 밑면과 섞여 못 자른다) · 옛 틀로 뽑으려면 --옛문장
+if (/^딸기/.test(그릇) && !process.argv.includes('--옛문장')) {
+  const 볶음 = /fried rice|볶음밥|오므라이스/.test(낮)
+  프롬프트 = [
+    'An unedited photo taken by hand with a phone at a home dinner table, soft window light from the left.',
+    음식.replace(/\.$/, '') + '.',
+    'The food looks a little messy, the way someone served it at home, mostly matte with only small wet highlights, real natural texture up close.',
+    밥임 ? (볶음 ? 'The fried rice is ordinary home fried rice, loose and slightly uneven.' : 'The rice is ordinary soft cooked rice, grains sticking together.') : '',
+    켬.나물임 || 켬.소면임 || 켬.면임 ? 'The noodles or greens were picked up once with chopsticks and dropped in as one loose heap, strands lying mostly the same way.' : '',
+    켬.다짐임 ? 'The minced meat is in small loose bits.' : '',
+    'The front of the dish is in focus and the back is slightly soft.',
+    'Plain pale sky blue tabletop, very soft faint shadow, nothing else in the picture, the whole dish visible with space around it.',
+    `The dish is served in exactly the bowl from the first reference image (${그릇들[그릇].말}), same design. Same camera angle as the second reference image.`,
+    밥임 && 참고.length > 2 ? `The rice looks like the rice in reference image 3; copy only the rice.` : '',
+    'No text, no sesame seeds.',
+  ].filter(Boolean).join(' ')
+}
 // 🧪 2026-12-15 창업자 「응 33번 시험해봐」 — 나물 금지 문장(격자·그물·엇갈림 낱말)이 오히려 지그재그를 부르는지 시험 → --긍정나물 = 금지 낱말 빼고 «해야 할 모양»만
 if (process.argv.includes('--긍정나물')) {
   // ✍️ 창업자 21:21 「그냥 손으로 집어서 그릇에 담은 것 처럼 … 오목하게 안담아도 돼 작위적으로 담음새 연출하지말고」
