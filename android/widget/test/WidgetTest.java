@@ -301,7 +301,7 @@ public class WidgetTest {
         }
         WidgetStore.tab(c, 9, 2);
         shoot(ShoppingWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 300, "food-empty");
-        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it))).toString()).commit();
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it)).put(new JSONObject().put("from", "2025-12-22").put("title", "굴").put("items", it))).toString()).commit();
         shoot(filled(9), 344, 300, "food");
         WidgetStore.look(c, 9, 3, 100, 0);
         shoot(filled(9), 344, 300, "food-dark");

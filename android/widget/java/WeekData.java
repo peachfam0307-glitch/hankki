@@ -34,6 +34,14 @@ final class WeekData {
     /** 오늘이 든 주 — 시작한 것 중 제일 늦은 것 */
     static JSONObject now(Context c, String today) { return latest(all(c).optJSONArray("weeks"), today); }
 
+    /** 지난주 — 오늘이 든 주 바로 앞 */
+    static JSONObject before(Context c, String today) {
+        JSONObject w = now(c, today);
+        JSONArray a = all(c).optJSONArray("weeks"), old = new JSONArray();
+        for (int i = 0; w != null && a != null && i < a.length(); i++) if (a.optJSONObject(i) != null && a.optJSONObject(i).optString("from").compareTo(w.optString("from")) < 0) old.put(a.optJSONObject(i));
+        return latest(old, today);
+    }
+
     private static JSONObject latest(JSONArray a, String today) {
         JSONObject best = null;
         for (int i = 0; a != null && i < a.length(); i++) {
@@ -65,10 +73,12 @@ final class WeekData {
         } catch (IOException | JSONException e) { return; }
         shown.run();   // 글부터 보이고 그림은 받는 대로
         String today = ShoppingWidget.today();
-        JSONObject w = now(c, today), t = theme(c);
+        JSONObject t = theme(c);
         if (t != null) image(c, t.optString("img"));
-        JSONArray it = w == null ? null : w.optJSONArray("items");
-        for (int i = 0; it != null && i < it.length() && i < 4; i++) image(c, it.optJSONObject(i).optString("img"));
+        for (JSONObject w : new JSONObject[]{now(c, today), before(c, today)}) {
+            JSONArray it = w == null ? null : w.optJSONArray("items");
+            for (int i = 0; it != null && i < it.length() && i < 4; i++) image(c, it.optJSONObject(i).optString("img"));
+        }
         sweep(c);
     }
 

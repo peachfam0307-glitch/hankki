@@ -23,7 +23,8 @@ function 아이콘(id) { const k = allBasicRecipes.find((r) => r.id === id)?.ico
 
 export function 주들(오늘 = todayKST()) {
   const 줄 = [...WEEKLY].sort((a, b) => (a.from < b.from ? -1 : 1)), 지금 = 줄.filter((w) => w.from <= 오늘).at(-1)
-  return 줄.filter((w) => w === 지금 || w.from > 오늘).slice(0, 5).map((w) => ({
+  const 자리 = Math.max(0, 줄.indexOf(지금) - 1)   // 지난주부터 — 위젯이 이번 주 아래에 이어 보여준다(창업자 2026-12-30 「지난주 것도 보여줘」)
+  return 줄.slice(자리, 자리 + 6).map((w) => ({
     from: w.from, title: w.title,
     items: w.ids.map((id) => allBasicRecipes.find((r) => r.id === id)).filter(Boolean).slice(0, 4).map((r) => ({ id: r.id, t: r.title, img: 사진(r.id, w.from) })),
   })).filter((w) => w.items.length)
