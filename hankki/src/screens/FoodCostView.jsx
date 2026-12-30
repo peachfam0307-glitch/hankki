@@ -74,7 +74,7 @@ export default function FoodCostView() {
   useEffect(() => { 식비열림() }, [])
   // 📱 아이폰 위젯의 「적기」로 들어왔으면 적는 판까지 편다 (2026-12-30)
   useEffect(() => {
-    const 펴기 = () => { try { if (sessionStorage.getItem('hankki:costAdd')) { sessionStorage.removeItem('hankki:costAdd'); set적기('out') } } catch { /* noop */ } }
+    const 펴기 = () => { try { const 할 = sessionStorage.getItem('hankki:costAdd'); sessionStorage.removeItem('hankki:costAdd'); if (할 === 'span') { set적기(null); set잣대('month'); set시작일고르기(true) } else if (할) set적기('out') } catch { /* noop */ } }
     펴기(); window.addEventListener('hankki:costAdd', 펴기); return () => window.removeEventListener('hankki:costAdd', 펴기)
   }, [])
   const [지울것, set지울것] = useState(null)

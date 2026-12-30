@@ -193,11 +193,11 @@ export default function App() {
       const 곳 = 위젯이연곳()
       if (!곳) return
       if (stackRef.current.length || modalLayers.current.length) popAll()   // 켜 둔 채 위젯을 또 눌렀으면 열린 화면부터 정리
-      if (곳 === 'money' || 곳 === 'cost') {   // cost = 아이폰 위젯의 「적기」 — 가계부를 열고 적는 판까지 편다
-        try { sessionStorage.setItem('hankki:shopView', 'cost'); if (곳 === 'cost') sessionStorage.setItem('hankki:costAdd', '1') } catch { /* noop */ }
-        setTab('fridge'); if (곳 === 'cost') window.dispatchEvent(new Event('hankki:costAdd'))
+      if (곳 === 'money' || 곳 === 'cost' || 곳 === 'span') {   // 아이폰 위젯 — cost = 「적기」(적는 판까지) · span = 합계의 연필(시작일 고르기까지)
+        try { sessionStorage.setItem('hankki:shopView', 'cost'); if (곳 !== 'money') sessionStorage.setItem('hankki:costAdd', 곳) } catch { /* noop */ }
+        setTab('fridge'); if (곳 !== 'money') window.dispatchEvent(new Event('hankki:costAdd'))
       }
-      else if (곳 === 'shop' || 곳 === 'gather' || 곳 === 'add') { setTab('shop'); if (곳 === 'add') setTimeout(() => { const i = document.querySelector('input[aria-label="살 재료 적기"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus() } }, 350); if (곳 === 'gather') window.dispatchEvent(new Event('hankki:gather')) }
+      else if (곳 === 'shop' || 곳 === 'gather' || 곳 === 'add' || 곳 === 'mall') { setTab('shop'); if (곳 === 'mall') setTimeout(() => document.querySelector('.mall-row')?.scrollIntoView({ block: 'center' }), 350); if (곳 === 'add') setTimeout(() => { const i = document.querySelector('input[aria-label="살 재료 적기"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus() } }, 350); if (곳 === 'gather') window.dispatchEvent(new Event('hankki:gather')) }
       else if (곳 === 'home') setTab('home')
       else if (곳.startsWith('recipe:')) setTimeout(() => push({ name: 'detail', id: 곳.slice(7) }), 60)
     }

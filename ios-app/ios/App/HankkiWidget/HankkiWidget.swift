@@ -52,7 +52,7 @@ struct MemoView: View {
 struct HankkiMemoWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "HankkiMemo", intent: LookIntent.self, provider: MemoProvider()) { MemoView(e: $0) }
-            .configurationDisplayName("한끼 메모")
+            .configurationDisplayName("한끼 위젯")
             .description("장보기, 가계부, 이번 주 레시피를 홈 화면에서 바로 봐요")
             .supportedFamilies([.systemLarge, .systemMedium])
             .contentMarginsDisabled()
