@@ -1918,6 +1918,10 @@ img {
 }
 
 /* 바텀 시트 — 화면(뷰포트)에 고정. 내용이 길면 시트 안에서 스크롤. */
+/* 탭 화면 위에 떠 있는 바 — Portal 로 띄우되(목록에 붙어 굴러가지 않게), 상세 같은 화면이 위에 쌓이면 감춘다 (2026-12-30) */
+body:has(.stack-layer) .tab-float { display: none !important; }
+body:has(.tab-float[data-bar]) [data-totop] { display: none; }
+
 .sheet-mask {
   position: fixed;
   inset: 0;

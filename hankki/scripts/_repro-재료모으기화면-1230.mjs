@@ -28,7 +28,7 @@ const 열기 = async (꼬리, 폭 = 390, 높이 = 844) => {
 const 탭 = async (p, 이름) => { await p.locator('.bottom-nav .nav-item, .nav-item').filter({ hasText: 이름 }).first().click(); await p.waitForTimeout(700) }
 const 찍 = async (p, 이름) => { if (OUT) { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${이름}.png` }) } }
 const 상태 = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('hankki:v1') || '{}'); return { 장: (s.shoppingList || []).map((i) => [i.name, !!i.done, i.won || 0]), 냉: (s.pantry || []).map((i) => i.name), 편: (s.recipes || []).length } })
-const 문 = /요리 골라서 재료 모으기/
+const 문 = /요리 골라서 재료 담기/
 const 고른다 = async (p, 제목) => { await p.getByLabel('요리 찾기').fill(제목); await p.waitForTimeout(250); await p.locator('.gather-row').filter({ has: p.locator('b', { hasText: new RegExp('^' + 제목 + '$') }) }).first().click() }
 
 // 1) 열쇠가 없으면 아무 데도 안 보인다
