@@ -71,6 +71,8 @@ if (주소) { const d = JSON.parse(decodeURIComponent(주소.match(/[?&]d=([^#&]
 { const g = 위젯글({ foodCost: [{ id: 1, d: '2026-12-30', won: 5000, k: 'out' }, { id: 2, d: '2026-12-30', won: 700, k: 'shop' }, { id: 3, d: '2026-11-01', won: 30, k: 'out' }, { id: 4, d: '2026-08-01', won: 9, k: 'out' }], foodBudget: { w: 100, m: 0, start: 13, wstart: 0 } }, '2026-12-30')
 본다('날짜별 합계와 앱에서 정한 시작일·예산이 간다', JSON.stringify(g.days) === '{"2026-12-30":5700,"2026-11-01":30}' && g.ms === 13 && g.ws === 0 && g.bw === 100 && !g.me, JSON.stringify(g.days)) }
 const 긴 = 위젯주소({ shoppingList: Array.from({ length: 300 }, (_, i) => ({ id: 'x' + i, name: '아주 긴 재료 이름 '.repeat(9) })), foodCost: Array.from({ length: 900 }, (_, i) => ({ id: 'c' + i, d: '2026-12-01', won: 1000, memo: '메모 '.repeat(20), k: 'out' })) }); 본다('300줄이어도 껍데기가 받는 크기 안(100줄로 자른다)', JSON.parse(decodeURIComponent(긴.match(/d=([^#&]*)/)[1])).items.length === 100 && decodeURIComponent(긴).length < 20000, decodeURIComponent(긴).length + '자')
+await p.close(); p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.stringify([{ k: 's1', t: 'start', ms: 13, ws: 0 }, { k: 's2', t: 'start', ms: 99, ws: 0 }]))); await p.waitForTimeout(600)
+본다('위젯에서 정한 시작일이 앱 가계부에 들어온다', await p.evaluate(() => { const b = JSON.parse(localStorage.getItem('hankki:v1')).foodBudget; return b.start === 13 && b.wstart === 0 }))
 await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 한끼 위젯 붙이기')) === 1 && (await 단추()) === 0)
 await p.close(); p = await 열기('?wshell=1&wops=%7Bbroken'); 본다('깨진 소식에도 앱이 켜진다', (await p.locator('.nav-item').count()) > 0)
 await p.close()

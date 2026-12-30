@@ -48,6 +48,7 @@ for f in [p for p in (여기 / 'res').rglob('*') if p.suffix in ('.xml', '.png',
             </intent-filter>
         </activity>
         <activity android:name=".WidgetEditActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
+        <activity android:name=".WidgetSpanActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
         <activity android:name=".WidgetMallActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
         <activity android:name=".WidgetInputActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
 ''')

@@ -123,6 +123,7 @@ public class ShoppingWidget extends AppWidgetProvider {
 
         show(v, R.id.w_sums, money && !flat);
         if (money) sums(c, v, look, w);
+        v.setOnClickPendingIntent(R.id.w_sums, open(c, 11, new Intent(c, WidgetSpanActivity.class)));
 
         boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
         for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) look.size(v, t, 16);
@@ -181,20 +182,24 @@ public class ShoppingWidget extends AppWidgetProvider {
         boolean narrow = w < 250;   // 좁으면 이번 달만
         show(v, box[0], !narrow);
         show(v, box[1], !narrow);
-        float cell = narrow ? w - 60 : (w - 74) / 3f, font = c.getResources().getConfiguration().fontScale;
+        show(v, R.id.w_bar1, !narrow);
+        show(v, R.id.w_bar2, !narrow);
+        float cell = narrow ? w - 80 : (w - 104) / 3f, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필 자리 15 를 뺀다
         for (int i = 0; i < 3; i++) {
             long sum = WidgetStore.sum(c, from[i], to[i]), left = budget[i] - sum;
             v.setTextViewText(k[i], name[i]);
             v.setTextViewText(n[i], won(sum) + "원");
             v.setTextViewText(b[i], budget[i] == 0 ? "" : left >= 0 ? won(left) + "원 남음" : won(-left) + "원 더 씀");
-            show(v, b[i], budget[1] + budget[2] > 0);
+            show(v, b[i], budget[1] + budget[2] > 0 && !(narrow && look.height > 0 && look.height < 270));   // 제일 작을 때는 적은 줄이 먼저 보이게
             look.ink(v, k[i], WidgetLook.MAIN);
             look.ink(v, n[i], WidgetLook.TEXT);
             look.ink(v, b[i], WidgetLook.MAIN);
             look.size(v, k[i], 12);
-            look.size(v, n[i], Math.min(16, cell / ((won(sum).length() + 1) * .6f * font * look.scale)));   // 칸에 다 들어가게
-            look.size(v, b[i], Math.min(11, cell / ((won(Math.abs(left)).length() + 4) * .62f * font * look.scale)));
+            if (narrow && i < 2) continue;
+            big = Math.min(big, cell / ((won(sum).length() + 1) * .6f * font * look.scale));   // 칸에 다 들어가게
+            if (budget[i] > 0) small = Math.min(small, cell / ((won(Math.abs(left)).length() + 4) * .62f * font * look.scale));
         }
+        for (int i = 0; i < 3; i++) { look.size(v, n[i], big); look.size(v, b[i], small); }   // 셋이 같은 크기라야 줄이 나란하다
     }
 
     private static Calendar at(String d) {

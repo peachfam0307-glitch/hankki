@@ -22,10 +22,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, × 를 누르면 지워진다. 「다 고쳤어요」를 눌러야 바뀐다. */
+/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, 줄을 눌러 고르면 한꺼번에 지울 수 있다(산 것 · 선택 · 전체). 「다 고쳤어요」를 눌러야 바뀐다. */
 public class WidgetEditActivity extends Activity {
     final List<JSONObject> rows = new ArrayList<>();
     private final JSONArray gone = new JSONArray();
+    final java.util.Set<String> picked = new java.util.HashSet<>();
     private boolean moved;
 
     @Override
@@ -52,6 +53,13 @@ public class WidgetEditActivity extends Activity {
         findViewById(R.id.e_clear).setOnClickListener(v -> {
             for (int i = rows.size() - 1; i >= 0; i--) if (rows.get(i).optBoolean("d")) { remove(i); a.notifyItemRemoved(i); }
         });
+        // 한 번에 비우기(창업자 2026-12-30) — 「다 고쳤어요」 전에 창을 닫으면 그대로 남는다
+        findViewById(R.id.e_all).setOnClickListener(v -> { for (int i = rows.size() - 1; i >= 0; i--) remove(i); a.notifyDataSetChanged(); });
+        findViewById(R.id.e_pick).setOnClickListener(v -> {
+            if (picked.isEmpty()) { Toast.makeText(this, "지울 것을 먼저 눌러 주세요", Toast.LENGTH_SHORT).show(); return; }
+            for (int i = rows.size() - 1; i >= 0; i--) if (picked.contains(rows.get(i).optString("i"))) { remove(i); a.notifyItemRemoved(i); }
+            count();
+        });
         findViewById(R.id.e_look).setOnClickListener(v -> {
             startActivity(new android.content.Intent(this, WidgetSetupActivity.class).putExtras(getIntent()));
             finish();
@@ -66,7 +74,22 @@ public class WidgetEditActivity extends Activity {
         moved = true;
     }
 
-    void remove(int at) { if (at >= 0 && at < rows.size()) gone.put(rows.remove(at).optString("i")); }
+    void remove(int at) {
+        if (at < 0 || at >= rows.size()) return;
+        String id = rows.remove(at).optString("i");
+        gone.put(id);
+        if (picked.remove(id)) count();
+    }
+
+    /** 줄을 누르면 골라지고 또 누르면 풀린다 */
+    void pick(int at) {
+        if (at < 0 || at >= rows.size()) return;
+        String id = rows.get(at).optString("i");
+        if (!picked.remove(id)) picked.add(id);
+        count();
+    }
+
+    private void count() { ((TextView) findViewById(R.id.e_pick)).setText(picked.isEmpty() ? "선택 지우기" : picked.size() + "개 지우기"); }
 
     void save() {
         boolean ok = WidgetStore.remove(this, gone);
@@ -93,7 +116,12 @@ public class WidgetEditActivity extends Activity {
             TextView name = h.itemView.findViewById(R.id.er_name);
             name.setText(x.optString("n"));
             name.setTextColor(getColor(x.optBoolean("d") ? R.color.w_off : R.color.w_text));
-            h.itemView.findViewById(R.id.er_x).setOnClickListener(v -> { int i = h.getBindingAdapterPosition(); remove(i); if (i >= 0) notifyItemRemoved(i); });
+            boolean on = picked.contains(x.optString("i"));
+            ((android.widget.ImageView) h.itemView.findViewById(R.id.er_x)).setImageResource(on ? R.drawable.w_pick_on : R.drawable.w_pick_off);
+            h.itemView.setSelected(on);
+            View.OnClickListener tap = v -> { int i = h.getBindingAdapterPosition(); pick(i); if (i >= 0) notifyItemChanged(i); };
+            h.itemView.setOnClickListener(tap);
+            h.itemView.findViewById(R.id.er_x).setOnClickListener(tap);
             h.itemView.findViewById(R.id.er_grip).setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) drag.startDrag(h); return false; });
         }
 

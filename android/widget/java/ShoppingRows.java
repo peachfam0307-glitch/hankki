@@ -75,6 +75,7 @@ public class ShoppingRows extends RemoteViewsService {
                 look.ink(v, R.id.m_name, WidgetLook.TEXT);
                 look.ink(v, R.id.m_won, WidgetLook.TEXT);
                 look.size(v, R.id.m_day, 15);
+                look.size(v, R.id.m_wide, 15);   // 안 보이는 「00/00」 = 날짜 칸 너비. 12/2 와 12/30 의 이름 앞 틈이 같다(창업자 2026-12-30)
                 look.size(v, R.id.m_name, 17);
                 look.size(v, R.id.m_won, 17);
                 v.setOnClickFillInIntent(R.id.m_row, new Intent().putExtra("cost", x.toString()));

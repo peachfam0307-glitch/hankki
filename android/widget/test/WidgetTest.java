@@ -125,6 +125,26 @@ public class WidgetTest {
         assertEquals("한끼 앱과 저절로 맞춰지고 있어요", WidgetStore.linkText(c));
     }
 
+    @Test public void 며칠부터_셀지_위젯에서_정한다() throws Exception {
+        String j = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":1,\"ws\":1,\"ack\":[]}";
+        open(j);
+        WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        a.findViewById(R.id.p_less).performClick();
+        assertEquals("매달 28일부터", ((android.widget.TextView) a.findViewById(R.id.p_day)).getText().toString());
+        for (int i = 0; i < 13; i++) a.findViewById(R.id.p_more).performClick();
+        a.findViewById(R.id.p_w0).performClick();
+        window(a, 0, "span");
+        a.findViewById(R.id.p_save).performClick();
+        assertEquals(13, WidgetStore.monthStart(c));
+        assertEquals(0, WidgetStore.weekStart(c));
+        open(j);   // 앱이 아직 못 받았으면 정한 것이 남아 있다
+        assertEquals(13, WidgetStore.monthStart(c));
+        String k = WidgetStore.ops(c).getJSONObject(0).getString("k");
+        open("{\"v\":1,\"items\":[],\"days\":{},\"ms\":13,\"ws\":0,\"ack\":[\"" + k + "\"]}");
+        assertEquals(13, WidgetStore.monthStart(c));
+        assertEquals(0, WidgetStore.ops(c).length());
+    }
+
     @Test public void 가게를_빼고_더한다() throws Exception {
         WidgetMallActivity a = mall();
         a.findViewById(R.id.l_pick).performClick();
@@ -202,6 +222,22 @@ public class WidgetTest {
         a.findViewById(R.id.e_clear).performClick();
         a.save();
         assertEquals("cb", names());
+        a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        a.findViewById(R.id.e_pick).performClick();
+        assertEquals(2, a.rows.size());   // 안 고르면 아무것도 안 지운다
+        a.pick(0);
+        a.pick(1);
+        a.pick(1);
+        assertEquals("1개 지우기", ((android.widget.TextView) a.findViewById(R.id.e_pick)).getText().toString());
+        a.findViewById(R.id.e_pick).performClick();
+        assertEquals(1, a.rows.size());
+        assertEquals("b", a.rows.get(0).optString("i"));
+        assertEquals("선택 지우기", ((android.widget.TextView) a.findViewById(R.id.e_pick)).getText().toString());
+        a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        a.findViewById(R.id.e_all).performClick();
+        assertEquals("cb", names());   // 누르기만 하고 닫으면 그대로
+        a.findViewById(R.id.e_done).performClick();
+        assertEquals("", names());
     }
 
     @Test public void 적기_창으로_적는다() throws Exception {
@@ -308,6 +344,9 @@ public class WidgetTest {
         c.getSharedPreferences("hankki_widget", 0).edit().putLong("budgetw", 100000).putLong("budgetm", 400000).commit();
         WidgetStore.tab(c, 7, 1);
         shoot(filled(7), 344, 300, "money-budget");
+        c.getSharedPreferences("hankki_widget", 0).edit().putInt("size7", 2).commit();
+        shoot(filled(7), 344, 400, "money-big");
+        c.getSharedPreferences("hankki_widget", 0).edit().remove("size7").commit();
         WidgetLook.forTest = new int[]{180, 230};
         shoot(filled(7), 180, 230, "money-small");
         WidgetLook.forTest = null;
@@ -377,7 +416,11 @@ public class WidgetTest {
         window(Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get(), 0, "setup");
         shoot(new RemoteViews(c.getPackageName(), R.layout.widget_memo_preview).apply(c, new FrameLayout(c)), 344, 300, "preview");
         for (String mode : new String[]{"cost", "add"}) window(Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", mode)).setup().get(), 0, mode);
-        window(Robolectric.buildActivity(WidgetEditActivity.class).setup().get(), 400, "edit");
+        WidgetEditActivity e = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        e.pick(0);
+        e.pick(2);
+        ((androidx.recyclerview.widget.RecyclerView) e.findViewById(R.id.e_list)).getAdapter().notifyDataSetChanged();
+        window(e, 440, "edit");
         window(Robolectric.buildActivity(WidgetMallActivity.class).setup().get(), 0, "mall");
     }
 
