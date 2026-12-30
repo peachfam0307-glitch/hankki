@@ -24,13 +24,13 @@ z = np.clip(x * (1 - m) + y * m, 0, 1)
 #   그릇 바깥선에서 가까운 노란빛만 — 가운데 음식(계란·치즈)은 멀어서 안 걸린다
 if len(sys.argv) > 5:
     금 = float(sys.argv[5]); W = im.width
-    몸 = Image.fromarray(((s > .10) | (mx < .86)).astype('uint8') * 255).filter(ImageFilter.MedianFilter(5))
+    몸 = Image.fromarray(((s > .10) | (mx < .45)).astype('uint8') * 255).filter(ImageFilter.MedianFilter(5))
     from PIL import ImageDraw
     F = Image.new('L', (W + 2, im.height + 2), 0); F.paste(몸, (1, 1)); ImageDraw.floodfill(F, (0, 0), 128)
     밖 = Image.fromarray((np.asarray(F)[1:-1, 1:-1] == 128).astype('uint8') * 255)
     k = max(3, round(W * .015)) | 1
     가 = 밖
-    for _ in range(2): 가 = 가.filter(ImageFilter.MaxFilter(k))
+    for _ in range(4): 가 = 가.filter(ImageFilter.MaxFilter(k))
     q = 사다리(h, 18, 25, 47, 53) * 사다리(s, .10, .17, 1.1, 1.2) * (np.asarray(가) > 0)
     q = np.asarray(Image.fromarray((q * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1)), float)[..., None] / 255
     L2 = (z * [.299, .587, .114]).sum(2, keepdims=True); y2 = L2 + (z - L2) * 금; y2 = y2 + (1 - y2) * (1 - 금) * .45
