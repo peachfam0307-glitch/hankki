@@ -236,7 +236,7 @@ export const 이벤트그릇 = {
       'basic-ig-cmdoj4cadcd': 1, // 떡꼬치(딸기꽃그릇 · n3279 · 2/5)
       'basic-ig-c8gdtepyks': 1, // 콘치즈식빵(딸기접시 · n3280 · 2/5)
       'basic-ig-dvvl7wkygv': 1, // 미나리 비빔밥(딸기사발 · n3281 · 2/8)
-      'basic-ig-c2mdajvoz8w': 1, // 소고기 미나리 솥밥(딸기꽃그릇 · n3282 · 2/8)
+      'basic-ig-c2mdajvoz8w': 2, // 소고기 미나리 솥밥(딸기꽃그릇 · n3282 · 2/8)
       'basic-ig-dgauuvpgwcr': 1, // 미나리 새우전(딸기접시 · n3283 · 2/8)
       'basic-ig-c96kla4ik65': 1, // 순살 닭곰탕(딸기사발 · n3284 · 2/10)
       'basic-ig-c3z8fv8pgvy': 1, // 전자레인지 두부그라탕(딸기꽃그릇 · n3285 · 2/10)
@@ -250,7 +250,7 @@ export const 이벤트그릇 = {
       'basic-yt-xxsmuchezhk': 1, // 바지락술찜(딸기꽃그릇 · n3293 · 2/15)
       'basic-yt-qfupxtvjjo': 1, // 볶음밥과 계란국(딸기긴접시 · n3294 · 2/17)
       'basic-yt-g23vyjuofju': 1, // 봄동비빔밥(딸기사발 · n3295 · 2/22)
-      'basic-yt-6lopovxzr1a': 1, // 산더미 제육볶음(딸기꽃그릇 · n3296 · 2/24)
+      'basic-yt-6lopovxzr1a': 2, // 산더미 제육볶음(딸기꽃그릇 · n3296 · 2/24)
       'basic-yt-f3d9odpcgek': 1, // 냉제육(딸기긴접시 · n3297 · 2/24)
       'basic-yt-jxwbjxunwy': 1, // 돼지고기 뒷다리살 스테이크(딸기접시 · n3298 · 2/24)
       // 🍓 끝
