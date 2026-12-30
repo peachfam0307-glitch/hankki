@@ -253,6 +253,15 @@ export const 이벤트그릇 = {
       'basic-yt-6lopovxzr1a': 2, // 산더미 제육볶음(딸기꽃그릇 · n3296 · 2/24)
       'basic-yt-f3d9odpcgek': 1, // 냉제육(딸기긴접시 · n3297 · 2/24)
       'basic-yt-jxwbjxunwy': 1, // 돼지고기 뒷다리살 스테이크(딸기접시 · n3298 · 2/24)
+      'basic-ig-delbonistw5': 1, // 김나영 냉이김밥(딸기긴접시 · n3299 · 2/15)
+      'basic-ig-c2geqdoopfr': 1, // 짜장면(딸기꽃그릇 · n3300 · 2/17)
+      'basic-ig-dehag32zhpt': 1, // 새우 완탕면(딸기사발 · n3301 · 2/17)
+      'basic-ig-c8vzumvvjim': 1, // 홈메이드 분짜(딸기접시 · n3302 · 2/17)
+      'basic-ig-cuttk9hxvnd': 1, // 몽골리안 비프(딸기긴접시 · n3303 · 2/17)
+      'basic-ig-c1hqkl1yh7': 1, // 홍콩식 굴전(딸기접시 · n3304 · 2/17)
+      'basic-ig-dlgwc3pjjsz': 1, // 냉동 밀프렙 마제소바(딸기사발 · n3305 · 2/19)
+      'basic-ig-c9k7bansmhv': 1, // 보틀 포케 밀프렙과 레몬폰즈소스(딸기꽃그릇 · n3306 · 2/19)
+      'basic-ig-czx5yncyxcn': 1, // BLT 스낵랩(딸기긴접시 · n3307 · 2/19)
       // 🍓 끝
     },
   },
