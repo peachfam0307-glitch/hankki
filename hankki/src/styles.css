@@ -2393,6 +2393,18 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
       **화면의 절반(390px 폰에서 195px)** 으로 잘렸다. `max-width:88%`(343px)는 그보다 커서
       **아예 일을 안 하고 있었다.** 그래서 70자짜리 안내가 **여섯 줄로 접혀 높이 168px** 이 됐다.
       (창업자 캡처의 「파란 덩어리」가 이것이다 — 자리 문제가 아니라 «폭» 문제였다) */
+/* 🛒 「담았어요」 — 누른 단추 가까이에 크게(창업자 2026-12-31 시안 1번). 2.8초 뒤 저절로 · 누르면 바로 닫힌다 */
+.cart-pop {
+  position: absolute; left: 16px; right: 16px; z-index: 60; max-width: 460px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px; padding: 12px 18px; text-align: left;
+  background: var(--surface); color: var(--text); border: 2px solid var(--brown); border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(60, 45, 30, 0.34); animation: cartPop 0.24s ease both;
+}
+.cart-pop img { height: 60px; flex: 0 0 auto; }
+.cart-pop b { display: block; font-size: 20px; font-weight: 800; line-height: 1.3; }
+.cart-pop small { display: block; margin-top: 3px; font-size: 16px; font-weight: 600; color: var(--text-sub); }
+@keyframes cartPop { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
 .toast-slot {
   /* 0fr → 1fr 로 «높이»를 스르르 연다. 화면이 툭 튀지 않게. */
   display: grid;

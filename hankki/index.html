@@ -12,6 +12,8 @@
          ① 여기(HTML 첫 줄) = 이번 켜짐 시작을 적는다 · 지난 켜짐이 «끝(done)»을 못 찍었으면 멈춤 목록으로 옮긴다
          ② src/main.jsx = 프로그램 도착(js) · 첫 그림(paint) · 끝(done) 을 찍고, 멈춤 목록이 있으면 오류 보고(「켜짐」)로 보낸다
          ⭐ 이 기록조차 없으면 = HTML 자체를 못 받은 것(인터넷·서버) — 그것도 판정의 한 칸이다 -->
+    <!-- 📱 갤럭시 앱이 위젯과 주고받을 문(글문)을 화면 프로그램이 오기 «전»에 열어 줄 수 있다 → 먼저 받아 둔다. 꺼내는 곳 = src/widget.js (2026-12-31) -->
+    <script>addEventListener('message', function (e) { if (e.ports && e.ports[0] && !e.source) window.__hkPort = e.ports[0] })</script>
     <script>
       (function () {
         try {

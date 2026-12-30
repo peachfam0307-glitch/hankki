@@ -212,7 +212,7 @@ export default function ShopScreen({ mode = 'shop' }) {
         <ChecklistAdd 식비켬={식비켬} />
         {/* 📱 바탕화면 메모가 앱과 «다를 때만» 보인다 (2026-12-30 창업자 「이걸 눌러야 메모에 넣어지나 고민했었어」) */}
         {위젯할일(store) && (
-          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { const 말 = 위젯할일(store) === '보내기'; 위젯에보내기(store, true); if (말) nav.showToast('장보기를 한끼 위젯에 보냈어요') }}>
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { const 말 = 위젯할일(store) === '보내기'; 위젯에보내기(store, true); if (말) nav.showCart('한끼 위젯에 보냈어요', '장보기 리스트') }}>
             {위젯할일(store) === '붙이기' ? '바탕화면에 한끼 위젯 붙이기' : '한끼 위젯에 보내기'}
           </button>
         )}
@@ -558,7 +558,7 @@ function Curation() {
     //   ⛔ 이게 없으면 `buyUrlFor()` 가 url 없는 줄을 쿠팡·네이버 검색으로 보낸다(＝링크 뺀 게 헛일).
     store.addShopItem({ name: it.name, url: linkFor(it), ...(isHansalim(it) ? { noBuy: true } : {}) })
     장보기담음()   // 🛒 [2026-09-10] 담기까지 세야 「들어와서 담지도 않는가」가 갈린다
-    nav.showToast('장보기 리스트에 담았어요')
+    nav.showCart('장보기 리스트에 담았어요', it.name)
     // 🔔 [2026-09-19] 담기가 «끝난 뒤»에 알림을 물어본다 — ⛔담는 중에 물으면 담기가 끊기고 놀라서 차단한다.
     //    물을 자리가 아니면(아이폰·이미 답함·이미 차단) 아무 일도 안 일어난다.
     try { 알림켜기() } catch { /* 알림이 죽어도 담기는 된다 */ }
