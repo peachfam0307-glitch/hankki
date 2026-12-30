@@ -108,7 +108,7 @@ public class WidgetMallActivity extends Activity {
         EditText name = findViewById(R.id.l_name), url = findViewById(R.id.l_url);
         String n = name.getText().toString().trim(), u = clean(url.getText().toString());
         if (n.isEmpty()) { say("가게 이름을 적어 주세요"); return; }
-        if (u == null) { say("인터넷 주소를 다시 봐 주세요"); return; }
+        if (u == null) { say("홈페이지 주소를 다시 봐 주세요"); return; }
         if (!room()) return;
         try { mine.put(new JSONObject().put("n", n.length() > 12 ? n.substring(0, 12) : n).put("u", u)); } catch (JSONException e) { return; }
         name.setText("");

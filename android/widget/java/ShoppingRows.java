@@ -95,9 +95,14 @@ public class ShoppingRows extends RemoteViewsService {
             RemoteViews v = new RemoteViews(c.getPackageName(), rows.optJSONArray(at) == null ? R.layout.widget_row_week : R.layout.widget_row_food);
             JSONArray two = rows.optJSONArray(at);
             if (two == null) {
-                v.setTextViewText(R.id.k_title, rows.optString(at));
-                look.ink(v, R.id.k_title, WidgetLook.OFF);
-                look.size(v, R.id.k_title, 15);
+                String[] t = rows.optString(at).split(", ", 2);   // 「이번 주 재료, 꼬막」 → 굵은 제목과 색 이름표
+                v.setTextViewText(R.id.k_title, t[0]);
+                v.setTextViewText(R.id.k_tag, t.length > 1 ? t[1] : "");
+                v.setViewVisibility(R.id.k_tag, t.length > 1 ? View.VISIBLE : View.GONE);
+                v.setViewVisibility(R.id.k_gap, at > 0 ? View.VISIBLE : View.GONE);
+                look.ink(v, R.id.k_title, WidgetLook.TEXT);
+                look.size(v, R.id.k_title, 17);
+                look.size(v, R.id.k_tag, 14);
                 return v;
             }
             int[] cell = {R.id.f_c0, R.id.f_c1}, pic = {R.id.f_p0, R.id.f_p1}, name = {R.id.f_n0, R.id.f_n1};

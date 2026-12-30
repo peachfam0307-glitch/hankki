@@ -349,6 +349,8 @@ public class WidgetTest {
             }
             WidgetLook.forTest = new int[]{372, 760};
             shoot(filled(9), 372, 760, "full3");
+            WidgetLook.forTest = new int[]{344, 300};
+            shoot(filled(9), 344, 300, "food4");
             WidgetLook.forTest = null;
         }
         WidgetStore.look(c, 9, 3, 100, 0);
