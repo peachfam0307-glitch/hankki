@@ -42,6 +42,10 @@ on:
         description: '타겟 SDK (Google Play 요구치. 2026-08-31부터 36)'
         required: true
         default: '36'
+      widget:
+        description: '바탕화면 위젯을 붙인다 (시험은 내부 테스트로만 · 아이폰 위젯과 같은 날 연다)'
+        type: boolean
+        default: true
       dryRun:
         description: '연습 실행 — 서명키 없이 프로젝트 생성·targetSdk 확인까지만 (첫 실행 권장)'
         type: boolean
@@ -289,6 +293,14 @@ jobs:
           grep -q "androidbrowserhelper:2.7.3"         app/build.gradle || { echo "⛔ androidbrowserhelper 판이 «안» 올라갔다 — dependencies 줄 모양을 볼 것"; ok=0; }
           [ "$ok" = 1 ] || { echo "⛔⛔ 위 중 하나라도 실패하면 굽지 않는다 — 「됐겠지」로 넘어가지 않는다."; exit 1; }
           echo "✅ 넷 다 확인됐다"
+
+      # 📱 [2026-12-30] 바탕화면 위젯 붙이기 — 자리를 못 찾으면 붙이기.py 가 스스로 죽는다(위젯 없는 앱이 조용히 구워지지 않게).
+      #   ⛔ 위의 R8 단계 «뒤»에 둔다 — 그 단계가 build.gradle 을 고친 다음에 부품·규칙 줄을 더한다.
+      - name: 바탕화면 위젯 붙이기
+        if: ${{ inputs.widget }}
+        run: |
+          python3 android/widget/붙이기.py build
+          grep -c "ShoppingWidget" build/app/src/main/AndroidManifest.xml
 
       - name: 연습 실행이면 여기서 끝
         if: ${{ inputs.dryRun }}

@@ -32,7 +32,7 @@ import GatePreview from './GatePreview'
 //    자세한 것은 「자세히」를 눌러야 펴진다(장보기의 「더보기·접기」와 같은 모양).
 
 export default function CloudGate({ onDone }) {
-  const { importAll, reset, recipes, diary, folders, profile, shoppingList, pantry, wishlist } = useStore()
+  const { importAll, reset, recipes, diary, folders, profile, shoppingList, pantry, wishlist, foodCost, foodCostGone, foodBudget, costShops } = useStore()
   const [열림, set열림] = useState(false)   // 「자세히」 펼침
   const [바쁨, set바쁨] = useState('')
   const [탈, set탈] = useState('')
@@ -125,7 +125,7 @@ export default function CloudGate({ onDone }) {
       const 받은것 = await 내려받기()
       if (!받은것) { 지나가기(); return }
       // 👪 「이 계정에 넣기」 뒤라면 이 기기 기록과 «합친다»(더하기만 · 무덤 없음 = 아무것도 안 지운다)
-      const data = 합쳐받기 ? 합치기({ 내것: { recipes, diary, folders, profile, shoppingList, pantry, wishlist }, 받은것 }) : 받은것
+      const data = 합쳐받기 ? 합치기({ 내것: { recipes, diary, folders, profile, shoppingList, pantry, wishlist, foodCost, foodCostGone, foodBudget, costShops }, 받은것 }) : 받은것
       importAll(data)
       받았다표시() // ⭐ 가져왔다 → 이제부터 저절로 올려도 안전하다(안전장치 ②)
       const n = 잠긴장수(data.diary)

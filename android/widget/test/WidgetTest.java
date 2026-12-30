@@ -1,0 +1,271 @@
+package io.github.peachfam0307_glitch.twa;
+
+import static org.junit.Assert.*;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.net.Uri;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.RemoteViews;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.io.FileOutputStream;
+
+/** 메모지 위젯 시험 — 진짜 폰 대신 Robolectric 에서 돌린다. 그림은 app/build/widget-*.png */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "ko-rKR-w411dp-h891dp-xxhdpi")
+public class WidgetTest {
+    private Context c;
+    private String today, ym;
+
+    @Before public void setUp() { c = RuntimeEnvironment.getApplication(); today = ShoppingWidget.today(); ym = today.substring(0, 7); }
+
+    private String list(String ack) {
+        return "{\"v\":1,\"ack\":" + ack + ",\"m\":\"" + ym + "\",\"w\":230700,\"items\":[{\"i\":\"a\",\"n\":\"돼지고기 앞다리살\"},{\"i\":\"b\",\"n\":\"대파\"},{\"i\":\"c\",\"n\":\"애호박\"},{\"i\":\"d\",\"n\":\"감자\",\"d\":true}],"
+                + "\"costs\":[{\"i\":\"x\",\"d\":\"" + ym + "-02\",\"n\":\"이마트\",\"w\":43500},{\"i\":\"y\",\"d\":\"" + ym + "-01\",\"n\":\"짜장면\",\"w\":16000}]}";
+    }
+
+    private void open(String json) {
+        Robolectric.buildActivity(WidgetReceiveActivity.class, new Intent(Intent.ACTION_VIEW, Uri.parse("hankki-widget://list?d=" + Uri.encode(json)))).create();
+    }
+
+    private String names() throws Exception {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < WidgetStore.items(c).length(); i++) s.append(WidgetStore.items(c).getJSONObject(i).getString("i"));
+        return s.toString();
+    }
+
+    @Test public void 웹이_보낸_것이_들어온다() throws Exception {
+        open(list("[]"));
+        assertEquals("abcd", names());
+        assertEquals(2, WidgetStore.costs(c).length());
+        assertEquals(230700, WidgetStore.month(c, ym));
+    }
+
+    @Test public void 달이_바뀌면_지난달_합계를_이번달이라고_하지_않는다() { open(list("[]")); assertEquals(0, WidgetStore.month(c, "2099-01")); }
+
+    @Test public void 이상한_글은_버리고_안_죽는다() throws Exception {
+        open(list("[]"));
+        for (String bad : new String[]{"", "{", "[]", "{\"v\":2}", "{\"v\":1}", "null", "{\"v\":1,\"items\":5}"}) open(bad);
+        Robolectric.buildActivity(WidgetReceiveActivity.class, new Intent()).create();
+        assertEquals("abcd", names());
+    }
+
+    @Test public void 체크와_추가와_쓴돈이_바로_보이고_쌓인다() throws Exception {
+        open(list("[]"));
+        new ShoppingWidget().onReceive(c, new Intent(ShoppingWidget.TOGGLE).putExtra(ShoppingWidget.ID, "b"));
+        assertTrue(WidgetStore.items(c).getJSONObject(1).getBoolean("d"));
+        assertTrue(WidgetStore.add(c, " 우유 "));
+        assertTrue(WidgetStore.cost(c, "out", 18000, "치킨", today));
+        assertEquals("치킨", WidgetStore.costs(c).getJSONObject(0).getString("n"));
+        assertEquals(248700, WidgetStore.month(c, ym));
+        JSONArray ops = WidgetStore.ops(c);
+        assertEquals(3, ops.length());
+        open(list("[]"));   // 앱이 아직 못 받았는데 옛 목록이 와도 방금 한 것이 살아 있다
+        assertTrue(WidgetStore.items(c).getJSONObject(1).getBoolean("d"));
+        assertEquals(5, WidgetStore.items(c).length());
+        assertEquals(3, WidgetStore.costs(c).length());
+        assertEquals(248700, WidgetStore.month(c, ym));
+        open(list("[\"" + ops.getJSONObject(0).getString("k") + "\"]"));   // 받았다고 한 것만 지운다
+        assertEquals(2, WidgetStore.ops(c).length());
+    }
+
+    @Test public void 지우고_순서를_바꾼다() throws Exception {
+        open(list("[]"));
+        WidgetEditActivity a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        a.move(2, 0);
+        a.remove(1);
+        assertEquals("abcd", names());   // 「다 고쳤어요」 전엔 안 바뀐다
+        a.save();
+        assertEquals("cbd", names());
+        a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        a.findViewById(R.id.e_clear).performClick();
+        a.save();
+        assertEquals("cb", names());
+    }
+
+    @Test public void 적기_창으로_적는다() throws Exception {
+        WidgetInputActivity a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost")).setup().get();
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals(0, WidgetStore.ops(c).length());   // 금액이 없으면 안 적힌다
+        ((EditText) a.findViewById(R.id.i_won)).setText("18000");
+        a.findViewById(R.id.i_save).performClick();
+        JSONObject x = WidgetStore.costs(c).getJSONObject(0);
+        assertEquals("배달", x.getString("n"));
+        assertEquals(today, x.getString("d"));
+        a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost")).setup().get();
+        ((EditText) a.findViewById(R.id.i_won)).setText("9000");
+        a.findViewById(R.id.i_d2).performClick();   // 그저께
+        assertTrue(a.findViewById(R.id.i_d2).isSelected());
+        assertFalse(a.findViewById(R.id.i_d0).isSelected());
+        a.findViewById(R.id.i_save).performClick();
+        assertTrue(WidgetStore.costs(c).toString().contains(ShoppingWidget.day(-2)));
+        a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "add")).setup().get();
+        ((EditText) a.findViewById(R.id.i_text)).setText("우유");
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals("우유", WidgetStore.items(c).getJSONObject(0).getString("n"));
+    }
+
+    @Test public void 쓴돈을_고치고_지운다() throws Exception {
+        open(list("[]"));
+        WidgetInputActivity a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost").putExtra("cost", WidgetStore.costs(c).getJSONObject(0).toString())).setup().get();
+        assertEquals("43500", ((EditText) a.findViewById(R.id.i_won)).getText().toString());
+        ((EditText) a.findViewById(R.id.i_won)).setText("40000");
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals(2, WidgetStore.costs(c).length());
+        assertEquals(227200, WidgetStore.month(c, ym));
+        a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost").putExtra("cost", WidgetStore.costs(c).getJSONObject(0).toString())).setup().get();
+        a.findViewById(R.id.i_cancel).performClick();
+        assertEquals(1, WidgetStore.costs(c).length());
+        assertEquals(187200, WidgetStore.month(c, ym));
+        assertEquals("costdel", WidgetStore.ops(c).getJSONObject(1).getString("t"));
+    }
+
+    @Test public void 이번주는_시작한_것중_제일_늦은_주() throws Exception {
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", "{\"v\":1,\"weeks\":[{\"from\":\"2026-12-28\",\"title\":\"꼬막\"},{\"from\":\"2027-01-04\",\"title\":\"매생이\"}]}").commit();
+        assertEquals("꼬막", WeekData.now(c, "2027-01-03").getString("title"));
+        assertEquals("매생이", WeekData.now(c, "2027-01-04").getString("title"));
+        assertNull(WeekData.now(c, "2026-12-27"));
+    }
+
+    @Test public void 지난_주_그림은_지우고_이번_주_것은_남긴다() throws Exception {
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject("{\"v\":1,\"weeks\":[{\"from\":\"2026-12-28\",\"items\":[{\"img\":\"ev/xmas/new.webp\"}]}]}").toString()).commit();
+        java.io.File now = WeekData.file(c, "ev/xmas/new.webp"), old = WeekData.file(c, "ev/xmas/old.webp");
+        now.getParentFile().mkdirs(); now.createNewFile(); old.createNewFile();
+        WeekData.sweep(c);
+        assertTrue(now.exists()); assertFalse(old.exists());
+    }
+
+    @Test public void 가득_차면_버리지_않고_알린다() {
+        for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
+        assertFalse(WidgetStore.add(c, "하나 더"));
+    }
+
+    @Test public void 앱을_열면_한일이_주소에_실린다() throws Exception {
+        WidgetStore.add(c, "우유&두부 #1");
+        Uri u = WidgetStore.url(c, Uri.parse(ShoppingWidget.HOME + "?go=gather"));
+        assertEquals("https://example.com/", WidgetStore.url(c, Uri.parse("https://example.com/")).toString());
+        assertNull(u.getQuery());   // 서버로 가는 자리에는 아무것도 안 붙는다
+        Uri f = Uri.parse("x://x?" + u.getEncodedFragment());
+        assertEquals("1", f.getQueryParameter("wshell"));
+        assertEquals("gather", f.getQueryParameter("go"));
+        assertEquals("우유&두부 #1", new JSONArray(f.getQueryParameter("wops")).getJSONObject(0).getString("n"));
+    }
+
+    @Test public void 앱이_받아_간_것은_가득_차면_비운다() throws Exception {
+        for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
+        assertFalse(WidgetStore.add(c, "막힘"));
+        WidgetStore.url(c, Uri.parse(ShoppingWidget.HOME));
+        assertFalse(WidgetStore.add(c, "아직 안 떴다"));
+        WidgetStore.arrived(c);
+        assertTrue(WidgetStore.add(c, "이제 된다"));
+        assertEquals(WidgetStore.MAX_OPS, WidgetStore.ops(c).length());
+        assertEquals("이제 된다", WidgetStore.ops(c).getJSONObject(WidgetStore.MAX_OPS - 1).getString("n"));
+    }
+
+    @Test public void 껐다_켰다_해도_하나만_남는다() throws Exception {
+        open(list("[]"));
+        for (int i = 0; i < 7; i++) assertTrue(WidgetStore.toggle(c, "a"));
+        assertEquals(1, WidgetStore.ops(c).length());
+        assertTrue(WidgetStore.ops(c).getJSONObject(0).getBoolean("d"));
+    }
+
+    @Test public void 순서를_여러_번_바꿔도_하나만_남는다() throws Exception {
+        open(list("[]"));
+        for (int i = 0; i < 5; i++) WidgetStore.order(c, new JSONArray("[\"d\",\"a\"]"));
+        assertEquals(1, WidgetStore.ops(c).length());
+        assertEquals("dabc", names());
+    }
+
+    @Test public void 그림() throws Exception {
+        open(list("[]"));
+        WidgetStore.cost(c, "out", 18000, "치킨", today);
+        for (int tab = 0; tab < 2; tab++) {
+            WidgetStore.tab(c, 7, tab);
+            shoot(filled(7), 344, 300, tab == 0 ? "buy" : "money");
+        }
+        WidgetStore.tab(c, 7, 0);
+        for (int k = 0; k < WidgetLook.NAMES.length; k++) { WidgetStore.look(c, 7, k, 100, 0); shoot(filled(7), 344, 300, "paper" + k); }
+        WidgetStore.look(c, 7, 5, 60, 0);
+        shoot(filled(7), 344, 300, "clear");
+        WidgetStore.look(c, 7, 0, 100, 2);
+        shoot(filled(7), 344, 340, "big");
+        WidgetStore.look(c, 7, 0, 100, 0);
+        WidgetLook.forTest = new int[]{180, 190};
+        shoot(filled(7), 180, 190, "small");
+        WidgetLook.forTest = new int[]{240, 160};
+        shoot(filled(7), 240, 160, "flat");
+        WidgetLook.forTest = null;
+        String[] im = {"muchim", "bibimbap-paik", "jjim-buchu", "minari-jeon"}, nm = {"꼬막무침", "백종원 꼬막비빔밥", "꼬막찜 부추양념장", "꼬막미나리전"};
+        JSONArray it = new JSONArray();
+        for (int i = 0; i < 4; i++) {
+            String path = "ev/xmas/basic-kkomak-" + im[i] + ".webp";
+            java.io.File f = WeekData.file(c, path), src = new java.io.File(System.getenv("HANKKI_PUBLIC"), path);
+            f.getParentFile().mkdirs();
+            if (src.exists()) java.nio.file.Files.copy(src.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            it.put(new JSONObject().put("id", "basic-kkomak-" + im[i]).put("t", nm[i]).put("img", path));
+        }
+        WidgetStore.tab(c, 9, 2);
+        shoot(ShoppingWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 300, "food-empty");
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it))).toString()).commit();
+        shoot(filled(9), 344, 300, "food");
+        WidgetStore.look(c, 9, 3, 100, 0);
+        shoot(filled(9), 344, 300, "food-dark");
+        WidgetStore.look(c, 9, 0, 100, 0);
+        WidgetLook.forTest = new int[]{180, 190};
+        shoot(filled(9), 180, 190, "food-small");
+        WidgetLook.forTest = new int[]{300, 160};
+        shoot(filled(9), 300, 160, "food-flat");
+        WidgetLook.forTest = new int[]{240, 160};
+        assertEquals(0, ShoppingWidget.page(c, 9, new WidgetLook(c, 9)));   // 납작하고 좁으면 장보기
+        WidgetLook.forTest = null;
+        window(Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get(), 0, "setup");
+        shoot(new RemoteViews(c.getPackageName(), R.layout.widget_memo_preview).apply(c, new FrameLayout(c)), 344, 300, "preview");
+        for (String mode : new String[]{"cost", "add"}) window(Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", mode)).setup().get(), 0, mode);
+        window(Robolectric.buildActivity(WidgetEditActivity.class).setup().get(), 400, "edit");
+    }
+
+    private View filled(int id) {
+        View v = ShoppingWidget.views(c, id).apply(c, new FrameLayout(c));
+        ViewGroup p = (ViewGroup) v.findViewById(R.id.w_list).getParent();
+        p.removeAllViews();
+        LinearLayout rows = new LinearLayout(c);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        ShoppingRows.Rows f = new ShoppingRows.Rows(c, id);
+        f.onDataSetChanged();
+        for (int i = 0; i < f.getCount(); i++) rows.addView(f.getViewAt(i).apply(c, rows));
+        p.addView(rows, new FrameLayout.LayoutParams(-1, -2));
+        return v;
+    }
+
+    private void window(android.app.Activity a, int h, String name) throws Exception {
+        View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+        r.setBackgroundResource(R.drawable.w_window);
+        shoot(r, 344, h, name);
+    }
+
+    private static void shoot(View v, int w, int h, String name) throws Exception {
+        v.measure(View.MeasureSpec.makeMeasureSpec(w * 3, View.MeasureSpec.EXACTLY), h > 0 ? View.MeasureSpec.makeMeasureSpec(h * 3, View.MeasureSpec.EXACTLY) : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
+        Bitmap b = Bitmap.createBitmap(v.getMeasuredWidth(), v.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        try (FileOutputStream o = new FileOutputStream("build/widget-" + name + ".png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+}

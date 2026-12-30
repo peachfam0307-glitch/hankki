@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 공책 인덱스 — 위쪽 빈자리는 비쳐 보이고, 고른 탭이 종이와 이어진다. clipToOutline = 폰이 네모 모서리로 자르지 않게 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <TextView android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="12dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="20dp" android:paddingEnd="8dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal">
+                <FrameLayout android:id="@+id/w_t0" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="5dp">
+                    <ImageView android:id="@+id/w_t0_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab" />
+                    <ImageView android:id="@+id/w_t0_sh" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab_shade" android:paddingTop="6dp" android:visibility="gone" />
+                    <TextView android:id="@+id/w_buy" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center" android:maxLines="1" android:paddingStart="15dp" android:paddingEnd="15dp" android:text="장보기" android:textColor="@color/w_text" android:textSize="18sp" android:textStyle="bold" />
+                </FrameLayout>
+                <FrameLayout android:id="@+id/w_t1" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="5dp">
+                    <ImageView android:id="@+id/w_t1_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab" android:paddingTop="6dp" />
+                    <ImageView android:id="@+id/w_t1_sh" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab_shade" android:paddingTop="6dp" android:visibility="visible" />
+                    <TextView android:id="@+id/w_money" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center" android:maxLines="1" android:paddingStart="15dp" android:paddingEnd="15dp" android:text="가계부" android:textColor="@color/w_main" android:textSize="18sp" android:textStyle="bold" />
+                </FrameLayout>
+                <FrameLayout android:id="@+id/w_t2" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="5dp">
+                    <ImageView android:id="@+id/w_t2_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab" android:paddingTop="6dp" />
+                    <ImageView android:id="@+id/w_t2_sh" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_tab_shade" android:paddingTop="6dp" android:visibility="visible" />
+                    <TextView android:id="@+id/w_cook" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center" android:maxLines="1" android:paddingStart="15dp" android:paddingEnd="15dp" android:text="레시피" android:textColor="@color/w_main" android:textSize="18sp" android:textStyle="bold" />
+                </FrameLayout>
+            </LinearLayout>
+            <ImageView android:id="@+id/w_gear_top" android:layout_width="38dp" android:layout_height="40dp" android:contentDescription="메모지 꾸미기" android:paddingStart="7dp" android:paddingEnd="7dp" android:scaleType="fitCenter" android:src="@drawable/w_gear" android:visibility="gone" />
+            <ImageView android:id="@+id/w_add" android:layout_width="38dp" android:layout_height="38dp" android:contentDescription="적기" android:src="@drawable/w_add" android:visibility="gone" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <ImageView android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/w_paper" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="18dp" android:paddingTop="16dp" android:paddingEnd="16dp" android:paddingBottom="6dp">
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                    <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:listSelector="@android:color/transparent" />
+                    <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:lineSpacingMultiplier="1.25" android:textColor="@color/w_off" android:textSize="15sp" />
+                </FrameLayout>
+                <LinearLayout android:id="@+id/w_foot" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:id="@+id/w_write" android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/w_write" android:gravity="center" android:maxLines="1" android:paddingStart="14dp" android:paddingEnd="15dp" android:paddingBottom="3dp" android:text="＋ 적기" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                    <LinearLayout android:id="@+id/w_search" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@drawable/w_find" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="13dp" android:paddingEnd="10dp" android:visibility="gone">
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="@null" android:src="@drawable/w_glass" />
+                        <TextView android:id="@+id/w_search_t" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="요리 찾아 담기" android:textColor="@color/w_main" android:textSize="15sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/w_find" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1" android:paddingStart="14dp" android:text="요리 담기" android:textColor="@color/w_main" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/w_edit" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1" android:paddingStart="14dp" android:text="고치기" android:textColor="@color/w_main" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/w_gap" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <ImageView android:id="@+id/w_gear" android:layout_width="38dp" android:layout_height="46dp" android:contentDescription="메모지 꾸미기" android:paddingStart="7dp" android:paddingEnd="7dp" android:scaleType="fitCenter" android:src="@drawable/w_gear" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/w_peng" android:layout_width="50dp" android:layout_height="62dp" android:layout_gravity="top|end" android:layout_marginEnd="16dp" android:contentDescription="한끼 열기" android:scaleType="fitCenter" android:src="@drawable/w_peng" />
+</FrameLayout>

@@ -244,6 +244,7 @@ export function 사람지켜보기(알림) {
 
 // 백업 JSON 에서 «레시피·일기를 뺀 나머지» = 문서 하나(`users/{구글번호}`)에 들어간다.
 const 메타칸 = ['folders', 'profile', 'shops', 'wishlist', 'shoppingList', 'pantry',
+  'foodCost', 'foodCostGone', 'foodBudget', 'costShops',   // 💰 [2026-12-30] 가계부 — 여태 빠져 있었다
   'seedV', 'memoCleanV', 'removedSeedIds']
 
 // 🖼 **사진 빼기** — 값이 `data:` 로 시작하는 «모든» 글자를 턴다.
@@ -270,6 +271,26 @@ function 사진털기(값) {
 //      우리 레시피엔 꾸민 것(스티커·글씨)이 깊게 들어 있어 그 셋에 언제 걸릴지 모른다.
 //   ✅ 글자 한 덩어리로 넣으면 **그 셋을 통째로 비껴간다.** 그리고 우리는 문서 «안»을 검색하지 않는다.
 //   📌 보험 ②도 안 깨진다 — 그 글자가 바로 백업 JSON 의 원소다.
+// 💰 가계부가 몇 년 쌓여도 «올리기 전체»가 막히지 않게 (2026-12-30 창업자 「용량이 부족하다던가.. 다른 식의..」)
+//   🔢 하루 5번씩 5년 = 2MB — 문서 하나 상한 1MiB 를 넘으면 같은 묶음의 «레시피까지» 못 올라간다.
+//   ⭐ 넘칠 때만, «오래된 장보기 줄의 품목 이름»부터 클라우드에서 덜어낸다(날짜·금액·메모는 남는다). 그래도 넘치면 제일 오래된 줄.
+//   ⛔ 폰에 있는 것은 하나도 안 줄어든다 — 합칠 때 같은 줄이면 폰 것이 이긴다(syncMerge 가계부합치기).
+export function 메타줄이기(메타, 한도 = 800 * 1024) {
+  const 크기 = (g) => new TextEncoder().encode(g).length
+  let 글 = 문서로(메타)
+  if (크기(글) <= 한도 || !Array.isArray(메타.foodCost)) return 글
+  const 줄 = [...메타.foodCost].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))   // 최근 것이 앞
+  for (let 남길 = 줄.length; 크기(글) > 한도 && 남길 > 0;) {
+    남길 = Math.floor(남길 * 0.8)
+    글 = 문서로({ ...메타, foodCost: 줄.map((e, i) => { if (i < 남길 || !e.items) return e; const { items, ...나머지 } = e; return 나머지 }) })
+  }
+  for (let 남길 = 줄.length; 크기(글) > 한도 && 남길 > 0;) {
+    남길 = Math.floor(남길 * 0.9)
+    글 = 문서로({ ...메타, foodCost: 줄.slice(0, 남길).map(({ items, ...나머지 }) => 나머지) })
+  }
+  return 글
+}
+
 const 한덩어리 = 900 * 1024 // 문서 한 개 상한이 1MiB · 여유를 둔다
 
 // 🎴 **자랑카드 표지는 «되살려» 담는다** (창업자 확정 2026-08-31 ⓑ)
@@ -443,7 +464,7 @@ export async function 올리기(백업, { 진행, 통째로, 기기, 안바뀌�
   //    그래야 「클라우드에 뭐가 있나」를 물을 때 **읽기 한 번**으로 끝난다(하위 문서를 안 읽는다).
   const 메타 = {}
   for (const k of 메타칸) if (백업[k] !== undefined) 메타[k] = 백업[k]
-  const 메타글 = 문서로(메타)
+  const 메타글 = 메타줄이기(메타)
   const 언제 = new Date().toISOString()
   // 🏷 «마지막으로 올린 기기»를 같이 적는다 — 폰·패드를 같이 쓸 때 덮어쓰기를 막는 열쇠다(안전장치 ①).
   // ⛔⛔ **[2026-09-04 · 창업자 패드 실물이 잡았다] 도장을 «여기»에서 찍는다 — 부르는 쪽이 아니라.**
@@ -562,6 +583,10 @@ export async function 내려받기({ 이후 = null, 메타문서 = null } = {}) 
     wishlist: 메타.wishlist,
     shoppingList: 메타.shoppingList,
     pantry: 메타.pantry,
+    foodCost: 메타.foodCost,
+    foodCostGone: 메타.foodCostGone,
+    foodBudget: 메타.foodBudget,
+    costShops: 메타.costShops,
     seedV: 메타.seedV,
     memoCleanV: 메타.memoCleanV,
     removedSeedIds: 메타.removedSeedIds,

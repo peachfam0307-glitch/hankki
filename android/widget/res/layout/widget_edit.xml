@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="메모 고치기" android:textColor="@color/w_text" android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:id="@+id/e_look" android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/w_btn_soft" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="꾸미기" android:textColor="@color/w_main" android:textSize="15sp" android:textStyle="bold" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="줄무늬를 끌면 순서가 바뀌어요" android:textColor="@color/w_off" android:textSize="15sp" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/e_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1" android:minHeight="120dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+        <Button android:id="@+id/e_clear" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:layout_marginEnd="8dp" android:background="@drawable/w_btn_soft" android:text="산 것 지우기" android:textColor="@color/w_main" />
+        <Button android:id="@+id/e_done" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:background="@drawable/w_btn" android:text="다 고쳤어요" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</LinearLayout>
