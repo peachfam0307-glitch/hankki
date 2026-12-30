@@ -97,7 +97,7 @@ public class WidgetTest {
         pm.addActivityIfNotPresent(app);
         android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_MAIN);
         f.addCategory(Intent.CATEGORY_LAUNCHER);
-        try { pm.addIntentFilterForActivity(app, f); } catch (android.content.pm.PackageManager.NameNotFoundException e) { fail(); }
+        pm.addIntentFilterForActivity(app, f);
         assertEquals("com.gaeasoft.oasis", goMall(R.id.l_oasis));   // 깔려 있으면 앱
         open("{\"v\":1,\"items\":[],\"me\":1}");
         assertEquals("https://www.coupang.com", goMall(R.id.l_coupang));   // 창업자 폰은 보통 주소로
