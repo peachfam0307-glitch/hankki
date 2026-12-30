@@ -94,7 +94,8 @@ const 영상 = (r.sourceUrl || '').match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})
 if (영상) {
   const 폴더 = join(받는곳, 영상)
   mkdirSync(폴더, { recursive: true })
-  for (const f of ['maxresdefault', 'hqdefault']) {
+  // 🎬 [창업자 2026-12-30 「레시피가 완성작으로 정확히 구현이 되어야해. 대충 뽑는게 아니라.」] 표지뿐 아니라 영상 앞·중간·끝 장면 셋도 받는다 — 끝 장면(3)에 완성 모습이 자주 있다. 넷 다 눈으로 보고 재료·크기·색을 맞춘다
+  for (const f of ['maxresdefault', 'hqdefault', 'maxres1', 'maxres2', 'maxres3']) {
     const p = join(폴더, `완성-${f}.jpg`)
     if (!existsSync(p)) { try { execFileSync('curl', ['-sf', '-o', p, `https://i.ytimg.com/vi/${영상}/${f}.jpg`]) } catch { /* 없는 크기 */ } }
     if (existsSync(p)) console.log(`   🖼 완성 이미지(썸네일): ${p}`)

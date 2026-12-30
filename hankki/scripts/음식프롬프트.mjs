@@ -22,6 +22,7 @@ const 소면 = 'The noodles are thin Korean somen, gathered into one soft neat t
 // ⏩ 정정(08:22) 창업자가 좋다고 한 건 2판이 아니라 «지금 앱 김밥 그림 n3096» 이었다(「위에 잘나왔는데」「이게 진짜 김밥같아」「이거를 그릇에 넣자」)
 //    → 김밥은 «앱에 이미 있는 그 레시피 그림»을 참고 그림 ①로 넣고 「음식은 그대로, 접시만 바꿔」로 뽑는다(3판 = 창업자 OK 대기)
 const 김밥 = 'Thick gimbap slices piled casually, cut faces showing chunky fillings and real sticky rice, glossy dark seaweed.'
+// 🔧 2026-12-30 꼬마김밥(통째)·삼각김밥(김 없음)에는 이 문장을 안 붙인다 — 「썬 조각·까만 김」이 레시피 모양과 어긋난다
 const 데침 ='The blanched or boiled vegetables are soft, limp and wilted, gently curving and bending naturally, never stiff or straight like sticks.'   // ➕ 창업자 2026-11-26 「나물류중에 데쳐서 무치는 종류는 부드럽게 그리면 더 좋을 듯해」 → --데침
 const 국 ='Green onion is cut on a long diagonal bias into slanted oval slices (Korean eoseut-sseolgi), never round rings.'   // ➕ 창업자 2026-11-26 「파를 어슷썰면 더 좋겠다- 다음에 탕이나 국 뽑을때」 → --국
 // ➕ 창업자 2026-11-26 「구슬모양 너무 징그러워」(만능양념간장 다진 양파가 구슬로 나옴) → 끝에 «다진 채소 = 납작한 제각각 조각» 문장
@@ -52,7 +53,7 @@ export function 음식프롬프트(음식, { 죽임 = false, 다짐임 = false, 
   if (/glass noodle|japchae|namul|muchim|bean sprout|soybean sprout|vermicelli|shredded|julienne|strips|homemade shio kombu/.test(글) && !소면임 && !면임) 나물임 = true
   if (/noodle|pasta|fettuccine|spaghetti|chow mein|udon|ramen/.test(글) && !나물임 && !소면임) 면임 = true
   if (김밥임) 밥임 = true
-  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? (/sotbap|pot rice|솥밥/.test(글) ? 솥밥 : /fried rice|bokkeumbap|볶음밥/.test(글) ? 볶음밥 : 밥 + ' ' + 밥2) : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
+  return [앞 + 음식.replace(/\.$/, '') + '.', 김밥임 && !/finger-length|triangle|without seaweed/.test(글) ? 김밥 : '', 몸, 죽임 ? 죽 : 밥임 ? (/sotbap|pot rice|솥밥/.test(글) ? 솥밥 : /fried rice|bokkeumbap|볶음밥/.test(글) ? 볶음밥 : 밥 + ' ' + 밥2) : '', 다짐임 ? 다짐 : '', 국임 ? 국 : '', 나물임 ? 나물 : '', 소면임 ? 소면 : 면임 ? 면 : '', 데침임 ? 데침 : '', /shio kombu|kelp/.test(글) ? 시오콘부 : '', 끝].filter(Boolean).join(' ')
 }
 
 if (process.argv[1]?.endsWith('음식프롬프트.mjs')) {
