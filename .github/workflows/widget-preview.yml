@@ -1,0 +1,24 @@
+name: 🧺 아이폰 위젯 그림 (맥에서 그려 본다)
+
+# 2026-12-30 — 맥이 없어서 위젯이 «어떻게 보이는지» 볼 길이 없다 → 위젯의 그림 코드를 그대로 맥에서 그려 PNG 로 뽑는다.
+on:
+  push:
+    branches: [hold/ios-widget-1230]
+    paths: ['ios-app/ios/App/HankkiWidget/**', 'ios-app/scripts/widget-preview/**', '.github/workflows/widget-preview.yml']
+
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ios-app/ios/App/HankkiWidget
+            ios-app/scripts/widget-preview
+      - name: 그리기
+        run: bash ios-app/scripts/widget-preview/run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widget-preview
+          path: out/*.png

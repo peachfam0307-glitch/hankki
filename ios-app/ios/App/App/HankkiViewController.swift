@@ -6,6 +6,7 @@ import Capacitor
 final class HankkiViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ShareIntakePlugin())
+        bridge?.registerPluginInstance(HankkiWidgetPlugin())   // 🧺 홈 화면 위젯 (2026-12-30)
         bridge?.registerPluginInstance(HankkiStorePlugin())   // 🍎💳 StoreKit 2 (2026-10-22)
     }
 }

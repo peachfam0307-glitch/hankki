@@ -1,0 +1,52 @@
+import AppKit
+import SwiftUI
+
+@main struct Preview {
+    @MainActor static func main() async throws {
+        let out = URL(fileURLWithPath: CommandLine.arguments[1])
+        WidgetBox.folder = out.appendingPathComponent("box")
+        // ── 저장칸 시험
+        func check(_ name: String, _ ok: Bool) { print(ok ? "  ✓" : "  ✗", name); if !ok { exit(1) } }
+        let ym = String(WidgetBox.today().prefix(7))
+        let json = "{\"v\":1,\"ack\":[],\"m\":\"\(ym)\",\"w\":248700,\"items\":[{\"i\":\"a\",\"n\":\"돼지고기 앞다리살\"},{\"i\":\"b\",\"n\":\"대파\"},{\"i\":\"c\",\"n\":\"애호박\"},{\"i\":\"d\",\"n\":\"감자\",\"d\":true}],\"costs\":[{\"i\":\"z\",\"d\":\"\(ym)-30\",\"n\":\"치킨\",\"w\":18000},{\"i\":\"x\",\"d\":\"\(ym)-02\",\"n\":\"이마트\",\"w\":43500},{\"i\":\"y\",\"d\":\"\(ym)-01\",\"n\":\"짜장면\",\"w\":16000}]}"
+        check("웹이 보낸 것이 들어온다", WidgetBox.receive(json) && WidgetBox.read().items.count == 4 && WidgetBox.read().w == 248700)
+        check("이상한 글은 버린다", !WidgetBox.receive("{") && !WidgetBox.receive("{\"v\":2,\"items\":[]}") && WidgetBox.read().items.count == 4)
+        WidgetBox.toggle("b"); WidgetBox.toggle("b"); WidgetBox.toggle("b")
+        check("체크가 바로 보이고 일은 하나만 쌓인다", WidgetBox.read().items[1].d == true && WidgetBox.read().ops.count == 1)
+        WidgetBox.receive(json)
+        check("앱이 못 받은 체크는 새 목록이 와도 살아 있다", WidgetBox.read().items[1].d == true)
+        let k = WidgetBox.read().ops[0].k
+        WidgetBox.receive(json.replacingOccurrences(of: "\"ack\":[]", with: "\"ack\":[\"\(k)\"]"))
+        check("받았다고 하면 지운다", WidgetBox.read().ops.isEmpty && WidgetBox.read().items[1].d == false)
+        // ── 이번 주 레시피(진짜 사이트에서)
+        await WidgetWeek.refresh(day: WidgetBox.today())
+        let w = WidgetWeek.now(WidgetBox.today())
+        print("이번 주:", w?.title ?? "(못 받음 — 새 웹이 아직 안 올라갔을 수 있다)")
+        let names = ["꼬막무침", "백종원 꼬막비빔밥", "꼬막찜 부추양념장", "꼬막미나리전"], ids = ["muchim", "bibimbap-paik", "jjim-buchu", "minari-jeon"]
+        var dishes: [Dish] = []
+        for i in 0..<4 {
+            var img: CGImage?
+            if let (d, _) = try? await URLSession.shared.data(from: URL(string: WidgetWeek.home + "ev/xmas/basic-kkomak-\(ids[i]).webp")!), let s = CGImageSourceCreateWithData(d as CFData, nil) { img = CGImageSourceCreateImageAtIndex(s, 0, nil) }
+            dishes.append(Dish(id: ids[i], name: names[i], image: img))
+        }
+        // ── 그림
+        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false) throws {
+            var b = WidgetBox.read(); b.tab = tab
+            if many { b.items += (1...14).map { WItem(i: "m\($0)", n: "재료 \($0)", d: false) } }
+            if empty { b = WBox(); b.tab = tab }
+            let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#F6F6F0")
+            let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: 364, height: large ? 382 : 170)
+                .background(Skin(paper, phoneDark: dark, themeBase: "#F6F6F0").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
+                .environment(\.colorScheme, dark ? .dark : .light)
+            let r = ImageRenderer(content: v); r.scale = 2
+            guard let c = r.cgImage else { print("⛔ 못 그림", name); exit(1) }
+            try NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
+        }
+        for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
+        try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)
+        try shot("L-xl", tab: 0, large: true, size: .xlarge); try shot("L-empty", tab: 0, large: true, empty: true); try shot("M-empty", tab: 2, large: false, empty: true)
+        for p in [Paper.white, .oat, .sage, .rose, .mist, .kraft, .dark, .theme] { try shot("P-" + p.rawValue, tab: 0, large: true, paper: p) }
+        try shot("L-phonedark", tab: 1, large: true, dark: true)
+        print("✅ 다 그렸다")
+    }
+}

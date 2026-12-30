@@ -102,7 +102,8 @@ default_platform(:ios)
 
 BUNDLE_ID = "kr.hankki.app"
 EXT_ID    = "kr.hankki.app.share"     # 🍎 16판~ Share Extension(공유 시트의 「한끼」) — 별도 App ID · 별도 프로필로 서명
-APP_IDS   = [BUNDLE_ID, EXT_ID]
+WIDGET_ID = "kr.hankki.app.widget"    # 🧺 [2026-12-30] 홈 화면 위젯 — ⛔ 포털에 App ID 등록 ＋ App Group 배정이 먼저(창업자 1회 · 안 하면 match 에서 죽는다)
+APP_IDS   = [BUNDLE_ID, EXT_ID, WIDGET_ID]
 TEAM_ID   = "6YM72N6FPD"
 PROJECT   = "ios/App/App.xcodeproj"
 
@@ -149,6 +150,7 @@ platform :ios do
 
     profile_name = ENV.fetch("sigh_#{BUNDLE_ID}_appstore_profile-name")
     ext_profile  = ENV.fetch("sigh_#{EXT_ID}_appstore_profile-name")
+    wid_profile  = ENV.fetch("sigh_#{WIDGET_ID}_appstore_profile-name")
     UI.important("프로필 = #{profile_name} · 부품 = #{ext_profile}")
 
     # 6) 프로젝트를 «수동 서명»으로 — 이 프로필·Apple Distribution 인증서로만 서명한다
@@ -172,6 +174,16 @@ platform :ios do
       targets: ["ShareExtension"]
     )
 
+    update_code_signing_settings(
+      path: PROJECT,
+      use_automatic_signing: false,
+      team_id: TEAM_ID,
+      bundle_identifier: WIDGET_ID,
+      code_sign_identity: "Apple Distribution",
+      profile_name: wid_profile,
+      targets: ["HankkiWidget"]
+    )
+
     # 7) archive → export (.ipa) — 권한(App.entitlements 의 applesignin)은 여기서 서명하며 박힌다
     build_app(
       project: PROJECT,
@@ -183,7 +195,7 @@ platform :ios do
       output_name: "App.ipa",
       xcargs: %(MARKETING_VERSION="#{ENV.fetch('MARKETING_VERSION')}" CURRENT_PROJECT_VERSION="#{ENV.fetch('BUILD_NUMBER')}"),
       export_options: {
-        provisioningProfiles: { BUNDLE_ID => profile_name, EXT_ID => ext_profile },
+        provisioningProfiles: { BUNDLE_ID => profile_name, EXT_ID => ext_profile, WIDGET_ID => wid_profile },
         signingStyle: "manual",
         uploadSymbols: true,
         manageAppVersionAndBuildNumber: false

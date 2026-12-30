@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - claude/annyeong-yoi12y
+      - hold/ios-widget-1230   # 🧺 위젯 만드는 동안 여기서도 돌린다
     paths:
       - 'ios-app/**'
       - '.github/workflows/build-ios.yml'
