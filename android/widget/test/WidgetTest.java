@@ -277,6 +277,14 @@ public class WidgetTest {
         WidgetStore.look(c, 7, 0, 100, 2);
         shoot(filled(7), 344, 340, "big");
         WidgetStore.look(c, 7, 0, 100, 0);
+        for (int tab = 0; tab < 2; tab++) {   // 폰에서 줄일 수 있는 제일 작은 크기(widget_shopping_info.xml)
+            WidgetStore.tab(c, 7, tab);
+            WidgetLook.forTest = new int[]{270, 230};
+            shoot(filled(7), 270, 230, "min" + tab);
+            WidgetLook.forTest = new int[]{372, 760};   // 한 페이지를 다 쓸 때
+            shoot(filled(7), 372, 760, "full" + tab);
+        }
+        WidgetStore.tab(c, 7, 0);
         WidgetLook.forTest = new int[]{180, 190};
         shoot(filled(7), 180, 190, "small");
         WidgetLook.forTest = new int[]{240, 160};
@@ -298,6 +306,8 @@ public class WidgetTest {
         WidgetStore.look(c, 9, 3, 100, 0);
         shoot(filled(9), 344, 300, "food-dark");
         WidgetStore.look(c, 9, 0, 100, 0);
+        WidgetLook.forTest = new int[]{372, 760};
+        shoot(filled(9), 372, 760, "full2");
         WidgetLook.forTest = new int[]{180, 190};
         shoot(filled(9), 180, 190, "food-small");
         WidgetLook.forTest = new int[]{300, 160};
