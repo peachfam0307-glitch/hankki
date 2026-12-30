@@ -4,7 +4,7 @@
 #   ③ 테두리를 곡선으로 다듬는다 · 둥근 접시(--접시)는 바깥 금테에 맞춘 «정확한 타원»으로 자른다(접시 밑면은 뺀다)
 # 준비(한 번): python3 -m venv --system-site-packages <자리> && <자리>/bin/pip install onnxruntime
 #   모델 = https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx → ~/.cache/hankki/isnet.onnx
-# 쓰기: <자리>/bin/python scripts/딸기그릇-배경지우기.py [--접시] <그림.png> <나올.png> <나올.webp> [다음 셋 …]  → 폭 620
+# 쓰기: <자리>/bin/python scripts/딸기그릇-배경지우기.py [--접시] [--금연하게] <그림.png> <나올.png> <나올.webp> [다음 셋 …]  → 폭 620
 import sys, os, re, cv2, numpy as np, onnxruntime as ort
 from PIL import Image
 from scipy import ndimage as N
@@ -44,7 +44,23 @@ def cut(src, png, webp=None, 접시=False):
             (ex, ey), (ea, eb), ang = e; t = np.deg2rad(ang); dx, dy = p[:, 0] - ex, p[:, 1] - ey
             z = np.hypot((dx * np.cos(t) + dy * np.sin(t)) / (ea / 2), (-dx * np.sin(t) + dy * np.cos(t)) / (eb / 2)); 좋 = np.abs(z - np.median(z)) < .008
             (ex, ey), (ea, eb), ang = cv2.fitEllipse(p[좋].reshape(-1, 1, 2))
-        t = np.deg2rad(ang); q = np.arange(3600) * np.pi / 1800; ux, uy = np.cos(q) * (ea / 2 + .6), np.sin(q) * (eb / 2 + .6)
+        # 접시가 완전한 타원은 아니다 → 각도마다 «맨 바깥 금테» 자리를 찾아 부드럽게 이은 선으로 자른다(접시 밑면이 얇게 남던 것 고침)
+        t = np.deg2rad(ang); 비 = np.full(720, np.nan)
+        for i, q in enumerate(T):
+            ux, uy = np.cos(q) * ea / 2, np.sin(q) * eb / 2
+            for z in np.arange(1.03, .95, -.0008):
+                y, x = ey + z * (ux * np.sin(t) + uy * np.cos(t)), ex + z * (ux * np.cos(t) - uy * np.sin(t)); k, j = int(round(y)), int(round(x))
+                if 0 <= k < h and 0 <= j < w and 금[k, j]: 비[i] = z; break
+        있 = np.where(~np.isnan(비))[0]; 비 = np.interp(np.arange(720), 있, 비[있], period=720)
+        비 = N.gaussian_filter1d(N.median_filter(비, 41, mode='wrap'), 10, mode='wrap')
+        q = np.arange(3600) * np.pi / 1800; 비 = np.interp(np.arange(3600) / 5, np.arange(721), np.r_[비, 비[0]])
+        ux, uy = np.cos(q) * (ea / 2 * 비 + .6), np.sin(q) * (eb / 2 * 비 + .6)
+        if '--금연하게' in sys.argv:   # 창업자 2026-12-30 「연한금색으로 하자.」 — 테두리 바로 안쪽의 금색만
+            겉 = np.zeros((h, w), np.uint8); cv2.fillPoly(겉, [np.round(np.stack([ex + ux * np.cos(t) - uy * np.sin(t), ey + ux * np.sin(t) + uy * np.cos(t)], 1)).astype(np.int32)], 1)
+            고리 = (겉 > 0) & (cv2.distanceTransform(겉, cv2.DIST_L2, 5) < w * .016) | (cv2.dilate(겉, np.ones((5, 5), np.uint8)) > 겉)
+            m2 = cv2.GaussianBlur((고리 & N.binary_dilation(금 | ((H[..., 0] > 18) & (H[..., 0] < 52) & (H[..., 1] > .16)), iterations=1)).astype(np.float32), (0, 0), 1)[..., None]
+            b = im / 255.; g1 = (b * [.299, .587, .114]).sum(2, keepdims=True); y2 = g1 + (b - g1) * .6; y2 = y2 + (1 - y2) * .4 * .45
+            im = (np.clip(b * (1 - m2) + y2 * m2, 0, 1) * 255).round().astype(np.uint8)
         c = np.stack([ex + ux * np.cos(t) - uy * np.sin(t), ey + ux * np.sin(t) + uy * np.cos(t)], 1); 남 = 0
         print(f'   타원 맞춤 {좋.sum()}/{len(T)}점')
     else:   # 큰 모양(잎 끝·물결 골)은 두고 자잘한 떨림만 편다
@@ -60,5 +76,5 @@ def cut(src, png, webp=None, 접시=False):
     if webp: o.save(webp, 'WEBP', quality=88, method=6)
     return o.size
 if __name__ == '__main__':
-    A = [v for v in sys.argv[1:] if v != '--접시']
+    A = [v for v in sys.argv[1:] if not v.startswith('--')]
     for i in range(0, len(A), 3): print(A[i], cut(*A[i:i + 3], 접시='--접시' in sys.argv), flush=True)
