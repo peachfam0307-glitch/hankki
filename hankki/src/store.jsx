@@ -1191,6 +1191,16 @@ function reducer(state, action) {
         })
       return { ...state, shoppingList: [...add, ...state.shoppingList] }
     }
+    // 🧺 재료 모으기에서 담기 (2026-12-30) — «아직 안 산» 줄하고만 겹침을 본다.
+    //   ⛔ 위 addShopItems 는 «산 것(체크된 줄)»과 이름이 같아도 말없이 안 담는다 → 지난번에 산 재료를 다시 못 담는다.
+    //   ⛔ 체크된 옛 줄은 건드리지 않는다 — 적어 둔 금액이 가계부로 갈 기록이다.
+    case 'gatherShopItems': {
+      const 있던 = new Set(state.shoppingList.filter((i) => !i.done).map((i) => i.name))
+      const add = [...new Set(action.names)]
+        .filter((n) => n && !있던.has(n) && 담을만한가(n))
+        .map((n) => ({ id: newId(), name: n, done: false, url: ingLink(n) || undefined }))
+      return { ...state, shoppingList: [...add, ...state.shoppingList] }
+    }
     // 단건 담기 — 사러가기 링크(url)를 함께 저장(주부의 장바구니 '담기' 등). 이름 중복은 무시.
     //   🌱 `noBuy` = 「사러가기를 그리지 않는다」(한살림 = 조합원 전용 · 창업자 2026-08-17).
     //   ⛔⛔ 여기가 **필드를 골라서 새 객체를 만드는 자리**다 — 넘겨준 필드가 목록에 없으면
@@ -1618,6 +1628,7 @@ export function StoreProvider({ children }) {
     toggleWishBought: useCallback((id) => dispatch({ type: 'toggleWishBought', id }), []),
     removeWish: useCallback((id) => dispatch({ type: 'removeWish', id }), []),
     addShopItems: useCallback((names) => dispatch({ type: 'addShopItems', names }), []),
+    gatherShopItems: useCallback((names) => dispatch({ type: 'gatherShopItems', names }), []),
     addShopItem: useCallback((item) => dispatch({ type: 'addShopItem', item }), []),
     toggleShopItem: useCallback((id) => dispatch({ type: 'toggleShopItem', id }), []),
     updateShopItem: useCallback((id, name) => dispatch({ type: 'updateShopItem', id, name }), []),

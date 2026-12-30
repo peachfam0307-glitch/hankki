@@ -1,6 +1,6 @@
-// 🧪 재료 모으기 시험 — 계산은 `_repro-재료모으기-계산-1230.mjs` (창업자 2026-12-30 「오류나 버그거 생길수도 있으니까」)
+// 🧪 재료 모으기 시험 — 계산은 `src/gather.js` (창업자 2026-12-30 「오류나 버그거 생길수도 있으니까」)
 import { allBasicRecipes as B } from '../src/data/basics.js'
-import { 줄풀기, 모으기, 머리글 } from './_repro-재료모으기-계산-1230.mjs'
+import { 줄풀기, 모으기, 머리글 } from '../src/gather.js'
 
 // ── 1) 전 레시피
 const 이름들 = new Map(); let 잃음 = 0, 줄 = 0

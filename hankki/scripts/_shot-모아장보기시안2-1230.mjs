@@ -1,7 +1,7 @@
 // 🧺 시안 2판 — 모은 재료(분량·비슷한 재료 알림 포함)와 복사되는 글 (앱 코드는 안 건드린다 · node … <폴더>)
 import { chromium } from 'playwright'
 import { allBasicRecipes as B } from '../src/data/basics.js'
-import { 모으기 } from './_repro-재료모으기-계산-1230.mjs'
+import { 모으기 } from '../src/gather.js'
 const OUT = process.argv[2], 고름 = ['제육볶음', '된장찌개', '어묵볶음']
 const 다 = 모으기(고름.map((t) => B.find((r) => r.title === t)), ['양파', '두부', '고추'])
 const 칸 = (c) => 다.filter((x) => x.칸 === c), 살것 = 칸('살것')

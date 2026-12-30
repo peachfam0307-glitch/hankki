@@ -5094,3 +5094,32 @@ html, body { overscroll-behavior: none; }
   .cover-acts .ca-ic { display: none !important; }
   .cover-acts > button { font-size: 13.5px !important; padding: 0 6px !important; }
 }
+
+/* 🧺 재료 모으기 — 화면을 통째로 덮는 고르기 판 (GatherSheet.jsx · 2026-12-30) */
+.gather {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);          /* ⌨️ 아이폰 키보드 = .sheet-mask 와 같은 잣대 */
+  height: var(--vv-h, 100dvh);
+  z-index: 290;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.gather-head { display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--safe-top)) 12px 10px; font-size: 21px; color: var(--text); }
+.gather-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 24px; -webkit-overflow-scrolling: touch; }
+.gather-foot { padding: 12px 18px calc(14px + var(--safe-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.gather-row { width: 100%; display: flex; align-items: center; gap: 13px; padding: 11px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.gather-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.gather-txt b { font-size: 17.5px; font-weight: 700; color: var(--text); }
+.gather-txt small { font-size: 14.5px; color: var(--text-sub); line-height: 1.4; }
+.gather-txt em { font-size: 14.5px; font-style: normal; font-weight: 700; color: var(--brown); }
+.gather-h { margin: 22px 0 2px; font-size: 18px; font-weight: 800; color: var(--brown); display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.gather-h span { font-size: 15px; font-weight: 500; color: var(--text-sub); }
+.gather-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.gather-say { text-align: center; font-size: 16px; font-weight: 700; color: var(--brown); padding-bottom: 10px; }
+.gather-spice { padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 16px; }
+.gather-spice[data-on='true'] { background: var(--brown); border-color: var(--brown); color: #fff; font-weight: 700; }
