@@ -190,7 +190,7 @@ if (/^딸기/.test(그릇) && !process.argv.includes('--옛문장')) {
     // ✨ [창업자 2026-12-30 17:01 「고기나 토핑에도 윤기를 넣어줘 그래야 진짜 음식같아」] 「mostly matte」(거의 윤기 없이) 를 뺐다 · 옛 틀처럼 온통 번들거리면 플라스틱 같아서 «빛 닿는 데만 · 고르지 않게»
     'The food looks a little messy, the way someone served it at home, freshly cooked and juicy: the meat and toppings have a natural moist sheen from their own juices, oil and sauce, brighter where the window light hits and duller elsewhere, uneven like real food, with real natural texture up close.',
     밥임 ? (볶음 ? 'The fried rice is moist and glossy, coated with a thin shine of oil so the light glides over it, its top mostly covered by the other ingredients, softly out of focus like one smooth shiny mass.' : 'The rice is moist and glossy, freshly cooked, with a thin natural shine so the light glides over it, mostly hidden under the toppings, and the little that shows looks like one soft smooth shiny mass.') : '',
-    켬.나물임 || 켬.소면임 || 켬.면임 ? 'The noodles or greens were picked up once with chopsticks and dropped in as one loose heap, strands lying mostly the same way.' : '',
+    켬.나물임 || 켬.소면임 || 켬.면임 || /noodle|pasta|spaghetti|udon|ramen|soba|vermicelli|namul|japchae|bean sprout/i.test(음식) ? 'The noodles or greens were picked up once with chopsticks and dropped in as one loose heap, strands lying mostly the same way.' : '',
     켬.다짐임 ? 'The minced meat is in small loose bits.' : '',
     'The front of the dish is in focus and the back is slightly soft.',
     'Plain pale sky blue tabletop, very soft faint shadow, nothing else in the picture, the whole dish visible with space around it.',
