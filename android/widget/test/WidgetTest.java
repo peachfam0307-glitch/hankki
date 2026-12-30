@@ -145,6 +145,14 @@ public class WidgetTest {
         assertNull(WeekData.now(c, "2026-12-27"));
     }
 
+    @Test public void 지난_주_그림은_지우고_이번_주_것은_남긴다() throws Exception {
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject("{\"v\":1,\"weeks\":[{\"from\":\"2026-12-28\",\"items\":[{\"img\":\"ev/xmas/new.webp\"}]}]}").toString()).commit();
+        java.io.File now = WeekData.file(c, "ev/xmas/new.webp"), old = WeekData.file(c, "ev/xmas/old.webp");
+        now.getParentFile().mkdirs(); now.createNewFile(); old.createNewFile();
+        WeekData.sweep(c);
+        assertTrue(now.exists()); assertFalse(old.exists());
+    }
+
     @Test public void 가득_차면_버리지_않고_알린다() {
         for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
         assertFalse(WidgetStore.add(c, "하나 더"));

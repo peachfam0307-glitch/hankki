@@ -68,6 +68,14 @@ final class WeekData {
         if (t != null) image(c, t.optString("img"));
         JSONArray it = w == null ? null : w.optJSONArray("items");
         for (int i = 0; it != null && i < it.length() && i < 4; i++) image(c, it.optJSONObject(i).optString("img"));
+        sweep(c);
+    }
+
+    /** 지난 주 그림을 지운다 — 안 지우면 폰에 해마다 10MB 쯤 쌓인다 */
+    static void sweep(Context c) {
+        File[] have = new File(c.getFilesDir(), "widget").listFiles();
+        String all = prefs(c).getString("week", "{}").replaceAll("\\\\?/", "_");
+        for (int i = 0; have != null && i < have.length; i++) if (!all.contains(have[i].getName())) have[i].delete();
     }
 
     private static void image(Context c, String path) {
