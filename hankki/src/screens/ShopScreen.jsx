@@ -3,7 +3,7 @@ import { COACH } from '../coach'
 import { useStore, newId } from '../store'
 import { pantryExpiryCount } from '../pantryExpiry'
 import FoodCostView from './FoodCostView'
-import { 사러나감, 장보기담음, 식비적음, 장바구니펼침 } from '../stats'   // 🚪 [2026-09-21] 장바구니펼침 — 창업자 「주부의 장바구니 몇 명이 눌러봤나」
+import { 사러나감, 장보기담음, 식비적음, 장바구니펼침, 모으기열림 } from '../stats'   // 🚪 [2026-09-21] 장바구니펼침 — 창업자 「주부의 장바구니 몇 명이 눌러봤나」
 import { 알림켜기 } from '../pushSubscribe'   // 🔔 담기가 «끝난 직후» 알림을 묻는다(2026-09-19 · 창업자 확정)
 import { useNav } from '../App'
 import { useLayerBack } from '../useBackHandler'
@@ -34,6 +34,8 @@ import TextTile from '../components/TextTile'
 import EmojiPicker from '../components/EmojiPicker'
 import FoodIcon from '../components/FoodIcon'
 import FoodIconPicker from '../components/FoodIconPicker'
+import GatherSheet from '../components/GatherSheet'
+import { 모으기열쇠 } from '../gather'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -128,6 +130,8 @@ export default function ShopScreen({ mode = 'shop' }) {
   const 합계 = shoppingList.reduce((s, i) => s + (Number(i.won) || 0), 0)
   // ✏️ 지금 «고치는 중인» 장보기 줄 — { id, text } · null 이면 아무 줄도 편집 중이 아니다
   const [편집, set편집] = useState(null)
+  const [모으기켬] = useState(() => 모으기열쇠())
+  const [모으기창, set모으기창] = useState(false)
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
   useLayerBack(!!shopForm, () => setShopForm(null))
@@ -202,6 +206,12 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         </div>
         <ChecklistAdd 식비켬={식비켬} />
+        {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
+        {모으기켬 && (
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { 모으기열림(); set모으기창(true) }}>
+            <Icon name="cart" size={20} color="var(--brown)" />요리 골라서 재료 모으기
+          </button>
+        )}
         {/* 📝📝 [2026-09-13 창업자 확정] 빈손 안내문을 «두 줄»로 줄이고 글씨를 키웠다(15 → 17px).
             📮 창업자 = *"장보기리스트 설명 살재료를 적어보세요~ 글씨크기 키우고 2줄로 안내"*
             ⛔ 옛 글 = 「…**위** 주부의 장바구니나…」 — 이제 장바구니가 «아래»로 내려가서
@@ -425,6 +435,7 @@ export default function ShopScreen({ mode = 'shop' }) {
         )}
       </div>
 
+      {모으기창 && <GatherSheet onClose={() => set모으기창(false)} />}
       {clearAsk && (
         <ConfirmSheet
           title="장보기 비우기"
