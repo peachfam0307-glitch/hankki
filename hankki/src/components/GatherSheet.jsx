@@ -110,7 +110,7 @@ export default function GatherSheet({ onClose, 처음 = [] }) {
               )}
               {목록.slice(0, 몇).map((r) => (
                 <button key={r.id} type="button" className="press gather-row" aria-pressed={고른.includes(r.id)} onClick={() => 고르기(r.id)}>
-                  <Thumb recipe={r} radius={12} style={{ width: 58, height: 58, flex: '0 0 auto' }} />
+                  <Thumb recipe={r} showDecor radius={12} style={{ width: 58, height: 58, flex: '0 0 auto' }} />
                   <span className="gather-txt"><b>{r.title}</b></span>
                   <Check on={고른.includes(r.id)} />
                 </button>

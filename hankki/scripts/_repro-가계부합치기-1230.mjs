@@ -16,7 +16,7 @@ const 백업 = readFileSync(new URL('../src/backupData.js', import.meta.url), 'u
 for (const k of ['foodCost', 'foodCostGone', 'foodBudget', 'costShops']) 본다(`${k} = 백업·올리기·받기 셋 다`, 백업.includes(`${k}: store.${k}`) && 구름.includes(`'${k}'`) && 구름.includes(`${k}: 메타.${k}`))
 // 📦 몇 년 쌓여도 클라우드 문서 하나(1MiB)를 안 넘는다
 const { 메타줄이기 } = await import('../src/cloud.js'), 바이트 = (g) => Buffer.byteLength(g)
-const 해 = (n) => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, d: new Date(Date.UTC(2032, 0, 1) - i * 17280000).toISOString().slice(0, 10), k: i % 5 ? 'out' : 'shop', won: 43500, memo: '양념치킨 반마리', ...(i % 5 ? {} : { items: Array.from({ length: 12 }, () => ({ n: '돼지고기 앞다리살', won: 8900 })) }) }))
+const 해 = (n) => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, d: `${2031 - Math.floor(i / 1825)}-${String(12 - Math.floor((i % 1825) / 153)).padStart(2, '0')}-${String(28 - Math.floor((i % 153) / 6)).padStart(2, '0')}`, k: i % 5 ? 'out' : 'shop', won: 43500, memo: '양념치킨 반마리', ...(i % 5 ? {} : { items: Array.from({ length: 12 }, () => ({ n: '돼지고기 앞다리살', won: 8900 })) }) }))
 const 작은 = { foodCost: 해(700), pantry: [] }; 본다('1년치는 하나도 안 덜어낸다', 메타줄이기(작은) === JSON.stringify(작은) || JSON.parse(메타줄이기(작은)).foodCost.every((e, i) => !!e.items === !!작은.foodCost[i].items))
 const 큰글 = 메타줄이기({ foodCost: 해(9125), pantry: [{ name: '양파' }] }), 큰 = JSON.parse(큰글)
 본다(`하루 5번 5년치도 한도 안(${Math.round(바이트(큰글) / 1024)}KB)`, 바이트(큰글) <= 800 * 1024)
