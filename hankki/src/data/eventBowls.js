@@ -262,6 +262,14 @@ export const 이벤트그릇 = {
       'basic-ig-dlgwc3pjjsz': 1, // 냉동 밀프렙 마제소바(딸기사발 · n3305 · 2/19)
       'basic-ig-c9k7bansmhv': 1, // 보틀 포케 밀프렙과 레몬폰즈소스(딸기꽃그릇 · n3306 · 2/19)
       'basic-ig-czx5yncyxcn': 1, // BLT 스낵랩(딸기긴접시 · n3307 · 2/19)
+      'basic-ig-c3ejlkysck': 1, // 봄동비빔면(딸기사발 · n3308 · 2/22)
+      'basic-ig-c90ttj6yfhq': 1, // 무수분 대파수육과 새우젓무침(딸기긴접시 · n3309 · 2/22)
+      'basic-ig-dcm3c4rtdbl': 1, // 일본식 항정살 조림 덮밥(딸기사발 · n3310 · 2/24)
+      'basic-ig-dayjfviozwx': 1, // 오징어짜글이(딸기꽃그릇 · n3311 · 2/24)
+      'basic-ig-dlzkujttuhe': 1, // 데리야끼 삼겹 솥밥과 미역두부장국(딸기접시 · n3312 · 2/24)
+      'basic-ig-cxat4cylvez': 1, // 우삼겹 솥밥(딸기사발 · n3313 · 2/26)
+      'basic-ig-c3ypgbgyslh': 1, // 명란솥밥(딸기꽃그릇 · n3314 · 2/26)
+      'basic-ig-dr17himcwii': 1, // 우삼겹 묵은지 쌈장솥밥(딸기긴접시 · n3315 · 2/26)
       // 🍓 끝
     },
   },
