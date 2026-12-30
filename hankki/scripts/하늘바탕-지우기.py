@@ -1,14 +1,15 @@
 # ✂️ 연한 하늘색 바탕 지우기 — 새 문장(폰으로 찍은 사진 · 2026-12-30)으로 뽑은 그릇 그림용
 #   그릇(흰·크림·분홍)과 음식은 파랑보다 빨강이 많거나 같고, 바탕과 «그림자»는 둘 다 파랗다 → 색으로 갈라서 그림자까지 한 번에 빠진다
-# 쓰기: python3 scripts/하늘바탕-지우기.py <그림.png> <나올.png> [나올.webp] [--접시]   → 폭 620 · --접시 = 금테 있는 둥근 접시 · --가름=2 = 그릇 밑에 그림자 부스러기가 남을 때(보통 6)
+# 쓰기: python3 scripts/하늘바탕-지우기.py <그림.png> <나올.png> [나올.webp] [--접시]   → 폭 620 · --접시 = 금테 있는 둥근 접시 · --가름=2 = 그릇 밑에 그림자 부스러기가 남을 때(보통 6) · --그늘=140 = 그릇 바로 밑 짙은 회색 그림자가 남을 때
 import sys, cv2, numpy as np
 from PIL import Image
 from scipy import ndimage as N
-def cut(src, png, webp=None, 접시=False, 가름=6):
+def cut(src, png, webp=None, 접시=False, 가름=6, 그늘=0):
     im = np.array(Image.open(src).convert('RGB')); h, w = im.shape[:2]
     g = cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.2); 파 = (g[..., 2] - g[..., 0]) / (g.max(2) + 1) * 255
     e = int(w * .04); 바탕 = np.median(np.r_[파[:e].ravel(), 파[-e:].ravel(), 파[:, :e].ravel(), 파[:, -e:].ravel()])
     m = 파 < min(바탕 * .5, 가름)   # 🔧 2026-12-30 잰 값: 그릇 < 4 · 그림자 13~17 · 바탕 29~40 (바탕의 절반에서 가르니 짙은 그림자가 남았다)
+    if 그늘: m &= ~((파 > -20) & (g.max(2) < 그늘))   # 🌑 2026-12-30 그릇 바로 밑 짙은 그림자는 파랑이 거의 없다(-5~4) → 어둡고(밝기 < 그늘) 색 없는 곳을 뺀다 · 안쪽 김·소스는 아래 구멍 메우기가 되살린다
     m = N.binary_fill_holes(N.binary_closing(np.pad(m, 20), iterations=6)[20:-20, 20:-20]); m = N.binary_opening(m, iterations=6)
     l, n = N.label(m); m = l == 1 + np.argmax(N.sum(m, l, range(1, n + 1)))
     c = max(cv2.findContours(m.astype(np.uint8), 0, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0].astype(float)
@@ -33,4 +34,4 @@ def cut(src, png, webp=None, 접시=False, 가름=6):
     o.save(png, optimize=True)
     if webp: o.save(webp, 'WEBP', quality=88, method=6)
     return o.size
-if __name__ == '__main__': A = [x for x in sys.argv[1:] if not x.startswith('--')]; print(A[0], cut(*A[:3], 접시='--접시' in sys.argv, 가름=next((float(x.split('=')[1]) for x in sys.argv if x.startswith('--가름=')), 6)))
+if __name__ == '__main__': A = [x for x in sys.argv[1:] if not x.startswith('--')]; print(A[0], cut(*A[:3], 접시='--접시' in sys.argv, 가름=next((float(x.split('=')[1]) for x in sys.argv if x.startswith('--가름=')), 6), 그늘=next((float(x.split('=')[1]) for x in sys.argv if x.startswith('--그늘=')), 0)))
