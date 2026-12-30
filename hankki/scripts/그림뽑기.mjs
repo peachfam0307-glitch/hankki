@@ -35,6 +35,11 @@ const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식
   양사발: { id: '521ca3ce-68c7-4e92-8f5d-e099faf3aa09', 말: 'pale sky-blue round porcelain bowl with two cute white baby lambs in smooth relief on the outer wall' },
   양오벌: { id: '5ea0b7fd-d9f2-4435-a372-9e3a85f8d5ce', 말: 'pale blush-pink oval porcelain platter with one cute sleeping white baby lamb in smooth relief at one end of the rim' },
   양붓: { id: 'ef232e51-9187-4b2f-ac01-953f4c5d7fc7', 말: 'white porcelain bowl with three cute baby lambs hand-painted in soft blue lines on the inner wall and a thin blue rim line' },
+  // 🍓 [창업자 2026-12-30 「2월도 테마그릇으로 하자」·「딸기로 가는거 어때?」·「채도를 살짝만 빼서(음식이 돋보이게)」] 2월 = 딸기 그릇 4개 (토끼 = 3월)
+  딸기사발: { id: 'c86fa6d8-0f59-4021-9661-d10fc0a0aaa3', 말: 'pale milky pink round porcelain bowl with tiny strawberry-seed dimples, green strawberry leaves draping from the rim and small raised strawberries on the outer wall' },
+  딸기긴접시: { id: 'd4cd8e58-52e7-43d9-83d0-a896902ec823', 말: 'milky off-white oval porcelain platter with a wavy ruffled edge and two small raised strawberries, leaves and one white strawberry flower at one end' },
+  딸기꽃그릇: { id: '6169fb60-faac-470e-a80b-9f3414a237be', 말: 'wide white porcelain bowl shaped like an open flower with three small raised strawberries and leaves on the rim' },
+  딸기접시: { id: '5257c323-194a-44b6-b629-331edcdb5da9', 말: 'pale mint green round porcelain plate with an embossed basket-weave rim, a thin gold edge and three small raised strawberries on the rim' },
   // 🔁 12/03 창업자 「양 크기를 좀 작게」→「조금더 귀엽게」→「이게 더 귀엽다」 = aea8b7c6(옛 fdf1a84a)
   양접시: { id: 'aea8b7c6-8512-479c-8a39-5a9bd42c4780', 말: 'cream round porcelain plate with a thin muted gold rim and three tiny chubby round cute white baby lambs with sleepy smiling faces and rosy cheeks in smooth relief on the flat rim' },
 }
@@ -140,7 +145,7 @@ if (그릇 !== '흰' && !그릇들[그릇]) { console.error(`⛔ 그릇 = ${Obje
 // 술밥 = 찌개를 밥에 얹는 요리지만 그림은 찌개만(12/03 차돌된장술밥 썸네일) → 국물로 본다
 const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프|술밥)$/.test(r.title)
 // 1월 = 양사발·양붓(깊은 사발)이 국그릇 몫
-if (그릇 !== '흰' && 국물 && !['국', '양사발', '양붓'].includes(그릇)) { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
+if (그릇 !== '흰' && 국물 && !['국', '양사발', '양붓', '딸기사발', '딸기꽃그릇'].includes(그릇)) { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 if (그릇 === '국' && !국물) { console.error('⛔ 국그릇은 국물 요리만 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 const 최근 = 장부줄.filter((x) => x.그릇 !== '흰').slice(-3).map((x) => x.그릇)
 if (그릇 !== '흰' && 최근.length === 3 && 최근.every((g) => g === 그릇)) console.log(`   ⚠️ 최근 3장이 다 «${그릇}» 그릇 — 창업자 「너무 똑같은 것만 쓰지말고」`)
