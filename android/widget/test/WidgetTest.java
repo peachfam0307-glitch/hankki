@@ -52,6 +52,11 @@ public class WidgetTest {
         return s.toString();
     }
 
+    @Test public void 인터넷을_쓸_수_있다() throws Exception {
+        String[] have = c.getPackageManager().getPackageInfo(c.getPackageName(), android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions;
+        assertTrue(java.util.Arrays.asList(have).contains(android.Manifest.permission.INTERNET));
+    }
+
     @Test public void 웹이_보낸_것이_들어온다() throws Exception {
         open(list("[]"));
         assertEquals("abcd", names());

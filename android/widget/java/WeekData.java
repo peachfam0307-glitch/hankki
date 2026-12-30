@@ -57,12 +57,13 @@ final class WeekData {
     static boolean old(Context c) { return Math.abs(System.currentTimeMillis() - prefs(c).getLong("at", 0)) > EVERY; }
 
     /** 받아 온다(화면 밖에서 부를 것). 하나라도 실패하면 가진 것을 그대로 쓴다. */
-    static void fetch(Context c) {
+    static void fetch(Context c, Runnable shown) {
         try {
             JSONObject o = new JSONObject(new String(get(ShoppingWidget.HOME + "widget/week.json", 200000), "UTF-8"));
             if (o.optInt("v") != 1 || o.optJSONArray("weeks") == null) return;
             prefs(c).edit().putString("week", o.toString()).putLong("at", System.currentTimeMillis()).commit();
         } catch (IOException | JSONException e) { return; }
+        shown.run();   // 글부터 보이고 그림은 받는 대로
         String today = ShoppingWidget.today();
         JSONObject w = now(c, today), t = theme(c);
         if (t != null) image(c, t.optString("img"));

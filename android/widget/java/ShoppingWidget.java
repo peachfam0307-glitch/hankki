@@ -46,7 +46,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         if (!WeekData.old(c)) return;
         PendingResult wait = goAsync();
         Context app = c.getApplicationContext();
-        new Thread(() -> { try { WeekData.fetch(app); refresh(app); } catch (RuntimeException ignored) { } finally { if (wait != null) wait.finish(); } }).start();
+        new Thread(() -> { try { WeekData.fetch(app, () -> refresh(app)); refresh(app); } catch (RuntimeException ignored) { } finally { if (wait != null) wait.finish(); } }).start();
     }
 
     /** 지금 펴 둔 장 — 납작하고 좁으면 레시피 장은 자리가 없어서 장보기로 */
