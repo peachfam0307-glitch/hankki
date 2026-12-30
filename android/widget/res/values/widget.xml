@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_text">#3A3633</color>
+    <color name="w_off">#9A9189</color>
+    <color name="w_main">#6F6256</color>
+    <color name="wr_bg">#FBF9F5</color>
+    <color name="wr_cell">#FFFFFF</color>
+    <color name="wr_text">#3A3633</color>
+    <color name="wr_off">#8F867D</color>
+    <string name="w_name">한끼 메모</string>
+    <string name="w_desc">장보기, 가계부, 이번 주 레시피를 바탕화면에서 바로 봐요</string>
+    <style name="WidgetInput" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@drawable/w_window</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:colorAccent">#85776A</item>
+        <item name="android:colorControlActivated">#85776A</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/r_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="42dp" android:orientation="horizontal">
+    <ImageView android:id="@+id/r_box" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:src="@drawable/w_box_off" />
+    <TextView android:id="@+id/r_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textColor="@color/w_text" android:textSize="17sp" />
+</LinearLayout>

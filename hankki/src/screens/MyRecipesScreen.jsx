@@ -60,7 +60,9 @@ import idxHeart from '../assets/ui/idx_heart.png'
 // 🖼 일기 사진이 「큰 창고」에 있으면 쪽지(`idb://…`)다 — 달력·앨범도 꺼내서 그려야 한다
 import StoredImg from '../photoView'
 import SeasonHeadCut from '../components/SeasonHeadCut.jsx'
-import { 기본레시피표시 } from '../stats'
+import { 기본레시피표시, 모으기열림 } from '../stats'
+import GatherSheet from '../components/GatherSheet'
+import { 모으기열쇠 } from '../gather'
 import KitchenGuideSheet from '../components/KitchenGuideSheet'
 import { PREP } from '../data/kitchenGuide'
 
@@ -238,6 +240,8 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
   // 편집 모드 다중 선택 — 카드 탭으로 체크하고 아래 바에서 한 번에 삭제(하나씩 지우기 불편 해소)
   const [sel, setSel] = useState(() => new Set())
   const [delSelAsk, setDelSelAsk] = useState(false)
+  const [모으기켬] = useState(() => 모으기열쇠())   // 🧺 요리 골라서 재료 담기 — 위젯이 든 앱에서만(여는 날까지)
+  const [모으기창, set모으기창] = useState(false)
   const toggleSel = (id) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const exitEdit = () => { setEdit(false); setSel(new Set()) }
   // 요리 기록도 동일한 다중 선택 삭제 (모아보기와 별도 상태)
@@ -1177,7 +1181,7 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
 
       {/* 요리 기록 편집 모드 하단 바 */}
       {logEdit && view === 'log' && (
-        <div style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(var(--nav-h) + 14px + var(--safe-bottom))', zIndex: 40, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <Portal><div className="tab-float" data-bar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(var(--nav-h) + 14px + var(--safe-bottom))', zIndex: 46, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
           <div style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 999, padding: '9px 12px 9px 18px', boxShadow: '0 8px 26px rgba(60,45,30,0.22)' }}>
             <span style={{ fontSize: 16.5, fontWeight: 800, color: 'var(--text)' }}>
               {logSel.size > 0 ? `${logSel.size}개 선택` : '기록을 눌러 선택'}
@@ -1194,7 +1198,7 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
               <Icon name="trash" size={15} color={logSel.size ? '#fff' : 'var(--text-sub)'} /> 삭제
             </button>
           </div>
-        </div>
+        </div></Portal>
       )}
 
       {delLogAsk && (
@@ -1213,9 +1217,22 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
         />
       )}
 
+      {/* 🧺 [창업자 2026-12-30 「요리골라서 재료담기를 하는게 너무 장보기에 숨어있어. 레시피에는 안보여」]
+          목록이 330편이라 맨 위에 두면 내려가는 순간 또 숨는다 → 늘 떠 있게. 고르는 중(편집·칩)엔 아래 바와 겹쳐서 감춘다. */}
+      {/* ⛔ Portal 밖에 두지 말 것 — `.screen.fade` 의 transform 때문에 fixed 가 목록에 붙어 같이 굴러간다(2026-12-30 그림으로 잡음) */}
+      {모으기켬 && view === 'grid' && !edit && !칩편집 && !모으기창 && (
+        <Portal><div className="tab-float" style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(var(--nav-h) + 14px + var(--safe-bottom))', zIndex: 39, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+          <button className="press" data-gather="1" onClick={() => { 모으기열림(); set모으기창(true) }}
+            style={{ pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '0 20px', borderRadius: 999, background: 'var(--brown)', color: '#fff', fontSize: 16.5, fontWeight: 800, whiteSpace: 'nowrap', boxShadow: '0 6px 18px rgba(60,45,30,0.28)' }}>
+            <Icon name="cart" size={20} color="#fff" />요리 골라서 재료 담기
+          </button>
+        </div></Portal>
+      )}
+      {모으기창 && <GatherSheet onClose={() => set모으기창(false)} />}
+
       {/* 모아보기 편집 모드 하단 바 */}
       {edit && view === 'grid' && (
-        <div style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(var(--nav-h) + 14px + var(--safe-bottom))', zIndex: 40, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <Portal><div className="tab-float" data-bar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(var(--nav-h) + 14px + var(--safe-bottom))', zIndex: 46, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
           <div style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 7, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 999, padding: '9px 10px 9px 14px', maxWidth: 'calc(100vw - 20px)', boxShadow: '0 8px 26px rgba(60,45,30,0.22)' }}>
             {/* ⛔ 글자가 «접히지» 않게 한다 — 2026-09-23 에 ［폴더］를 더했더니 바가 두 줄로 찌그러졌다(실물로 봤다).
                 ⭐ 360px 폰이 기준이다. 접히면 단추 자리가 위아래로 흔들려 잘못 누르기 쉬워진다. */}
@@ -1234,19 +1251,20 @@ export default function MyRecipesScreen({ initView = 'grid' }) {
                 ⭐ 새 화면도 새 제스처도 안 만든다 — **이미 있는 고르기 모드에 단추 하나.**
                    게다가 여러 편을 «한 번에» 옮긴다.
                 ⛔ 삭제와 «붙여 두지» 않는다 — 옮기려다 지우면 되돌릴 수 없다. 사이에 가름선을 둔다. */}
-            <button className="press" disabled={sel.size === 0}
+            {/* 안 골랐을 땐 감춘다 — 360px 폰에서 「삭제」가 화면 밖으로 잘렸다(2026-12-30) */}
+            {sel.size > 0 && <><button className="press"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 14px', borderRadius: 999, background: sel.size ? 'var(--cream)' : 'transparent', color: sel.size ? 'var(--text)' : 'var(--text-sub)', fontSize: 16.5, fontWeight: 800, opacity: sel.size ? 1 : 0.5 }}
               onClick={() => sel.size && setFolderAsk(true)}>
               <Icon name="folder" size={15} /> 폴더
             </button>
-            <span style={{ width: 1, alignSelf: 'stretch', background: 'var(--line)', margin: '2px 2px' }} />
+            <span style={{ width: 1, alignSelf: 'stretch', background: 'var(--line)', margin: '2px 2px' }} /></>}
             <button className="press" disabled={sel.size === 0}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 16px', borderRadius: 999, background: sel.size ? 'var(--danger)' : 'var(--cream)', color: sel.size ? '#fff' : 'var(--text-sub)', fontSize: 16.5, fontWeight: 800 }}
               onClick={() => sel.size && setDelSelAsk(true)}>
               <Icon name="trash" size={15} color={sel.size ? '#fff' : 'var(--text-sub)'} /> 삭제
             </button>
           </div>
-        </div>
+        </div></Portal>
       )}
 
       {/* 📁📁 폴더 고르기 — 「어디로 들어가나」를 «눈으로 고른다»(창업자 2026-09-23 *"어떤 폴더로 들어가는데?"*)

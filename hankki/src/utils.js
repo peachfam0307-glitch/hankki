@@ -89,7 +89,7 @@ export function 앱문(u, ua = typeof navigator === 'undefined' ? '' : navigator
 //   ⛔ `stats.js` 를 import 하지 «않는다» — 여는 길이 통계에 기대면 통계가 죽을 때 링크도 죽는다. 열쇠만 직접 본다.
 // 👀 [창업자 2026-09-27] 「유저 눈으로 보기」를 켠 폰은 유저처럼 상품 링크로 간다 — 딸 아이폰(켜 둠)에서 쿠팡 첫 화면만 떠 «링크가 다 안 된다»로 보였다.
 //    ⛔ tidy.js 를 import 하지 않는다(위 stats.js 와 같은 까닭) — 표식 글자는 tidy.js:512 「유저눈표식」과 같다.
-const 창업자폰 = () => { try { return !!localStorage.getItem('hankki:founder') && localStorage.getItem('hankki:유저눈') !== '1' } catch { return false } }
+export const 창업자폰 = () => { try { return !!localStorage.getItem('hankki:founder') && localStorage.getItem('hankki:유저눈') !== '1' } catch { return false } }
 // 🔗 파트너스 링크인가 — 쿠팡이 만들어 주는 단축 주소(link.coupang.com/a/…)
 const 파트너스링크 = /^https?:\/\/link\.coupang\.com\//i
 /** 🛒 창업자 폰이면 파트너스 링크를 «그냥 쿠팡 주소»로 바꾼다(유저는 그대로 파트너스로 간다). */
@@ -209,10 +209,10 @@ export function ingredientName(line = '') {
   if (!원문) return ''
   const 괄호뗀것 = 원문.replace(/[(（][^)）]*[)）]/g, ' ').replace(/\s+/g, ' ').trim()
   const m = 괄호뗀것.match(분량시작)
-  if (!m) return 괄호뗀것
+  if (!m) return 괄호뗀것.split(/\s*[-–—:=~]+$/)[0] || 괄호뗀것   // 「깻잎-」 → 깻잎
   // 🛒 「돼지고기 600g」·「양파 1망」은 그대로 둔다 — 그 숫자가 «살 때 필요한 정보»다
-  if (파는단위.test(괄호뗀것.slice(m.index))) return 괄호뗀것
-  const 이름 = 괄호뗀것.slice(0, m.index).replace(/[\s,·/]+$/, '').trim()
+  const 이름 = 괄호뗀것.slice(0, m.index).replace(/[\s,·/\-–—:=~]+$/, '').trim()   // 「오징어- 2마리」의 줄표도 뗀다
+  if (파는단위.test(괄호뗀것.slice(m.index))) return 이름 ? `${이름} ${괄호뗀것.slice(m.index).trim()}` : 괄호뗀것
   // ⛔ 잘랐더니 «남는 게 없으면» 원문 그대로 — 숫자가 이름 앞에 오는 재료가 있다(「1등급 한우」).
   //    ⚠️ 한 글자도 이름이다(물·꿀·무·파·깨) — 길이로 막으면 「물 500ml」이 통째로 남는다.
   return 이름 ? 이름 : 원문

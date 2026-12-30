@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wr_bg">#2E2C2A</color>
+    <color name="wr_cell">#3B3835</color>
+    <color name="wr_text">#F2EBE0</color>
+    <color name="wr_off">#A89F95</color>
+</resources>

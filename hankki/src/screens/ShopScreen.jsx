@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { COACH } from '../coach'
 import { useStore, newId } from '../store'
 import { pantryExpiryCount } from '../pantryExpiry'
 import FoodCostView from './FoodCostView'
-import { 사러나감, 장보기담음, 식비적음, 장바구니펼침 } from '../stats'   // 🚪 [2026-09-21] 장바구니펼침 — 창업자 「주부의 장바구니 몇 명이 눌러봤나」
+import { 사러나감, 장보기담음, 식비적음, 장바구니펼침, 모으기열림 } from '../stats'   // 🚪 [2026-09-21] 장바구니펼침 — 창업자 「주부의 장바구니 몇 명이 눌러봤나」
 import { 알림켜기 } from '../pushSubscribe'   // 🔔 담기가 «끝난 직후» 알림을 묻는다(2026-09-19 · 창업자 확정)
 import { useNav } from '../App'
 import { useLayerBack } from '../useBackHandler'
@@ -34,6 +34,9 @@ import TextTile from '../components/TextTile'
 import EmojiPicker from '../components/EmojiPicker'
 import FoodIcon from '../components/FoodIcon'
 import FoodIconPicker from '../components/FoodIconPicker'
+import GatherSheet from '../components/GatherSheet'
+import { 모으기열쇠 } from '../gather'
+import { 위젯할일, 위젯에보내기, 고르기펼까 } from '../widget'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -128,6 +131,11 @@ export default function ShopScreen({ mode = 'shop' }) {
   const 합계 = shoppingList.reduce((s, i) => s + (Number(i.won) || 0), 0)
   // ✏️ 지금 «고치는 중인» 장보기 줄 — { id, text } · null 이면 아무 줄도 편집 중이 아니다
   const [편집, set편집] = useState(null)
+  const [모으기켬] = useState(() => 모으기열쇠())
+  const [모으기창, set모으기창] = useState(false)
+  const [, 다시그려] = useState(0)
+  useEffect(() => { const f = () => 다시그려((n) => n + 1); window.addEventListener('hankki:wsent', f); return () => window.removeEventListener('hankki:wsent', f) }, [])   // 📱 메모로 보내졌으면 「보내기」 단추를 감춘다
+  useEffect(() => { const 펴기 = () => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }; 펴기(); window.addEventListener('hankki:gather', 펴기); return () => window.removeEventListener('hankki:gather', 펴기) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
   useLayerBack(!!shopForm, () => setShopForm(null))
@@ -202,6 +210,18 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         </div>
         <ChecklistAdd 식비켬={식비켬} />
+        {/* 📱 바탕화면 메모가 앱과 «다를 때만» 보인다 (2026-12-30 창업자 「이걸 눌러야 메모에 넣어지나 고민했었어」) */}
+        {위젯할일(store) && (
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { const 말 = 위젯할일(store) === '보내기'; 위젯에보내기(store, true); if (말) nav.showToast('장보기를 한끼 위젯에 보냈어요') }}>
+            {위젯할일(store) === '붙이기' ? '바탕화면에 한끼 위젯 붙이기' : '한끼 위젯에 보내기'}
+          </button>
+        )}
+        {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
+        {모으기켬 && (
+          <button className="press" data-gather="1" style={{ width: '100%', minHeight: 54, marginBottom: 14, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'var(--brown)', color: '#fff', fontSize: 17.5, fontWeight: 800, boxShadow: '0 5px 14px rgba(60,45,30,0.2)' }} onClick={() => { 모으기열림(); set모으기창(true) }}>
+            <Icon name="cart" size={21} color="#fff" />요리 골라서 재료 담기
+          </button>
+        )}
         {/* 📝📝 [2026-09-13 창업자 확정] 빈손 안내문을 «두 줄»로 줄이고 글씨를 키웠다(15 → 17px).
             📮 창업자 = *"장보기리스트 설명 살재료를 적어보세요~ 글씨크기 키우고 2줄로 안내"*
             ⛔ 옛 글 = 「…**위** 주부의 장바구니나…」 — 이제 장바구니가 «아래»로 내려가서
@@ -425,6 +445,7 @@ export default function ShopScreen({ mode = 'shop' }) {
         )}
       </div>
 
+      {모으기창 && <GatherSheet onClose={() => set모으기창(false)} />}
       {clearAsk && (
         <ConfirmSheet
           title="장보기 비우기"

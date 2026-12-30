@@ -8,6 +8,8 @@ import { 유통기한날짜맞추기 } from './pushSubscribe.js'   // 🔔📅 D
 //      이 자리를 지나므로, 링크를 여기서 붙이면 화면마다 따로 손댈 곳이 없다.
 import { ingLink, 담을만한가 } from './data/ingLinks'
 import { todayKST } from './today'
+import { 가계부합치기 } from './syncMerge'
+import { 위젯에서한일, 위젯일듣기, 위젯처음, 저절로보내기 } from './widget'
 import { makeSampleDiary, SAMPLE_DIARY_ID, SAMPLE_READY } from './data/sampleDiary'
 // ⛔ `FOOD_ICON_GROUPS` 를 빠뜨리면 v96 패스가 ReferenceError 로 죽고
 //    **그 앞의 v13·v34·v38·v88 마이그레이션까지 통째로 안 돈다**(같은 함수 안이라서).
@@ -988,6 +990,8 @@ function initialState() {
       shoppingList: foldWishIntoShopping(saved.wishlist, saved.shoppingList || migrateShopping()),
       pantry: saved.pantry || [],
       foodCost: Array.isArray(saved.foodCost) ? saved.foodCost : [],
+      foodCostGone: Array.isArray(saved.foodCostGone) ? saved.foodCostGone : [],
+      widgetAck: Array.isArray(saved.widgetAck) ? saved.widgetAck : [],   // 📱 바탕화면 위젯에서 이미 받은 일(두 번 적용 막기)
       costShops: Array.isArray(saved.costShops) && saved.costShops.length ? saved.costShops : [...기본식비가게],
       foodBudget: { w: 0, m: 0, ...(saved.foodBudget || {}) },
       diary,
@@ -1122,7 +1126,7 @@ function reducer(state, action) {
       // 처음 상태로 — 기본 레시피를 다시 채우므로 삭제 기록도 초기화한다.
       // 👪 `action.전부` = 일기·재료함·장보기·가게까지 «다» 처음으로 (2026-09-10 · 다른 계정 「비우고 시작」 · 로그인-필수로 §10)
       //    ⛔ 설정의 「초기화」는 그대로(전부 없음) — 그 단추의 뜻(레시피만)을 안 바꾼다.
-      const 전부 = action.전부 ? { diary: [], pantry: [], shoppingList: [], wishlist: [], shops: DEFAULT_SHOPS, sampleGone: false } : null
+      const 전부 = action.전부 ? { diary: [], pantry: [], shoppingList: [], wishlist: [], shops: DEFAULT_SHOPS, sampleGone: false, foodCost: [], foodCostGone: [], foodBudget: { w: 0, m: 0 }, costShops: [...기본식비가게] } : null
       return {
         ...state,
         ...전부,
@@ -1190,6 +1194,54 @@ function reducer(state, action) {
           return { id: newId(), name: 이름 || n, done: false, url: ingLink(이름 || n) || undefined, ...(값 ? { won: 값 } : {}) }
         })
       return { ...state, shoppingList: [...add, ...state.shoppingList] }
+    }
+    // 🧺 재료 모으기에서 담기 (2026-12-30) — «아직 안 산» 줄하고만 겹침을 본다.
+    //   ⛔ 위 addShopItems 는 «산 것(체크된 줄)»과 이름이 같아도 말없이 안 담는다 → 지난번에 산 재료를 다시 못 담는다.
+    //   ⛔ 체크된 옛 줄은 건드리지 않는다 — 적어 둔 금액이 가계부로 갈 기록이다.
+    case 'gatherShopItems': {
+      const 있던 = new Set(state.shoppingList.filter((i) => !i.done).map((i) => i.name))
+      const add = action.items
+        .filter((x) => x.name && !있던.has(x.name) && 담을만한가(x.name))
+        .map((x) => ({ id: x.id, name: x.name, done: false, url: ingLink(x.name) || undefined }))
+      return { ...state, shoppingList: [...add, ...state.shoppingList] }
+    }
+    // 📱 바탕화면 위젯에서 한 일 받기 (2026-12-30) — 체크 · 더 적기 · 쓴 돈
+    //   🔒 열쇠(k)를 «같은 저장»에 적어 두 번 적용되지 않게 한다 — 앱이 같은 주소로 다시 켜져도 가계부가 두 줄이 안 된다.
+    case 'widgetOps': {
+      const 받음 = new Set(state.widgetAck || [])
+      let s = state
+      for (const op of action.ops) {
+        if (받음.has(op.k)) continue
+        받음.add(op.k)
+        if (op.t === 'check') {
+          const i = s.shoppingList.find((x) => String(x.id) === String(op.i))
+          if (i && !!i.done !== !!op.d) s = reducer(s, { type: 'toggleShopItem', id: i.id })
+        } else if (op.t === 'add') {
+          const name = String(op.n || '').trim().slice(0, 40)
+          if (name && !s.shoppingList.some((x) => String(x.id) === String(op.i))) s = { ...s, shoppingList: [{ id: String(op.i), name, done: false, url: ingLink(name) || undefined }, ...s.shoppingList] }
+        } else if (op.t === 'del') {
+          const 뺄 = new Set((Array.isArray(op.is) ? op.is : []).map(String))
+          s = { ...s, shoppingList: s.shoppingList.filter((x) => !뺄.has(String(x.id))) }
+        } else if (op.t === 'order') {
+          const 자리 = new Map((Array.isArray(op.is) ? op.is : []).map((id, n) => [String(id), n]))
+          const 아는 = s.shoppingList.filter((x) => 자리.has(String(x.id))).sort((a, b) => 자리.get(String(a.id)) - 자리.get(String(b.id)))
+          // 위젯이 모르는 줄 = 그새 앱에서 담은 것은 앞에, 100줄이 넘어 위젯에 안 간 것은 뒤에 — 있던 쪽 그대로
+          const 첫 = s.shoppingList.findIndex((x) => 자리.has(String(x.id))), 모르는 = (x) => !자리.has(String(x.id))
+          s = { ...s, shoppingList: [...s.shoppingList.slice(0, Math.max(0, 첫)), ...아는, ...s.shoppingList.slice(Math.max(0, 첫)).filter(모르는)] }
+        } else if (op.t === 'cost') {
+          if ((s.foodCostGone || []).some((g) => String(g) === String(op.i))) continue   // 앱에서 이미 지운 줄은 되살리지 않는다
+          const 있던 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
+          const 줄 = { k: op.c === 'shop' ? 'shop' : 'out', won: op.w, memo: String(op.m || ''), d: /^20\d\d-[01]\d-[0-3]\d$/.test(op.d) ? op.d : todayKST() }
+          s = reducer(s, 있던 ? { type: 'editFoodCost', id: 있던.id, patch: 줄 } : { type: 'addFoodCost', entry: { ...줄, id: String(op.i || newId()) } })
+        } else if (op.t === 'start') {   // 위젯에서 정한 달 시작일 · 주 시작 요일(27판부터)
+          const ms = Number(op.ms), ws = Number(op.ws)
+          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws) } }
+        } else if (op.t === 'costdel') {
+          const 줄 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
+          s = reducer(s, { type: 'removeFoodCost', id: 줄 ? 줄.id : op.i })
+        }
+      }
+      return s === state && 받음.size === (state.widgetAck || []).length ? state : { ...s, widgetAck: [...받음].slice(-400) }
     }
     // 단건 담기 — 사러가기 링크(url)를 함께 저장(주부의 장바구니 '담기' 등). 이름 중복은 무시.
     //   🌱 `noBuy` = 「사러가기를 그리지 않는다」(한살림 = 조합원 전용 · 창업자 2026-08-17).
@@ -1292,7 +1344,7 @@ function reducer(state, action) {
     case 'addFoodCost': {
       const won = Math.min(9999999, Math.max(0, Math.floor(Number(action.entry?.won) || 0)))
       if (!won) return state
-      const e = { id: newId(), d: action.entry.d || 오늘날짜(), k: action.entry.k === 'out' ? 'out' : 'shop', won }
+      const e = { id: action.entry.id || newId(), d: action.entry.d || 오늘날짜(), k: action.entry.k === 'out' ? 'out' : 'shop', won }
       if (action.entry.memo) e.memo = String(action.entry.memo).slice(0, 40)
       if (Array.isArray(action.entry.items) && action.entry.items.length) e.items = action.entry.items
       return { ...state, foodCost: [e, ...(state.foodCost || [])] }
@@ -1348,7 +1400,7 @@ function reducer(state, action) {
         ...state,
         foodCost: (state.foodCost || []).map((e) => {
           if (e.id !== action.id) return e
-          const 새것 = { ...e, won, d: action.patch.d || e.d, k: action.patch.k === 'out' ? 'out' : 'shop' }
+          const 새것 = { ...e, won, d: action.patch.d || e.d, k: action.patch.k === 'out' ? 'out' : 'shop', 고친때: Date.now() }
           const memo = (action.patch.memo || '').trim()
           if (memo) 새것.memo = memo.slice(0, 40)
           else delete 새것.memo
@@ -1357,7 +1409,8 @@ function reducer(state, action) {
       }
     }
     case 'removeFoodCost': {
-      return { ...state, foodCost: (state.foodCost || []).filter((e) => e.id !== action.id) }
+      // 🪦 지운 번호를 남긴다 — 다른 폰과 합칠 때 되살아나지 않게(syncMerge 가계부합치기)
+      return { ...state, foodCost: (state.foodCost || []).filter((e) => e.id !== action.id), foodCostGone: [...(state.foodCostGone || []), action.id].slice(-300) }
     }
     case 'clearShopItemsAll': {
       return { ...state, shoppingList: [] }
@@ -1460,9 +1513,8 @@ function reducer(state, action) {
         wishlist: [], // 위시는 장보기로 흡수 — 백업 복원 시에도 합쳐서 불러온다
         shoppingList: foldWishIntoShopping(d.wishlist, d.shoppingList || []),
         pantry: d.pantry || [],
-        foodCost: Array.isArray(d.foodCost) ? d.foodCost : (state.foodCost || []),   // 💰 백업에 식비가 없으면(옛 백업) 지금 폰 것을 지킨다
-        costShops: Array.isArray(d.costShops) && d.costShops.length ? d.costShops : (state.costShops || [...기본식비가게]),
-        foodBudget: { w: 0, m: 0, ...(state.foodBudget || {}), ...(d.foodBudget || {}) },   // 💰 옛 백업이면 지금 폰 예산을 지킨다
+        // 💰 가계부는 «덮지 않고 늘 합친다»(2026-12-30) — 로그인해서 받아온 판에 빈 가계부([])가 들어 있으면 이 폰에 적어 둔 것이 통째로 사라졌다.
+        ...가계부합치기(state, d),
         diary: d.diary || [],
       }
     }
@@ -1476,6 +1528,14 @@ const Ctx = createContext(null)
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
+  // 📱 바탕화면 위젯에서 한 일(체크·더 적기·쓴 돈)을 켤 때 한 번 받는다
+  useEffect(() => {
+    위젯처음(state)
+    const 받기 = (ops) => { if (ops.length) dispatch({ type: 'widgetOps', ops }) }
+    받기(위젯에서한일()); 위젯일듣기(받기)   // 앱이 켜져 있는 동안 위젯에서 한 일
+  }, [])
+  // 앱에서 체크하거나 적으면 바탕화면 메모지도 저절로 바뀐다(글문이 열려 있을 때만)
+  useEffect(() => { const t = setTimeout(() => 저절로보내기(state), 400); return () => clearTimeout(t) }, [state.shoppingList, state.foodCost, state.foodBudget, state.widgetAck])
 
   // 🧷🧷 **[2026-09-02 · 창업자 제보로 잡은 사고] 「지금 상태」를 참조로 들고 있는다.**
   //   ⛔⛔ 아래 「주인 없는 사진 청소」가 `[]` 로 걸려 있어 **8초 뒤에 도는 코드가
@@ -1618,6 +1678,7 @@ export function StoreProvider({ children }) {
     toggleWishBought: useCallback((id) => dispatch({ type: 'toggleWishBought', id }), []),
     removeWish: useCallback((id) => dispatch({ type: 'removeWish', id }), []),
     addShopItems: useCallback((names) => dispatch({ type: 'addShopItems', names }), []),
+    gatherShopItems: useCallback((items) => dispatch({ type: 'gatherShopItems', items }), []),
     addShopItem: useCallback((item) => dispatch({ type: 'addShopItem', item }), []),
     toggleShopItem: useCallback((id) => dispatch({ type: 'toggleShopItem', id }), []),
     updateShopItem: useCallback((id, name) => dispatch({ type: 'updateShopItem', id, name }), []),

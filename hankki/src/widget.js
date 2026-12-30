@@ -1,0 +1,120 @@
+// 🧺📱 갤럭시 바탕화면 메모지 위젯과 주고받기 (창업자 2026-12-30 「레시피 골라서 목록을 위젯으로 바로 보내는걸로!! 거기서 수정도 가능하게끔」)
+//   · 껍데기(앱) → 웹 = ㉠켤 때 주소 `#wshell=1&n=<한 번 쓰는 번호>&go=<열 화면>&wops=[위젯에서 한 일]` ㉡앱이 켜져 있는 동안은 글문(postMessage)
+//   · 웹 → 껍데기 = ㉠글문이 열려 있으면 바뀔 때마다 저절로 ㉡안 열렸으면 유저가 «누른 순간» `intent://list?d=…`
+//     글문 = developer.chrome.com/docs/android/post-message-twa · 누른 순간에만 = developer.chrome.com/docs/android/intents (2026-12-30 열람)
+//   ⛔ 위젯이 없는 옛 앱·브라우저에서는 보내지 않는다 — 앱이 없으면 플레이스토어가 열려 버린다. 껍데기가 «있다»고 알린 때만.
+//   ⛔⛔ 꼭 «#» 뒤에 붙인다(2026-12-30 재현) — «?» 로 붙이면 ㉮인터넷이 없을 때 앱이 안 열리고(서비스워커가 다른 주소로 본다)
+//      ㉯많이 적으면 주소가 길어 서버가 거절하고(414 · 8천 자쯤) ㉰적은 글이 서버로 나간다. # 뒤는 폰 밖으로 안 나간다.
+//   💰 목록은 폰 안에서만 오간다 — 서버 0.
+import { todayKST, daysAheadKST } from './today.js'
+import { 창업자폰 } from './utils.js'
+
+const 꾸러미 = 'io.github.peachfam0307_glitch.twa'
+const 칸 = 'hankki:wshell'
+const 일고르기 = (x) => (Array.isArray(x) ? x : []).filter((o) => o && typeof o.k === 'string' && typeof o.t === 'string').slice(0, 200)
+
+let 받은일 = [], 갈곳 = '', 일받기 = null, 옮기기 = null
+// 주소 끝(#)에서 읽고 바로 지운다. 이미 읽은 번호면 지우기만 한다(뒤로가기로 처음 칸에 돌아와도 또 열리지 않게).
+function 주소읽기() {
+  if (typeof location === 'undefined' || !location.hash.startsWith('#wshell=1')) return false
+  try {
+    const p = new URLSearchParams(location.hash.slice(1)), 번호 = p.get('n') || ''
+    history.replaceState(history.state || { hankki: 1 }, '', location.pathname + location.search)
+    const 남 = /^https?:/.test(document.referrer) && !document.referrer.startsWith(location.origin)   // 다른 사이트의 링크로 들어온 것은 위젯이 아니다
+    // 🔒 우리 앱(껍데기) 안에서만 받는다 — 안 그러면 아무나 링크 하나로 남의 장보기·가계부에 줄을 넣을 수 있다
+    const 앱안 = document.referrer.startsWith('android-app://') || ['standalone', 'fullscreen'].some((m) => window.matchMedia(`(display-mode: ${m})`).matches)
+    if (남 || !앱안 || !/android/i.test(navigator.userAgent) || (번호 && sessionStorage.getItem(칸 + ':n') === 번호)) return false
+    sessionStorage.setItem(칸, '1'); sessionStorage.setItem(칸 + ':n', 번호); sessionStorage.setItem(칸 + ':w', p.get('w') || '')
+    갈곳 = p.get('go') || ''
+    받은일 = 일고르기(JSON.parse(p.get('wops') || '[]'))
+    return true
+  } catch { return false /* 깨진 주소면 없던 것으로 — 위젯 쪽엔 그대로 남아 다음에 다시 온다 */ }
+}
+주소읽기()
+// 앱이 켜져 있는데 위젯을 또 누르면 «# 뒤만» 바뀌어 화면을 새로 안 부른다 → 그 자리에서 받는다.
+//   ⛔ 이때도 popstate 가 온다 — 앱의 뒤로가기가 「뒤로 눌렀다」로 읽고 화면을 닫지 않게 여기서 먼저 가로챈다(이 파일이 App 보다 먼저 듣는다).
+const 켜진채 = (e) => {
+  if (!location.hash.startsWith('#wshell=1')) return
+  if (e.type === 'popstate' && !e.state) e.stopImmediatePropagation()
+  if (!주소읽기()) return
+  if (받은일.length && 일받기) 일받기(받은일)
+  if (갈곳 && 옮기기) 옮기기()
+}
+if (typeof window !== 'undefined') { window.addEventListener('popstate', 켜진채); window.addEventListener('hashchange', 켜진채) }
+export const 위젯이옮기기 = (f) => { 옮기기 = f }
+
+export const 위젯있나 = () => { try { return sessionStorage.getItem(칸) === '1' } catch { return false } }
+export const 위젯에서한일 = () => 받은일
+/** 위젯에서 «그 화면»을 눌러 들어왔나 — 한 번만 준다. gather · shop · money · recipe:<번호> */
+export const 위젯이연곳 = () => { const g = 갈곳; 갈곳 = ''; 고르기로 = g === 'gather'; return g }
+let 고르기로 = false
+/** 장보기 화면이 뜰 때 «요리 고르기»까지 펴야 하나 — 한 번만 */
+export const 고르기펼까 = () => { const g = 고르기로 || 갈곳 === 'gather'; 고르기로 = false; return g }
+
+const 날합 = (돈, 오늘) => {
+  const 처음 = daysAheadKST(-62, new Date(오늘 + 'T12:00:00+09:00')), 합 = {}
+  for (const e of 돈) if (String(e.d) >= 처음 && Number(e.won) > 0) 합[e.d] = (합[e.d] || 0) + Number(e.won)
+  return 합
+}
+/** 위젯에 보낼 꾸러미. 순수 함수라 재현판이 잰다. */
+export function 위젯글(s = {}, 오늘 = todayKST()) {
+  const 달 = 오늘.slice(0, 7), 돈 = s.foodCost || []
+  return {
+    v: 1,
+    items: (s.shoppingList || []).slice(0, 100).map((i) => ({ i: String(i.id), n: String(i.name).slice(0, 40), ...(i.done ? { d: true } : {}) })),
+    costs: [...돈].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).slice(0, 40)
+      .map((e) => ({ i: String(e.id), d: e.d, n: String(e.memo || (e.k === 'shop' ? '장보기' : '외식·배달')).slice(0, 40), w: e.won, ...(e.k === 'shop' ? { c: 'shop' } : {}) })),
+    m: 달,
+    w: 돈.filter((e) => String(e.d).startsWith(달)).reduce((a, e) => a + (Number(e.won) || 0), 0),
+    // 날짜별 합계(두 달 남짓) — 위젯이 오늘 · 이번 주 · 이번 달을 여기서 더한다(26판부터). ms·ws = 앱에서 정한 달 시작일 · 주 시작 요일, bw·bm = 예산
+    days: 날합(돈, 오늘), ms: Number(s.foodBudget?.start) || 1, ws: Number.isInteger(s.foodBudget?.wstart) ? s.foodBudget.wstart : 1, bw: s.foodBudget?.w || 0, bm: s.foodBudget?.m || 0,
+    ...(창업자폰() ? { me: 1 } : {}),   // 이 폰에서는 위젯의 쿠팡도 보통 주소로(utils.js 파트너스문과 같은 까닭)
+    ack: (s.widgetAck || []).slice(-200),
+  }
+}
+export const 위젯주소 = (s, 붙이기 = false) =>
+  `intent://list?${붙이기 ? 'pin=1&' : ''}d=${encodeURIComponent(JSON.stringify(위젯글(s)))}#Intent;scheme=hankki-widget;package=${꾸러미};end`
+
+// ── 글문(앱이 켜져 있는 동안 저절로 주고받기)
+let 문 = null, 마지막 = null
+if (typeof window !== 'undefined') {
+  window.addEventListener('message', (e) => {
+    const p = e.ports && e.ports[0]
+    if (!p || !위젯있나() || e.data !== 'hankki-widget' || (e.source && e.source !== window)) return   // 다른 창이 보낸 것은 안 받는다
+    문 = p
+    p.onmessage = (m) => { try { const o = JSON.parse(m.data); if (o.ops && 일받기) 일받기(일고르기(o.ops)) } catch { /* 모르는 글은 버린다 */ } }
+    if (마지막) 저절로보내기(마지막)
+  })
+}
+export const 위젯일듣기 = (f) => { 일받기 = f }
+/** 켜질 때의 모습(위젯에서 한 일을 받기 전) */
+export const 위젯처음 = (s) => { 마지막 = 마지막 || s }
+// ── 메모가 앱과 «같은가» — 같으면 「보내기」 단추를 감춘다(창업자 2026-12-30 「이걸 눌러야 메모에 넣어지나 고민했었어」)
+const 지문 = (s) => { const { items, costs, ms, ws, bw, bm } = 위젯글(s); let h = 0; for (const c of JSON.stringify([items, costs, ms, ws, bw, bm])) h = (h * 31 + c.codePointAt(0)) | 0; return String(h) }
+const 보낸지문 = () => { try { return localStorage.getItem('hankki:wsent') } catch { return null } }
+const 보냈다 = (s) => { try { localStorage.setItem('hankki:wsent', 지문(s)) } catch { /* 못 적으면 단추가 보일 뿐이다 */ } window.dispatchEvent(new Event('hankki:wsent')) }
+/** 메모를 손으로 맞춰야 하나 — '붙이기'(바탕화면에 아직 없다) · '보내기'(앱과 다르다) · ''(할 것 없다) */
+export function 위젯할일(s) {
+  if (!위젯있나()) return ''
+  const 빔 = !(s.shoppingList || []).length
+  if (위젯수() === '0') return 빔 ? '' : '붙이기'
+  const 옛 = 보낸지문()
+  return 옛 === 지문(s) || (!옛 && 빔) ? '' : '보내기'
+}
+/** 바탕화면에 붙인 메모 수 — 25판까지는 안 알려 줘서 '' */
+export const 위젯수 = () => { try { return sessionStorage.getItem(칸 + ':w') || '' } catch { return '' } }
+
+/** 바뀔 때마다 부른다 — 글문이 열려 있을 때만 나간다(없으면 조용히) */
+export function 저절로보내기(s) {
+  // 위젯에서 «한 일»을 받아 바뀐 것이면 메모에는 이미 그렇게 적혀 있다 — 다르다고 하지 않는다
+  if (마지막 && s.widgetAck !== 마지막.widgetAck && 보낸지문() === 지문(마지막)) 보냈다(s)
+  마지막 = s
+  if (!문) return false
+  try { 문.postMessage(JSON.stringify(위젯글(s))); 보냈다(s); return true } catch { 문 = null; return false }
+}
+/** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
+export function 위젯에보내기(s, 붙이기 = false) {
+  if (!위젯있나()) return false
+  if (저절로보내기(s) && !붙이기) return false   // 글문으로 갔다 — 화면을 건드리지 않아도 된다
+  try { location.href = 위젯주소(s, 붙이기); if (붙이기) sessionStorage.removeItem(칸 + ':w'); 보냈다(s); return true } catch { return false }
+}
