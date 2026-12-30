@@ -7,7 +7,7 @@
     <color name="wr_cell">#FFFFFF</color>
     <color name="wr_text">#3A3633</color>
     <color name="wr_off">#8F867D</color>
-    <string name="w_name">살 것 메모</string>
+    <string name="w_name">장보기 메모</string>
     <string name="w_desc">살 것을 바탕화면에서 보고 체크해요. 배달이나 장본 돈도 적어요</string>
     <string name="wr_name">이번 주 레시피</string>
     <string name="wr_desc">이번 주에 새로 올라온 레시피를 바탕화면에서 봐요</string>

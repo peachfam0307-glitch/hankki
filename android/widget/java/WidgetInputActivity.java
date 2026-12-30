@@ -29,7 +29,7 @@ public class WidgetInputActivity extends Activity {
         cost = "cost".equals(getIntent().getStringExtra("mode"));
         won = findViewById(R.id.i_won);
         text = findViewById(R.id.i_text);
-        ((TextView) findViewById(R.id.i_title)).setText(cost ? "쓴 돈 적기" : "살 것 적기");
+        ((TextView) findViewById(R.id.i_title)).setText(cost ? "가계부 적기" : "살 것 적기");
         text.setHint(cost ? "치킨, 이마트" : "두부");
         for (int id : new int[]{R.id.i_won, R.id.i_kinds, R.id.i_day}) findViewById(id).setVisibility(cost ? View.VISIBLE : View.GONE);
         for (int id : new int[]{R.id.i_deliver, R.id.i_out, R.id.i_shop}) findViewById(id).setOnClickListener(v -> pick((Button) v));
@@ -59,7 +59,7 @@ public class WidgetInputActivity extends Activity {
             won.setText(String.valueOf(x.optLong("w")));
             pick(findViewById("shop".equals(x.optString("c")) ? R.id.i_shop : R.id.i_deliver));
             showDay();
-            ((TextView) findViewById(R.id.i_title)).setText("쓴 돈 고치기");
+            ((TextView) findViewById(R.id.i_title)).setText("가계부 고치기");
             ((Button) findViewById(R.id.i_cancel)).setText("지우기");
             ((Button) findViewById(R.id.i_save)).setText("고치기");
         } catch (org.json.JSONException e) { editing = ""; }
@@ -72,7 +72,7 @@ public class WidgetInputActivity extends Activity {
 
     private void showDay() {
         ((TextView) findViewById(R.id.i_day)).setText(Integer.parseInt(day.substring(5, 7)) + "월 " + Integer.parseInt(day.substring(8)) + "일"
-                + (day.equals(ShoppingWidget.today()) ? " 오늘" : ""));
+                + (day.equals(ShoppingWidget.day(0)) ? " 오늘" : day.equals(ShoppingWidget.day(-1)) ? " 어제" : ""));
     }
 
     private void save() {

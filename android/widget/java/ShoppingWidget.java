@@ -63,24 +63,27 @@ public class ShoppingWidget extends AppWidgetProvider {
         boolean narrow = look.width > 0 && look.width < 250, tiny = look.width > 0 && look.width < 200, flat = look.height > 0 && look.height < 170;
         look.paper(v, R.id.w_bg);
         look.icon(v, R.id.w_add, R.drawable.w_add, R.drawable.w_add_night);
-        v.setTextViewText(R.id.w_buy, left > 0 && !tiny ? "살 것 " + left : "살 것");
+        look.icon(v, R.id.w_gear, R.drawable.w_gear, R.drawable.w_gear_night);
+        look.icon(v, R.id.w_gear_top, R.drawable.w_gear, R.drawable.w_gear_night);
+        v.setViewVisibility(R.id.w_gear_top, flat && !tiny ? View.VISIBLE : View.GONE);   // 납작하면 아래 줄이 없어서 위로
+        v.setTextViewText(R.id.w_buy, "장보기");
         look.ink(v, R.id.w_buy, money ? WidgetLook.OFF : WidgetLook.TEXT);
         look.ink(v, R.id.w_money, money ? WidgetLook.TEXT : WidgetLook.OFF);
         look.ink(v, R.id.w_empty, WidgetLook.OFF);
         look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
         look.ink(v, R.id.w_find, WidgetLook.MAIN);
-        for (int t : new int[]{R.id.w_buy, R.id.w_money}) look.size(v, t, tiny ? 15 : narrow ? 17 : 19);
+        for (int t : new int[]{R.id.w_buy, R.id.w_money}) look.size(v, t, tiny ? 14 : narrow || flat ? 16 : 19);
         look.size(v, R.id.w_edit, 16);
         look.size(v, R.id.w_find, 16);
         look.size(v, R.id.w_empty, narrow ? 13 : 15);
         v.setViewVisibility(R.id.w_foot, flat ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.w_peng, tiny ? View.GONE : View.VISIBLE);
-        v.setContentDescription(R.id.w_add, money ? "쓴 돈 적기" : "살 것 적기");
+        v.setContentDescription(R.id.w_add, money ? "가계부 적기" : "살 것 적기");
         v.setTextViewText(R.id.w_empty, money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 골라 보세요");
         boolean all = !money && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
         v.setTextViewText(R.id.w_edit, money ? monthText(c) : "고치기");
-        v.setTextViewText(R.id.w_find, all ? "다 샀어요! 얼마 썼어요?" : "요리 골라 담기");
-        v.setViewVisibility(R.id.w_find, money || narrow || look.scale > 1.2f && look.width < 320 && look.width > 0 ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "요리 골라 담기");
+        v.setViewVisibility(R.id.w_find, money || look.width > 0 && look.width < 104 + 174 * look.scale ? View.GONE : View.VISIBLE);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게
@@ -96,6 +99,9 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_add, open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
         v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : page(c, 6, "gather"));
+        PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
+        v.setOnClickPendingIntent(R.id.w_gear, deco);
+        v.setOnClickPendingIntent(R.id.w_gear_top, deco);
         v.setOnClickPendingIntent(R.id.w_peng, page(c, 7, "shop"));
         return v;
     }
@@ -108,10 +114,13 @@ public class ShoppingWidget extends AppWidgetProvider {
     static String won(long n) { return NumberFormat.getIntegerInstance(Locale.KOREA).format(n); }
 
     /** 오늘(한국 날짜) */
-    static String today() {
+    static String today() { return day(0); }
+
+    /** 오늘에서 며칠 떨어진 날(한국 날짜) — 어제 = -1 */
+    static String day(int gap) {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
-        return f.format(new Date());
+        return f.format(new Date(System.currentTimeMillis() + gap * 86400000L));
     }
 
     private static PendingIntent tab(Context c, int id, int t) {
