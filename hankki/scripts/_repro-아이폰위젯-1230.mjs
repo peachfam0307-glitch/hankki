@@ -26,6 +26,7 @@ const 오류 = [], p = await c.newPage(); p.on('pageerror', (e) => 오류.push(S
 await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/`, { waitUntil: 'load' }); await p.waitForTimeout(2600)
 본다('로그인 문 없이 홈이 떴다', (await p.locator('.nav-item').count()) > 0)
 const 상자 = () => p.evaluate(() => window.__상자), 연다 = async (go) => { await p.evaluate((g) => window.__상자.듣기.widgetOpen({ go: g }), go); await p.waitForTimeout(1300) }
+const 문치움 = () => p.evaluate(() => { const g = [...document.querySelectorAll('div')].find((e) => e.style.zIndex === '210'); if (g) g.style.display = 'none' })   // 가짜 로그인이라 로그인 문이 덮인다 — 그림 찍을 때만 치운다
 본다('켜면 지금 목록이 위젯에 간다', !!(await 상자()).json)
 await 연다('add'); 본다('위젯 「적기」 = 장보기 적는 칸에 커서', await p.evaluate(() => document.activeElement?.getAttribute('aria-label') === '살 재료 적기'))
 await p.keyboard.type('대파'); await p.keyboard.press('Enter'); await p.waitForTimeout(900)
@@ -35,9 +36,9 @@ const id = x.json.items.find((i) => i.n === '대파').i
 await p.evaluate((i) => { window.__상자.ops.push({ k: 'k1', t: 'check', i, d: true }); document.dispatchEvent(new Event('visibilitychange')) }, id); await p.waitForTimeout(1500)
 x = await 상자(); 본다('위젯에서 체크하면 앱에서 「샀어요」가 되고, 받았다고 알려 준다', x.json.items.find((i) => i.i === id)?.d === true && x.ops.length === 0)
 await 연다('cost'); 본다('가계부 「적기」 = 적는 판이 펴진다', await p.evaluate(() => [...document.querySelectorAll('button')].some((e) => e.textContent.trim() === '00')), '')
-if (OUT) await p.screenshot({ path: OUT + '/아이폰-가계부적기.png' })
-await 연다('span'); 본다('합계의 연필 = 달 시작일 고르기가 열린다', (await p.locator('.sheet').count()) === 1); if (OUT) await p.screenshot({ path: OUT + '/아이폰-시작일.png' })
-await 연다('mall'); 본다('「사러가기」 = 쇼핑몰 바로가기가 화면에 보인다', await p.evaluate(() => { const r = document.querySelector('.mall-row')?.getBoundingClientRect(); return !!r && r.top > 60 && r.bottom < innerHeight - 64 }) && (await p.locator('.sheet').count()) === 0); if (OUT) await p.screenshot({ path: OUT + '/아이폰-사러가기.png' })
+if (OUT) { await 문치움(); await p.screenshot({ path: OUT + '/아이폰-가계부적기.png' }) }
+await 연다('span'); 본다('합계의 연필 = 달 시작일 고르기가 열린다', (await p.locator('.sheet').count()) === 1); if (OUT) { await 문치움(); await p.screenshot({ path: OUT + '/아이폰-시작일.png' }) }
+await 연다('mall'); 본다('「사러가기」 = 쇼핑몰 바로가기가 화면에 보인다', await p.evaluate(() => { const r = document.querySelector('.mall-row')?.getBoundingClientRect(); return !!r && r.top > 60 && r.bottom < innerHeight - 64 }) && (await p.locator('.sheet').count()) === 0); if (OUT) { await 문치움(); await p.screenshot({ path: OUT + '/아이폰-사러가기.png' }) }
 await 연다('gather'); 본다('「요리 담기」 = 고르기가 열린다', (await p.locator('.gather').count()) === 1)
 await 연다('recipe:basic-kkomak-muchim'); 본다('레시피를 누르면 그 레시피', (await p.getByText('장보기 담기').count()) > 0)
 await 연다('home'); 본다('펭펭을 누르면 홈', (await p.locator('.nav-item.active, .nav-item.on, .nav-item[aria-current]').first().textContent())?.includes('홈'))

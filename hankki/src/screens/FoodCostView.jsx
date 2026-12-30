@@ -144,6 +144,7 @@ export default function FoodCostView() {
         <div className="fc-empty-s">장보기에서 재료 옆에 <b>값</b>을 적으면 여기 모여요</div>
         <button className="press fc-out-btn" onClick={() => set적기('out')}>외식·배달 적기</button>
         {적기 && <적기시트 갈래={적기} 닫기={() => set적기(null)} store={store} nav={nav} />}
+        {시작일고르기 && <시작일시트 지금={시작일} 닫기={() => set시작일고르기(false)} store={store} nav={nav} />}
       </div>
     )
   }
