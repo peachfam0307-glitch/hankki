@@ -78,47 +78,53 @@ public class ShoppingWidget extends AppWidgetProvider {
         int left = 0;
         for (int i = 0; i < items.length(); i++) if (!items.optJSONObject(i).optBoolean("d")) left++;
         WidgetLook look = new WidgetLook(c, id);
-        boolean narrow = look.width > 0 && look.width < 250, tiny = look.width > 0 && look.width < 200, flat = flat(look), low = tiny && !flat;   // low = ＋ 를 아랫줄로 내린다
-        int page = page(c, id, look);
-        boolean money = page == 1, cook = page == 2;
+        int w = look.width > 0 ? look.width : 340, page = page(c, id, look);
+        boolean tiny = w < 200, flat = flat(look), money = page == 1, cook = page == 2;
+        look.top = flat ? 40 : 52;
         look.paper(v, R.id.w_bg);
         look.icon(v, R.id.w_add, R.drawable.w_add, R.drawable.w_add_night);
-        look.icon(v, R.id.w_gear, R.drawable.w_gear, R.drawable.w_gear_night);
-        look.icon(v, R.id.w_gear_top, R.drawable.w_gear, R.drawable.w_gear_night);
-        v.setViewVisibility(R.id.w_gear_top, flat && !tiny ? View.VISIBLE : View.GONE);   // 납작하면 아래 줄이 없어서 위로
-        v.setTextViewText(R.id.w_buy, "장보기");
-        look.ink(v, R.id.w_buy, page == 0 ? WidgetLook.TEXT : WidgetLook.OFF);
-        look.ink(v, R.id.w_cook, cook ? WidgetLook.TEXT : WidgetLook.OFF);
-        look.ink(v, R.id.w_money, money ? WidgetLook.TEXT : WidgetLook.OFF);
+        for (int t : new int[]{R.id.w_gear, R.id.w_gear_top}) look.icon(v, t, R.drawable.w_gear, R.drawable.w_gear_night);
+        show(v, R.id.w_head, !flat);
+        show(v, R.id.w_foot, !flat);
+        show(v, R.id.w_peng, !flat && !tiny);
+        show(v, R.id.w_add, flat);   // 납작하면 아랫줄이 없어서 ＋ 와 톱니바퀴를 위로
+        show(v, R.id.w_gear_top, flat && !tiny);
+
+        // 인덱스 — 셋이 펭펭을 밀어내지 않게, 폭에 맞춰 글자와 여백을 같이 줄인다
+        int titles = roomy(look) ? 3 : 2;
+        int[] tab = {R.id.w_t0, R.id.w_t1, R.id.w_t2}, back = {R.id.w_t0_bg, R.id.w_t1_bg, R.id.w_t2_bg}, shade = {R.id.w_t0_sh, R.id.w_t1_sh, R.id.w_t2_sh}, name = {R.id.w_buy, R.id.w_money, R.id.w_cook};
+        float dp = c.getResources().getDisplayMetrics().density, big = 2.95f * look.scale * c.getResources().getConfiguration().fontScale;
+        float each = Math.min(88 * look.scale, (w - 20f - (flat ? tiny ? 46 : 84 : tiny ? 8 : 70)) / titles - 5), sp = Math.max(9, Math.min(18, (each - 14) / big));
+        int side = Math.max(0, Math.round((each - sp * big) / 2 * dp)), step = Math.round(6 * dp);
+        for (int k = 0; k < 3; k++) {
+            boolean on = k == page;
+            look.tab(v, back[k], k, on);
+            look.ink(v, name[k], on ? WidgetLook.TEXT : WidgetLook.MAIN);
+            look.size(v, name[k], sp);
+            v.setViewPadding(name[k], side, on ? 0 : step, side, 0);
+            v.setViewPadding(back[k], 0, on ? 0 : step, 0, 0);
+            show(v, shade[k], !on);
+            show(v, tab[k], k < titles);
+            v.setOnClickPendingIntent(tab[k], tab(c, id, k));
+        }
+
+        boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
+        for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) look.size(v, t, 16);
+        look.size(v, R.id.w_search_t, 15);
+        look.size(v, R.id.w_empty, w < 250 ? 13 : 15);
         look.ink(v, R.id.w_empty, WidgetLook.OFF);
         look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
-        look.ink(v, R.id.w_find, WidgetLook.MAIN);
-        // 제목 세 개가 ＋ 와 톱니바퀴를 밀어내지 않게, 폭에 맞춰 글자를 줄인다
-        int gap = tiny ? 8 : 14, titles = roomy(look) ? 3 : 2, px = Math.round(gap * c.getResources().getDisplayMetrics().density);
-        float room = look.width - 32 - (low ? 0 : 40) - (flat && !tiny ? 38 : 0) - gap * (titles - 1);
-        float fit = look.width == 0 ? 19 : Math.max(11, Math.min(19, room / (titles * 2.95f * look.scale * c.getResources().getConfiguration().fontScale)));
-        for (int t : new int[]{R.id.w_buy, R.id.w_money, R.id.w_cook}) look.size(v, t, (int) fit);
-        for (int t : new int[]{R.id.w_buy, R.id.w_money}) v.setViewPadding(t, 0, 0, px, 0);
-        v.setViewVisibility(R.id.w_cook, titles == 3 ? View.VISIBLE : View.INVISIBLE);
-        look.icon(v, R.id.w_add_foot, R.drawable.w_add, R.drawable.w_add_night);
-        v.setViewVisibility(R.id.w_add, low || cook && !flat ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.w_add_foot, low && !cook ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.w_search, cook ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.w_gap, cook ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.w_edit, cook ? View.GONE : View.VISIBLE);
-        look.size(v, R.id.w_search_t, 15);
-        look.ink(v, R.id.w_search_t, WidgetLook.MAIN);
-        look.size(v, R.id.w_edit, 16);
-        look.size(v, R.id.w_find, 16);
-        look.size(v, R.id.w_empty, narrow ? 13 : 15);
-        v.setViewVisibility(R.id.w_foot, flat ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.w_peng, tiny ? View.GONE : View.VISIBLE);
-        for (int t : new int[]{R.id.w_add, R.id.w_add_foot}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
-        v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 골라 보세요");
-        boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
+        for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
+        v.setTextViewText(R.id.w_write, w < 72 + (money ? 215 : 150) * look.scale ? "＋" : "＋ 적기");
         v.setTextViewText(R.id.w_edit, money ? monthText(c) : "고치기");
-        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "요리 골라 담기");
-        v.setViewVisibility(R.id.w_find, page != 0 || look.width > 0 && look.width < 104 + 174 * look.scale ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "요리 담기");
+        v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
+        for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
+        show(v, R.id.w_write, !cook);
+        show(v, R.id.w_edit, !cook);
+        show(v, R.id.w_gap, !cook);
+        show(v, R.id.w_search, cook);
+        show(v, R.id.w_find, page == 0 && w >= 72 + (150 + (all ? 108 : 84)) * look.scale);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게
@@ -131,11 +137,8 @@ public class ShoppingWidget extends AppWidgetProvider {
                 : money
                 ? PendingIntent.getActivity(c, 1, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | mutable)
                 : PendingIntent.getBroadcast(c, 0, new Intent(c, ShoppingWidget.class).setAction(TOGGLE), PendingIntent.FLAG_UPDATE_CURRENT | mutable));
-        v.setOnClickPendingIntent(R.id.w_buy, tab(c, id, 0));
-        v.setOnClickPendingIntent(R.id.w_money, tab(c, id, 1));
-        v.setOnClickPendingIntent(R.id.w_cook, tab(c, id, 2));
         v.setOnClickPendingIntent(R.id.w_search, page(c, 6, "gather"));
-        for (int t : new int[]{R.id.w_add, R.id.w_add_foot}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
+        for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
         v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : page(c, 6, "gather"));
         PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
@@ -144,6 +147,8 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_peng, page(c, 7, cook ? "home" : money ? "money" : "shop"));
         return v;
     }
+
+    private static void show(RemoteViews v, int view, boolean yes) { v.setViewVisibility(view, yes ? View.VISIBLE : View.GONE); }
 
     private static String monthText(Context c) {
         String ym = today().substring(0, 7);

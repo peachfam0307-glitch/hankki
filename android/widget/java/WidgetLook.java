@@ -33,12 +33,14 @@ final class WidgetLook {
     static final int GRID = 0, WHITE = 1, KRAFT = 2, DARK = 3, THEME = 4;
     /** 뮤트 파스텔 — 📮 창업자 「세련된 파스텔로 해줄래 뮤트나 뉴트럴계열로」 : 오트 · 세이지 · 로즈 · 안개 */
     private static final int[] MUTE = {0xFFEFEAE1, 0xFFE4E9DF, 0xFFF0E5E1, 0xFFE2E8EC};
+    private static final int[] TAB_DAY = {0xFFD9E1D2, 0xFFECDAD4, 0xFFD6DFE7}, TAB_NIGHT = {0xFF454B42, 0xFF4F4341, 0xFF404952};
     static final int TEXT = 0, OFF = 1, MAIN = 2;
     private static final int[] DAY_INK = {0xFF3A3633, 0xFF9A9189, 0xFF6F6256}, NIGHT_INK = {0xFFF2EBE0, 0xFF9C938A, 0xFFD8CCBD}, KRAFT_INK = {0xFF3F352B, 0xFF9B8A74, 0xFF6B5844};
 
     final Context c;
     final int color, alpha, width, height;
     final float scale;
+    int top;   // 종이가 시작하는 자리(dp) — 그 위는 인덱스와 펭펭
 
     WidgetLook(Context c, int id) { this(c, id, WidgetStore.look(c, "color", id), WidgetStore.look(c, "alpha", id), WidgetStore.look(c, "size", id)); }
 
@@ -87,17 +89,30 @@ final class WidgetLook {
         v.setInt(view, "setImageAlpha", Math.round(alpha * 2.55f));
     }
 
+    /** 종이 바탕색 — 고른 인덱스가 종이와 이어져 보이게 같은 색을 쓴다 */
+    int base(boolean phoneDark) {
+        return night(phoneDark) ? 0xFF2E2C2A : color == KRAFT ? 0xFFE8DCC8 : color == GRID ? 0xFFFDFCF9 : color == THEME ? WeekData.themeColor(c) : color > THEME ? MUTE[color - THEME - 1] : Color.WHITE;
+    }
+
+    /** 인덱스 한 장. 안 고른 것은 세이지 · 로즈 · 안개색으로 한 발 뒤에 */
+    void tab(RemoteViews v, int view, int which, boolean on) {
+        int a = on ? base(false) : (night(false) ? TAB_NIGHT : TAB_DAY)[which], b = on ? base(true) : (night(true) ? TAB_NIGHT : TAB_DAY)[which];
+        if (Build.VERSION.SDK_INT >= 31) v.setColorInt(view, "setColorFilter", a, b);
+        else v.setInt(view, "setColorFilter", dark(c) ? b : a);
+        v.setInt(view, "setImageAlpha", Math.round((on ? alpha : Math.max(alpha, 80)) * 2.55f));
+    }
+
     void size(RemoteViews v, int view, float sp) { v.setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_SP, sp * scale); }
 
     /** 종이 한 장을 그린다. 화면보다 조금 성글게(1dp = 1.5칸) 그려서 가볍다. */
     Bitmap paper(boolean phoneDark) {
         float d = 1.5f, r = 24 * d;
-        int w = Math.round((width > 0 ? Math.min(width, 700) : 340) * d), h = Math.round((height > 0 ? Math.min(height, 700) : 300) * d);
+        int w = Math.round((width > 0 ? Math.min(width, 700) : 340) * d), h = Math.round(Math.max(40, (height > 0 ? Math.min(height, 700) : 300) - top) * d);
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888), in = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas p = new Canvas(in);
         Paint q = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         boolean n = night(phoneDark);
-        p.drawColor(n ? 0xFF2E2C2A : color == KRAFT ? 0xFFE8DCC8 : color == GRID ? 0xFFFDFCF9 : color == THEME ? WeekData.themeColor(c) : color > THEME ? MUTE[color - THEME - 1] : Color.WHITE);
+        p.drawColor(base(phoneDark));
         if (color == GRID) {
             q.setColor(n ? 0xFF383532 : 0xFFF0ECE4);
             q.setStrokeWidth(d);
