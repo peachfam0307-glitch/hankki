@@ -8,6 +8,7 @@ import { 유통기한날짜맞추기 } from './pushSubscribe.js'   // 🔔📅 D
 //      이 자리를 지나므로, 링크를 여기서 붙이면 화면마다 따로 손댈 곳이 없다.
 import { ingLink, 담을만한가 } from './data/ingLinks'
 import { todayKST } from './today'
+import { 위젯에서한일 } from './widget'
 import { makeSampleDiary, SAMPLE_DIARY_ID, SAMPLE_READY } from './data/sampleDiary'
 // ⛔ `FOOD_ICON_GROUPS` 를 빠뜨리면 v96 패스가 ReferenceError 로 죽고
 //    **그 앞의 v13·v34·v38·v88 마이그레이션까지 통째로 안 돈다**(같은 함수 안이라서).
@@ -988,6 +989,7 @@ function initialState() {
       shoppingList: foldWishIntoShopping(saved.wishlist, saved.shoppingList || migrateShopping()),
       pantry: saved.pantry || [],
       foodCost: Array.isArray(saved.foodCost) ? saved.foodCost : [],
+      widgetAck: Array.isArray(saved.widgetAck) ? saved.widgetAck : [],   // 📱 바탕화면 위젯에서 이미 받은 일(두 번 적용 막기)
       costShops: Array.isArray(saved.costShops) && saved.costShops.length ? saved.costShops : [...기본식비가게],
       foodBudget: { w: 0, m: 0, ...(saved.foodBudget || {}) },
       diary,
@@ -1196,10 +1198,30 @@ function reducer(state, action) {
     //   ⛔ 체크된 옛 줄은 건드리지 않는다 — 적어 둔 금액이 가계부로 갈 기록이다.
     case 'gatherShopItems': {
       const 있던 = new Set(state.shoppingList.filter((i) => !i.done).map((i) => i.name))
-      const add = [...new Set(action.names)]
-        .filter((n) => n && !있던.has(n) && 담을만한가(n))
-        .map((n) => ({ id: newId(), name: n, done: false, url: ingLink(n) || undefined }))
+      const add = action.items
+        .filter((x) => x.name && !있던.has(x.name) && 담을만한가(x.name))
+        .map((x) => ({ id: x.id, name: x.name, done: false, url: ingLink(x.name) || undefined }))
       return { ...state, shoppingList: [...add, ...state.shoppingList] }
+    }
+    // 📱 바탕화면 위젯에서 한 일 받기 (2026-12-30) — 체크 · 더 적기 · 쓴 돈
+    //   🔒 열쇠(k)를 «같은 저장»에 적어 두 번 적용되지 않게 한다 — 앱이 같은 주소로 다시 켜져도 가계부가 두 줄이 안 된다.
+    case 'widgetOps': {
+      const 받음 = new Set(state.widgetAck || [])
+      let s = state
+      for (const op of action.ops) {
+        if (받음.has(op.k)) continue
+        받음.add(op.k)
+        if (op.t === 'check') {
+          const i = s.shoppingList.find((x) => x.id === op.i)
+          if (i && !!i.done !== !!op.d) s = reducer(s, { type: 'toggleShopItem', id: i.id })
+        } else if (op.t === 'add') {
+          const name = String(op.n || '').trim().slice(0, 40)
+          if (name && !s.shoppingList.some((x) => x.id === op.i)) s = { ...s, shoppingList: [{ id: String(op.i), name, done: false, url: ingLink(name) || undefined }, ...s.shoppingList] }
+        } else if (op.t === 'cost') {
+          s = reducer(s, { type: 'addFoodCost', entry: { k: op.c === 'shop' ? 'shop' : 'out', won: op.w, memo: op.m, ...(Number(op.a) > 0 ? { d: todayKST(new Date(Number(op.a))) } : {}) } })
+        }
+      }
+      return s === state && 받음.size === (state.widgetAck || []).length ? state : { ...s, widgetAck: [...받음].slice(-120) }
     }
     // 단건 담기 — 사러가기 링크(url)를 함께 저장(주부의 장바구니 '담기' 등). 이름 중복은 무시.
     //   🌱 `noBuy` = 「사러가기를 그리지 않는다」(한살림 = 조합원 전용 · 창업자 2026-08-17).
@@ -1486,6 +1508,8 @@ const Ctx = createContext(null)
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
+  // 📱 바탕화면 위젯에서 한 일(체크·더 적기·쓴 돈)을 켤 때 한 번 받는다
+  useEffect(() => { const ops = 위젯에서한일(); if (ops.length) dispatch({ type: 'widgetOps', ops }) }, [])
 
   // 🧷🧷 **[2026-09-02 · 창업자 제보로 잡은 사고] 「지금 상태」를 참조로 들고 있는다.**
   //   ⛔⛔ 아래 「주인 없는 사진 청소」가 `[]` 로 걸려 있어 **8초 뒤에 도는 코드가
@@ -1628,7 +1652,7 @@ export function StoreProvider({ children }) {
     toggleWishBought: useCallback((id) => dispatch({ type: 'toggleWishBought', id }), []),
     removeWish: useCallback((id) => dispatch({ type: 'removeWish', id }), []),
     addShopItems: useCallback((names) => dispatch({ type: 'addShopItems', names }), []),
-    gatherShopItems: useCallback((names) => dispatch({ type: 'gatherShopItems', names }), []),
+    gatherShopItems: useCallback((items) => dispatch({ type: 'gatherShopItems', items }), []),
     addShopItem: useCallback((item) => dispatch({ type: 'addShopItem', item }), []),
     toggleShopItem: useCallback((id) => dispatch({ type: 'toggleShopItem', id }), []),
     updateShopItem: useCallback((id, name) => dispatch({ type: 'updateShopItem', id, name }), []),

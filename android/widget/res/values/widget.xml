@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FDF6EA</color>
+    <color name="w_text">#3B342E</color>
+    <color name="w_sub">#8A7E74</color>
+    <color name="w_main">#5878A0</color>
+    <color name="w_soft">#E8E0D2</color>
+    <string name="w_name">장보기 메모</string>
+    <string name="w_desc">한끼에 담은 살 것을 바탕화면에서 보고 체크해요</string>
+    <style name="WidgetInput" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@drawable/w_card</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+    </style>
+</resources>

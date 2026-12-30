@@ -4,6 +4,7 @@
 //   철칙 ① 한 줄도 «말없이» 사라지지 않는다 — 모르는 재료는 원래 글자 그대로 「살 것」에 남는다
 //   철칙 ② 덜 사는 실수가 더 사는 실수보다 나쁘다 — 헷갈리면 합치지도 빼지도 않는다
 import { pantryKey, hasIngredient } from './pantryMatch.js'
+import { 위젯있나 } from './widget.js'
 
 const 앞말 = /^(다진|간|갓 빻은|통|깐|편|으깬|슬라이스|얇게 슬라이스한|얇게 채 썬|송송 썬|채썬|채 썬|썬|데친|절임용|밑간용|데침용|찜용|햇|작은|큰|흰|단단한|잘게 썬|마무리)\s+/
 const 뒷말 = /\s*(약간씩|조금씩|약간|조금|적당량|적당히|듬뿍|가득|크게|수북이|취향껏|톡톡|갈갈|살짝|아주|넉넉히|종이컵|소주컵|먹을 만큼|간이 맞을 만큼|흰\s?부분|하얀\s?부분|슬라이스|송송 썬 것|[한두]\s?바퀴|한\s?방울|한\s?큰술|반\s?큰술)$/
@@ -66,6 +67,6 @@ export function 모으기열쇠() {
     const v = new URLSearchParams(location.search).get('모으기')
     if (v === '1') localStorage.setItem('hankki:모으기', '1')
     if (v === '0') localStorage.removeItem('hankki:모으기')
-    return localStorage.getItem('hankki:모으기') === '1'
+    return localStorage.getItem('hankki:모으기') === '1' || 위젯있나()   // 위젯이 든 앱(시험판)에서는 저절로 켜진다
   } catch { return false }
 }

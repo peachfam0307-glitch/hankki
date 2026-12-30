@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""bubblewrap 이 만든 앱 껍데기 프로젝트에 장보기 위젯을 붙인다.  python3 android/widget/붙이기.py <프로젝트 폴더>
+⛔ 자리를 못 찾으면 «죽는다» — 조용히 지나가면 위젯 없는 앱이 구워진다."""
+import pathlib
+import shutil
+import sys
+
+여기, 앱 = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1]) / 'app/src/main'
+자바 = 앱 / 'java/io/github/peachfam0307_glitch/twa'
+
+
+def 끼우기(파일, 앞, 넣을것):
+    s = 파일.read_text()
+    assert s.count(앞) == 1, f'⛔ {파일.name}: 끼울 자리가 {s.count(앞)}군데다 — bubblewrap 이 만든 모양이 바뀌었다: {앞!r}'
+    a, b = s.split(앞)
+    파일.write_text(a + 넣을것 + 앞 + b)
+
+
+for f in (여기 / 'java').glob('*.java'):
+    shutil.copy(f, 자바)
+for f in (여기 / 'res').rglob('*.xml'):
+    to = 앱 / 'res' / f.relative_to(여기 / 'res')
+    to.parent.mkdir(parents=True, exist_ok=True)
+    assert not to.exists(), f'⛔ 이름이 겹친다: {to}'
+    shutil.copy(f, to)
+
+끼우기(앱 / 'AndroidManifest.xml', '    </application>', '''
+        <!-- 🧺 장보기 위젯 (android/widget/붙이기.py) -->
+        <receiver android:name=".ShoppingWidget" android:exported="false" android:label="@string/w_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shopping_info" />
+        </receiver>
+        <service android:name=".ShoppingRows" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity android:name=".WidgetReceiveActivity" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hankki-widget" android:host="list" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".WidgetInputActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/w_name" android:theme="@style/WidgetInput" />
+''')
+끼우기(자바 / 'LauncherActivity.java', '        return uri;', '''        // 🧺 위젯이 있는 껍데기라고 웹앱에 알리고, 위젯에서 «한 일»을 같이 넘긴다 — 웹앱이 받았다고 하면 그때 지운다
+        if (uri != null && "peachfam0307-glitch.github.io".equals(uri.getHost())) {
+            String ops = WidgetStore.ops(this).toString();
+            Uri.Builder b = uri.buildUpon().appendQueryParameter("wshell", "1");
+            if (ops.length() > 2 && ops.length() < 12000) b.appendQueryParameter("wops", ops);
+            uri = b.build();
+        }
+
+''')
+print('✅ 위젯을 붙였다 — 자바', len(list((여기 / 'java').glob('*.java'))), '개')

@@ -36,6 +36,7 @@ import FoodIcon from '../components/FoodIcon'
 import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
+import { 위젯있나, 위젯에보내기 } from '../widget'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -206,6 +207,12 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         </div>
         <ChecklistAdd 식비켬={식비켬} />
+        {/* 📱 바탕화면 위젯이 있는 앱에서만 보인다 (2026-12-30) */}
+        {위젯있나() && shoppingList.length > 0 && (
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => 위젯에보내기(shoppingList, store.widgetAck, true)}>
+            바탕화면 메모에 보내기
+          </button>
+        )}
         {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
         {모으기켬 && (
           <button className="btn-ghost press" style={{ width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { 모으기열림(); set모으기창(true) }}>
