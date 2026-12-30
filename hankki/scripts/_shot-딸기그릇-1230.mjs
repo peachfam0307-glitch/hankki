@@ -11,7 +11,7 @@ const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')
   s.writeHead(200, { 'content-type': type }); s.end(body) })
 await new Promise((r) => srv.listen(0, r))
 const { SEED_COACH_SEEN } = await import('../src/coach.js')
-const 편 = ['계란새우덮밥', '닭다리살 크림덮밥', '오이참치김밥', '닭가슴살 샐러드 깻잎쌈밥', '닭가슴살 소보로덮밥', '닭가슴살 치즈 치밥', '치킨 부리또', '묵은지 소고기 삼각김밥', '참치마요 밥전', '극락 캔참치 덮밥', '아이 달걀덮밥', '양배추 계란 피자']
+const 편 = process.argv[3] ? process.argv[3].split(',') : ['계란새우덮밥', '닭다리살 크림덮밥', '오이참치김밥', '닭가슴살 샐러드 깻잎쌈밥', '닭가슴살 소보로덮밥', '닭가슴살 치즈 치밥', '치킨 부리또', '묵은지 소고기 삼각김밥', '참치마요 밥전', '극락 캔참치 덮밥', '아이 달걀덮밥', '양배추 계란 피자']
 const b = await chromium.launch()
 const 한조 = async (목록, k) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.addInitScript(SEED_COACH_SEEN)
@@ -22,12 +22,12 @@ const 한조 = async (목록, k) => {
   await p.locator('.nav-item', { hasText: '레시피' }).first().click(); await p.waitForTimeout(900)
   for (const [i, t] of 목록.entries()) {
     const c = p.locator('button, a').filter({ hasText: t }).filter({ has: p.locator('img') }).first()
-    if (!(await c.count())) { console.log('⛔ 목록에 없음', t); continue }
+    await c.waitFor({ state: 'attached', timeout: 12000 }).catch(() => {}); if (!(await c.count())) { console.log('⛔ 목록에 없음', t); continue }
     await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(500)
     const src = await c.evaluate((x) => [...x.querySelectorAll('img')].map((i) => `${i.currentSrc.split('/').slice(-2).join('/')} ${i.naturalWidth}`).join(' | ')); console.log(/strawberry/.test(src) ? '🍓' : '⛔', t, src)
-    if (i === 0) { await p.screenshot({ path: `${OUT}/딸기-목록${k}.png` }); await c.click(); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/딸기-상세${k}.png` }); await p.goBack().catch(() => {}); await p.waitForTimeout(900) }
+    if (i === 0) { await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/딸기-목록${k}.png` }); await c.click(); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/딸기-상세${k}.png` }); await p.goBack().catch(() => {}); await p.waitForTimeout(900) }
   }
   console.log('조', k, '오류', 오류.length, 오류[0] || ''); await ctx.close()
 }
-await Promise.all([한조(편.slice(0, 6), 1), 한조(편.slice(6), 2)])
+await Promise.all([0, 1, 2, 3].map((k) => 한조(편.filter((_, i) => i % 4 === k), k + 1)))
 await b.close(); srv.close()

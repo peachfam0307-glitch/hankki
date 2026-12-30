@@ -224,6 +224,17 @@ export const 이벤트그릇 = {
       'basic-yt-mwjumz6syok': 1, // 극락 캔참치 덮밥(딸기꽃그릇 · n3267 · 2/26)
       'basic-yt-shtitarhkgo': 1, // 아이 달걀덮밥(딸기사발 · n3268 · 2/5)
       'basic-yt-qimeuqldfs4': 1, // 양배추 계란 피자(크림 둥근접시 · n3269 · 2/12)
+      'basic-ig-dd1xloyqp8': 1, // 시금치 돼지고기 덮밥(딸기사발 · n3270 · 2/1)
+      'basic-ig-dexkqr6zlgj': 1, // 시금치 볶음과 닭다리살 구이(딸기긴접시 · n3271 · 2/1)
+      'basic-ig-c5njnuv5t': 1, // 국물깍두기(딸기꽃그릇 · n3272 · 2/3)
+      'basic-ig-daflhstatvi': 1, // 류수영 땡초간장 잡채밥(딸기사발 · n3273 · 2/3)
+      'basic-ig-cmjn0bce4y': 1, // 마늘폭탄 소갈비(딸기꽃그릇 · n3274 · 2/3)
+      'basic-ig-c4mdvcxsme': 1, // 파닭전(딸기접시 · n3275 · 2/3)
+      'basic-ig-c3clgs4rysa': 1, // 전기밥솥 약밥(딸기접시 · n3276 · 2/3)
+      'basic-ig-dwaac7aeqp0': 1, // 사과즙 LA갈비(딸기긴접시 · n3277 · 2/3)
+      'basic-ig-c6yz3ocvwku': 1, // 오므라이스(딸기긴접시 · n3278 · 2/5)
+      'basic-ig-cmdoj4cadcd': 1, // 떡꼬치(딸기꽃그릇 · n3279 · 2/5)
+      'basic-ig-c8gdtepyks': 1, // 콘치즈식빵(딸기접시 · n3280 · 2/5)
       // 🍓 끝
     },
   },
