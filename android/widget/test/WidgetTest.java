@@ -170,6 +170,7 @@ public class WidgetTest {
         assertNull(u.getQuery());   // 서버로 가는 자리에는 아무것도 안 붙는다
         Uri f = Uri.parse("x://x?" + u.getEncodedFragment());
         assertEquals("1", f.getQueryParameter("wshell"));
+        assertEquals("0", f.getQueryParameter("w"));
         assertEquals("gather", f.getQueryParameter("go"));
         assertEquals("우유&두부 #1", new JSONArray(f.getQueryParameter("wops")).getJSONObject(0).getString("n"));
     }

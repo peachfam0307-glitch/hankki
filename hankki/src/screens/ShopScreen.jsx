@@ -36,7 +36,7 @@ import FoodIcon from '../components/FoodIcon'
 import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
-import { 위젯있나, 위젯에보내기, 고르기펼까 } from '../widget'
+import { 위젯할일, 위젯에보내기, 고르기펼까 } from '../widget'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -133,6 +133,8 @@ export default function ShopScreen({ mode = 'shop' }) {
   const [편집, set편집] = useState(null)
   const [모으기켬] = useState(() => 모으기열쇠())
   const [모으기창, set모으기창] = useState(false)
+  const [, 다시그려] = useState(0)
+  useEffect(() => { const f = () => 다시그려((n) => n + 1); window.addEventListener('hankki:wsent', f); return () => window.removeEventListener('hankki:wsent', f) }, [])   // 📱 메모로 보내졌으면 「보내기」 단추를 감춘다
   useEffect(() => { const 펴기 = () => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }; 펴기(); window.addEventListener('hankki:gather', 펴기); return () => window.removeEventListener('hankki:gather', 펴기) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
@@ -208,10 +210,10 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         </div>
         <ChecklistAdd 식비켬={식비켬} />
-        {/* 📱 바탕화면 위젯이 있는 앱에서만 보인다 (2026-12-30) */}
-        {위젯있나() && shoppingList.length > 0 && (
+        {/* 📱 바탕화면 메모가 앱과 «다를 때만» 보인다 (2026-12-30 창업자 「이걸 눌러야 메모에 넣어지나 고민했었어」) */}
+        {위젯할일(store) && (
           <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => 위젯에보내기(store, true)}>
-            바탕화면 메모에 보내기
+            {위젯할일(store) === '붙이기' ? '바탕화면에 메모 붙이기' : '바탕화면 메모에 보내기'}
           </button>
         )}
         {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}

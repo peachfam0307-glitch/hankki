@@ -23,7 +23,7 @@ function 주소읽기() {
     // 🔒 우리 앱(껍데기) 안에서만 받는다 — 안 그러면 아무나 링크 하나로 남의 장보기·가계부에 줄을 넣을 수 있다
     const 앱안 = document.referrer.startsWith('android-app://') || ['standalone', 'fullscreen'].some((m) => window.matchMedia(`(display-mode: ${m})`).matches)
     if (남 || !앱안 || !/android/i.test(navigator.userAgent) || (번호 && sessionStorage.getItem(칸 + ':n') === 번호)) return false
-    sessionStorage.setItem(칸, '1'); sessionStorage.setItem(칸 + ':n', 번호)
+    sessionStorage.setItem(칸, '1'); sessionStorage.setItem(칸 + ':n', 번호); sessionStorage.setItem(칸 + ':w', p.get('w') || '')
     갈곳 = p.get('go') || ''
     받은일 = 일고르기(JSON.parse(p.get('wops') || '[]'))
     return true
@@ -78,15 +78,34 @@ if (typeof window !== 'undefined') {
   })
 }
 export const 위젯일듣기 = (f) => { 일받기 = f }
+/** 켜질 때의 모습(위젯에서 한 일을 받기 전) */
+export const 위젯처음 = (s) => { 마지막 = 마지막 || s }
+// ── 메모가 앱과 «같은가» — 같으면 「보내기」 단추를 감춘다(창업자 2026-12-30 「이걸 눌러야 메모에 넣어지나 고민했었어」)
+const 지문 = (s) => { const { items, costs } = 위젯글(s); let h = 0; for (const c of JSON.stringify([items, costs])) h = (h * 31 + c.codePointAt(0)) | 0; return String(h) }
+const 보낸지문 = () => { try { return localStorage.getItem('hankki:wsent') } catch { return null } }
+const 보냈다 = (s) => { try { localStorage.setItem('hankki:wsent', 지문(s)) } catch { /* 못 적으면 단추가 보일 뿐이다 */ } window.dispatchEvent(new Event('hankki:wsent')) }
+/** 메모를 손으로 맞춰야 하나 — '붙이기'(바탕화면에 아직 없다) · '보내기'(앱과 다르다) · ''(할 것 없다) */
+export function 위젯할일(s) {
+  if (!위젯있나()) return ''
+  const 빔 = !(s.shoppingList || []).length
+  if (위젯수() === '0') return 빔 ? '' : '붙이기'
+  const 옛 = 보낸지문()
+  return 옛 === 지문(s) || (!옛 && 빔) ? '' : '보내기'
+}
+/** 바탕화면에 붙인 메모 수 — 25판까지는 안 알려 줘서 '' */
+export const 위젯수 = () => { try { return sessionStorage.getItem(칸 + ':w') || '' } catch { return '' } }
+
 /** 바뀔 때마다 부른다 — 글문이 열려 있을 때만 나간다(없으면 조용히) */
 export function 저절로보내기(s) {
+  // 위젯에서 «한 일»을 받아 바뀐 것이면 메모에는 이미 그렇게 적혀 있다 — 다르다고 하지 않는다
+  if (마지막 && s.widgetAck !== 마지막.widgetAck && 보낸지문() === 지문(마지막)) 보냈다(s)
   마지막 = s
   if (!문) return false
-  try { 문.postMessage(JSON.stringify(위젯글(s))); return true } catch { 문 = null; return false }
+  try { 문.postMessage(JSON.stringify(위젯글(s))); 보냈다(s); return true } catch { 문 = null; return false }
 }
 /** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
 export function 위젯에보내기(s, 붙이기 = false) {
   if (!위젯있나()) return false
   if (저절로보내기(s) && !붙이기) return false   // 글문으로 갔다 — 화면을 건드리지 않아도 된다
-  try { location.href = 위젯주소(s, 붙이기); return true } catch { return false }
+  try { location.href = 위젯주소(s, 붙이기); if (붙이기) sessionStorage.removeItem(칸 + ':w'); 보냈다(s); return true } catch { return false }
 }

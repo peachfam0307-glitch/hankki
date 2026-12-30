@@ -225,7 +225,7 @@ final class WidgetStore {
         Uri.Builder b = uri.buildUpon().clearQuery();
         String go = "";
         for (String k : uri.getQueryParameterNames()) if ("go".equals(k)) go = uri.getQueryParameter(k); else for (String x : uri.getQueryParameters(k)) b.appendQueryParameter(k, x);
-        String f = "wshell=1&n=" + shortId();
+        String f = "wshell=1&n=" + shortId() + "&w=" + android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(new android.content.ComponentName(c, ShoppingWidget.class)).length;   // w = 바탕화면에 붙인 메모 수
         if (go != null && !go.isEmpty()) f += "&go=" + Uri.encode(go);
         if (ops.length() > 0) f += "&wops=" + Uri.encode(ops.toString());
         return b.encodedFragment(f).build();
