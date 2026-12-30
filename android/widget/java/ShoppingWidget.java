@@ -132,15 +132,20 @@ public class ShoppingWidget extends AppWidgetProvider {
         look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
         for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
         v.setTextViewText(R.id.w_write, w < 72 + (money ? 215 : 150) * look.scale ? "＋" : "＋ 적기");
-        v.setTextViewText(R.id.w_edit, money ? "가계부 보기" : "고치기");
-        v.setTextViewText(R.id.w_find, all ? "얼마 썼어요?" : "사러가기");
+        v.setTextViewText(R.id.w_edit, money ? "가계부 보기" : w >= 72 + 268 * look.scale || w < 72 + 262 * look.scale ? "수정하기" : "수정");
+        v.setTextViewText(R.id.w_find, "얼마 썼어요?");
         v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
         show(v, R.id.w_write, !cook);
         show(v, R.id.w_edit, !cook);
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
-        show(v, R.id.w_find, page == 0 && w >= 72 + (150 + (all ? 108 : 84)) * look.scale);
+        boolean shop = page == 0 && !all && !flat;
+        show(v, R.id.w_shop, shop && w >= 72 + (150 + 40) * look.scale);
+        show(v, R.id.w_shop_t, w >= 72 + (150 + 112) * look.scale);   // 좁으면 그림만
+        look.size(v, R.id.w_shop_t, 16);
+        v.setOnClickPendingIntent(R.id.w_shop, open(c, 10, new Intent(c, WidgetMallActivity.class)));
+        show(v, R.id.w_find, all && w >= 72 + 258 * look.scale);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게
@@ -156,7 +161,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_search, page(c, 6, "gather"));
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
         v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
-        v.setOnClickPendingIntent(R.id.w_find, all ? open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")) : open(c, 10, new Intent(c, WidgetMallActivity.class)));
+        v.setOnClickPendingIntent(R.id.w_find, open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")));
         PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         v.setOnClickPendingIntent(R.id.w_gear, deco);
         v.setOnClickPendingIntent(R.id.w_gear_top, deco);

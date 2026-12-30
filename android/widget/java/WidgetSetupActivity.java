@@ -14,7 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-/** 메모지 꾸미기 — 종이 · 비침 · 글자 크기. 위젯의 톱니바퀴, 꾹 누르기, 「고치기 → 꾸미기」로 연다. */
+/** 메모지 꾸미기 — 종이 · 비침 · 글자 크기. 위젯의 톱니바퀴, 꾹 누르기, 「수정 → 꾸미기」로 연다. */
 public class WidgetSetupActivity extends Activity {
     int color, alpha, size;
     private int id;
