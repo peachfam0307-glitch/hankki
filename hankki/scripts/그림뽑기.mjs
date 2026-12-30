@@ -206,6 +206,21 @@ if (process.argv.includes('--긍정나물')) {
   if (!프롬프트.includes(긍정)) 프롬프트 = 프롬프트.replace('Show only this one dish', 긍정 + ' Show only this one dish')
 }
 
+// 🧪 2026-12-30 창업자 12:33 「진짜 음식같지않고 왜 다 그린것 같지?」 → 12:39 「시험 한 장 뽑아」
+//    --시험문장 <문서.md> --승인 "<창업자 말>" = 창업자에게 먼저 보여 준 «시험문장» 문서 속 문장을 그대로 내준다(1장 시험 전용)
+//    ⛔ 창업자 승인 말이 없거나 문서에 그 레시피 이름이 없으면 안 내준다 · 좋다고 하면 그때 확정 틀(음식프롬프트.mjs)을 고친다
+const 시험 = 값('--시험문장')
+if (시험) {
+  const 승인 = 값('--승인')
+  if (!승인 || 승인.length < 4) { console.error('⛔ 시험 문장은 창업자 승인 말이 있어야 내준다 → --승인 "<창업자가 한 말 그대로>"'); process.exit(2) }
+  const 문서 = readFileSync(시험, 'utf8')
+  if (!/시험문장/.test(시험) || !문서.includes(r.title)) { console.error(`⛔ «시험문장» 문서가 아니거나 문서에 «${r.title}» 이 없다`); process.exit(2) }
+  const 칸 = [...문서.matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1].trim())
+  if (칸.length !== 1) { console.error(`⛔ 문장 칸이 ${칸.length}개 — 시험은 한 번에 하나만`); process.exit(2) }
+  프롬프트 = 칸[0]
+  console.log(`🧪 시험 문장 — 창업자 「${승인}」 · ${시험.split('/').pop()}`)
+}
+
 // 🎫 발급표 — 관문(food-prompt-guard.py)은 이 표에 «있는» 프롬프트만 통과시킨다(손으로 쓴 프롬프트·표식만 베낀 것 ✗ · 창업자 12/02 「내 지시가 없어도 완벽하게 돌아가야해」)
 // 🔧 [감사 5·6] 공백·유니코드 차이로 정상본이 막히지 않게 «정규화 뒤» 해시 · 참고 그림(medias)까지 묶어 바꿔치기 ✗ · 시각을 적어 관문이 24시간 지난 건 버린다
 const { createHash } = await import('node:crypto')
