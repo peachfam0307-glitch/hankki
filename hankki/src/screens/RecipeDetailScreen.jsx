@@ -575,7 +575,7 @@ export default function RecipeDetailScreen({ id }) {
     // 📊 [2026-09-12] 담았다 — ⛔ forEach «바깥»이다. 안에 넣으면 픽이 6개일 때 6건이 되어 부푼다.
     //    「다 담기」는 사람이 한 번 누른 «한 번»이다.
     장보기담음()
-    nav.showToast(`장바구니 재료 ${pantryPicks.length}개를 장보기에 담았어요`)
+    nav.showCart('장보기에 담았어요', `장바구니 재료 ${pantryPicks.length}개`)
   }
   // 구매처 배지 — 장보기 화면 `mallLabel()` 과 «같은 규칙»이라야 한다(한쪽만 고치면 앞뒤가 안 맞는다)
   //   ⭐ 이제 판정이 `productMall()` «한 곳»에 모였다 — 전엔 여기서 url 로 한 번 더 봐서 두 벌이었다.
@@ -1176,7 +1176,7 @@ export default function RecipeDetailScreen({ id }) {
                   } else addShopItems(담을재료)
                   // 📊 [2026-09-12] 담았다 — 재료가 몇 개든 «한 번» 누른 것이다.
                   장보기담음()
-                  nav.showToast(`재료 ${담을재료.length}개를 ${위젯에 ? '한끼 위젯' : '장보기 리스트'}에 담았어요`)
+                  nav.showCart(`${위젯에 ? '한끼 위젯' : '장보기 리스트'}에 담았어요`, `장보기 재료 ${담을재료.length}개`)
                 }}
               >
                 {/* 🛒 [창업자 2026-09-16] 장보기 담기 = **카트**, 주부의 장바구니 = **펭**. 둘을 맞바꿨다. */}

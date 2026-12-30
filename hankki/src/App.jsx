@@ -17,6 +17,7 @@ import { guessCategory, fitImage, imageSize } from './utils'
 // 🖼 「뭘 많이 썼나」를 재는 자리 — 나가는 건 «화면 이름 하나»뿐이다(자물쇠는 `src/stats.js`).
 import { 화면봄, 레시피저장, 꾸민게쌓였나, 읽어냄, 못읽음, 알림으로들어옴 } from './stats'
 import { 위젯이연곳, 위젯이옮기기, 아이폰위젯켜기 } from './widget'
+import pengCart from './assets/ui/wave/pn_shoplist.png'
 // 🍱 [2026-08-28] 공유로 담으면 아이콘이 빈 접시로 굳던 것 — 뿌리·막이 설명은 `shareIcon.js` 주석에.
 import { 공유아이콘 } from './shareIcon'
 // 🎴 축소 루프가 «자랑카드 표지»를 건드리지 않게 — 잣대는 화면·클라우드와 «같은 한 곳»(2026-09-02)
@@ -105,6 +106,7 @@ export default function App() {
   })
   const [stack, setStack] = useState([]) // 위로 쌓이는 화면들
   const [toast, setToast] = useState(null)
+  const [담음, set담음] = useState(null)   // 🛒 「담았어요」만 크게 { 제목, 아래 }
   // 홈에서 뒤로가기 → '한 번 더 누르면 나가요'. 이 시각(ms)까지가 두 번째를 기다리는 창.
   // ⚠️ 예전엔 팝업 + window.close() 였는데 설치형 앱에선 브라우저가 close 를 막아 아무 일도
   // 안 일어났다("그냥 홈 버튼으로 끄세요" 안내만 떴다). 자바스크립트로 앱을 닫는 방법은 없고,
@@ -453,6 +455,13 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(null), 뜰시간)
   }, [])
   showToastRef.current = showToast
+  // 🛒 장보기에 담았을 때만 «아래에 크게» 알린다 — 창업자 2026-12-31 「팝업이 너무 위에뜨고 사이즈가 작아. 못보는 사람들 있을 것 같아」 → 시안 1번.
+  //    다른 알림은 위 얇은 띠 그대로다(2026-08-31 「레시피를 너무 가리고 크다」).
+  const 담음시계 = useRef(null)
+  const showCart = useCallback((제목, 아래) => {
+    setToast(null); set담음({ 제목, 아래, n: Date.now() })
+    clearTimeout(담음시계.current); 담음시계.current = setTimeout(() => set담음(null), 2800)
+  }, [])
 
   // ✋✋ **길게 눌러도 「이미지 메뉴」가 안 뜨게** (창업자 폰 캡처 2026-08-09 밤 — *"길게누르면 이렇게돼"*)
   //    스티커를 길게 누르니 크롬 메뉴(새 탭에서 열기·이미지 복사·이미지 다운로드·이미지 공유)가 떴다.
@@ -1188,7 +1197,7 @@ export default function App() {
   const showOnboarding = useCallback(() => setOnboard(true), [])
   // 🙏 레시피를 «저장에 성공한» 화면이 부른다 — 판정·띄우기는 위 effect 가 한다(최신 값으로).
   const askReviewSoon = useCallback((까닭 = '레시피') => set리뷰신호((v) => ({ 씨: (v ? v.씨 : 0) + 1, 까닭 })), [])
-  const nav = { push, replace, pop, popAll, go, showToast, tab, setTab, registerBack, openModal, showOnboarding, askReviewSoon }
+  const nav = { push, replace, pop, popAll, go, showToast, showCart, tab, setTab, registerBack, openModal, showOnboarding, askReviewSoon }
 
   const TabScreen = TABS[tab]
   const top = stack[stack.length - 1]
@@ -1236,6 +1245,12 @@ export default function App() {
         {/* ⛔  는 여기 «없는» 변수다(121줄 콜백 안의 지역변수). ref 를 직접 본다.
             📌 빌드는 통과하고 «화면에서만» 죽는다 — 2026-08-15 에 쓰자마자 잡았다. */}
         <TabSwipe tab={tab} go={go} enabled={!top && modalLayers.current.length === 0 && !onboard} />
+        {담음 && (
+          <button key={담음.n} type="button" className="cart-pop" role="status" onClick={() => set담음(null)} style={{ bottom: `calc(${top ? '92px' : 'var(--nav-h) + 14px'} + var(--safe-bottom))` }}>
+            <img src={pengCart} alt="" />
+            <span><b>{담음.제목}</b>{담음.아래 && <small>{담음.아래}</small>}</span>
+          </button>
+        )}
         {!top && <BottomNav active={tab} onChange={go} onImport={() => push({ name: 'import' })} />}
         <TimerBar bottom={top ? 'calc(84px + var(--safe-bottom))' : 'calc(66px + var(--safe-bottom))'} />
         {/* 📢 안내 띠는 **맨 위 칸**으로 옮겼다(2026-08-31) — 여기 `fixed` 로 두면 목록을 덮는다. */}

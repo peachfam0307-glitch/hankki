@@ -89,18 +89,25 @@ export const 위젯주소 = (s, 붙이기 = false) =>
 
 // ── 글문(앱이 켜져 있는 동안 저절로 주고받기)
 let 문 = null, 마지막 = null
+const 미룬일 = []   // 앱이 다 켜지기 전에 온 위젯의 일
 if (typeof window !== 'undefined') {
+  const 문열기 = (p) => {
+    문 = p
+    p.onmessage = (m) => { try { const o = JSON.parse(m.data); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
+    if (마지막) 저절로보내기(마지막)
+  }
+  // ⛔⛔ 크롬은 문을 건네는 첫 글을 «빈 글»로 보낸다(PostMessageHandler.java 227줄 `new MessagePayload("")` · 2026-12-31 열람).
+  //    「hankki-widget」이라는 글이 와야 연다고 해 둬서 28판까지 한 번도 안 이어졌다(창업자 폰 「앱에서 지운건 위젯에서는 그대로」). 글이 아니라 «문이 있나»를 본다.
   window.addEventListener('message', (e) => {
     const p = e.ports && e.ports[0]
-    if (!p || !위젯있나() || e.data !== 'hankki-widget' || (e.source && e.source !== window)) return   // 다른 창이 보낸 것은 안 받는다
-    문 = p
-    p.onmessage = (m) => { try { const o = JSON.parse(m.data); if (o.ops && 일받기) 일받기(일고르기(o.ops)) } catch { /* 모르는 글은 버린다 */ } }
-    if (마지막) 저절로보내기(마지막)
+    if (!p || !위젯있나() || (e.source && e.source !== window)) return   // 다른 창이 보낸 것은 안 받는다
+    문열기(p)
   })
+  if (window.__hkPort && 위젯있나()) 문열기(window.__hkPort)   // 이 파일보다 먼저 온 문(index.html 이 받아 둔 것)
 }
-export const 위젯일듣기 = (f) => { 일받기 = f }
+export const 위젯일듣기 = (f) => { 일받기 = f; if (미룬일.length) f(미룬일.splice(0)) }
 /** 켜질 때의 모습(위젯에서 한 일을 받기 전) */
-export const 위젯처음 = (s) => { 마지막 = 마지막 || s }
+export const 위젯처음 = (s) => { 마지막 = 마지막 || s; if (문) 저절로보내기(s) }
 // ── 메모가 앱과 «같은가» — 같으면 「보내기」 단추를 감춘다(창업자 2026-12-30 「이걸 눌러야 메모에 넣어지나 고민했었어」)
 const 지문 = (s) => { const { items, costs, ms, ws, bw, bm } = 위젯글(s); let h = 0; for (const c of JSON.stringify([items, costs, ms, ws, bw, bm])) h = (h * 31 + c.codePointAt(0)) | 0; return String(h) }
 const 보낸지문 = () => { try { return localStorage.getItem('hankki:wsent') } catch { return null } }

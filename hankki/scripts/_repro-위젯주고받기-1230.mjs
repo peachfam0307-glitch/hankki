@@ -44,7 +44,7 @@ p = await 열기('?wshell=1&go=money&wops=' + encodeURIComponent(JSON.stringify(
 await p.close(); p = await 열기('?wshell=1&go=gather'); 본다('「요리 골라 담기」를 누르면 고르기가 바로 열린다', (await p.locator('.gather').count()) === 1)
 await p.close(); p = await 열기('?wshell=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(500); 본다('레시피를 누르면 그 레시피가 열린다', (await p.getByText('꼬막무침').count()) > 0 && (await p.getByText('장보기 담기').count()) > 0)
 // 저절로 맞추기 — 앱 껍데기처럼 문을 열어 준다
-await p.evaluate(() => { const c = new MessageChannel(); window.__온 = []; c.port1.onmessage = (e) => window.__온.push(JSON.parse(e.data)); window.__문 = c.port1; window.postMessage('hankki-widget', '*', [c.port2]) }); await p.waitForTimeout(500)
+await p.evaluate(() => { const c = new MessageChannel(); window.__온 = []; c.port1.onmessage = (e) => window.__온.push(JSON.parse(e.data)); window.__문 = c.port1; window.postMessage('', '*', [c.port2]) }); await p.waitForTimeout(500)
 본다('문이 열리면 지금 목록이 바로 간다', await p.evaluate(() => window.__온.length > 0 && window.__온.at(-1).items.some((x) => x.n === '두부')))
 await p.goBack(); await p.waitForTimeout(500); await 장보기(p); await p.getByLabel('살 재료 적기').fill('참치캔'); await p.keyboard.press('Enter'); await p.waitForTimeout(900)
 본다('앱에서 적으면 위젯에도 저절로 간다', await p.evaluate(() => window.__온.at(-1).items.some((x) => x.n === '참치캔')))
@@ -57,7 +57,7 @@ await p.close(); p = await 열기('?wshell=1&wops=' + encodeURIComponent(JSON.st
 본다('위젯에서 적은 것을 받아도 단추가 없다', (await 상태(p)).장.some((x) => x.id === 'w10') && (await 단추()) === 0)
 await p.getByLabel('살 재료 적기').fill('어묵'); await p.keyboard.press('Enter'); await p.waitForTimeout(700)
 본다('글문이 없을 때 앱에서만 바뀌면 단추가 보인다', (await 단추()) === 1)
-await p.getByText('한끼 위젯에 보내기').click(); await p.waitForTimeout(400); 본다('보내기를 누르면 보냈다고 말하고 단추가 사라진다', (await p.getByText('장보기를 한끼 위젯에 보냈어요').count()) > 0 && (await 단추()) === 0)
+await p.getByText('한끼 위젯에 보내기').click(); await p.waitForTimeout(400); 본다('보내기를 누르면 보냈다고 말하고 단추가 사라진다', (await p.getByText('한끼 위젯에 보냈어요').count()) > 0 && (await 단추()) === 0)
 if (OUT) await p.screenshot({ path: OUT + '/위젯단추.png' })
 // 담는 순간 나가는 주소를 잡는다
 const cdp = await c.newCDPSession(p); await cdp.send('Page.enable'); const 나간 = []; cdp.on('Page.frameRequestedNavigation', (e) => 나간.push(e.url)); cdp.on('Page.frameScheduledNavigation', (e) => 나간.push(e.url))
@@ -83,10 +83,18 @@ await p.mouse.wheel(0, 1500); await p.waitForTimeout(700); if (OUT) await p.scre
 const 안잘림 = () => p.evaluate(() => { const b = [...document.querySelectorAll('.tab-float')].at(-1); return [...b.querySelectorAll('button')].every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth - 10 }) })
 본다('360px 폰에서 편집 바 단추가 안 잘린다', await 안잘림()); await p.locator('.grid-card').nth(12).click(); await p.locator('.grid-card').nth(13).click(); await p.waitForTimeout(300); if (OUT) await p.screenshot({ path: OUT + '/편집바2.png' }); 본다('골라도 안 잘리고 「폴더」가 나온다', await 안잘림() && await p.evaluate(() => /2개/.test([...document.querySelectorAll('.tab-float')].at(-1).textContent) && /폴더/.test([...document.querySelectorAll('.tab-float')].at(-1).textContent)))
 await p.setViewportSize({ width: 390, height: 844 }); await p.close(); p = await 열기(''); await 레시피탭(p); 본다('위젯 없는 앱의 레시피 탭에는 단추가 없다', (await p.locator('[data-gather]').count()) === 0)
-await p.close(); p = await 열기('?wshell=1&w=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(500); await p.evaluate(() => { const c = new MessageChannel(); window.__온 = []; c.port1.onmessage = (e) => window.__온.push(JSON.parse(e.data)); window.postMessage('hankki-widget', '*', [c.port2]) }); await p.waitForTimeout(400)
-{ const 줄 = p.getByText('다진 마늘 1스푼', { exact: false }).first(); await 줄.scrollIntoViewIfNeeded(); await 줄.click(); await p.waitForTimeout(200); await p.locator('[data-coach="shop"]').click(); await p.waitForTimeout(700)
+await p.close(); p = await 열기('?wshell=1&w=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(500); await p.evaluate(() => { const c = new MessageChannel(); window.__온 = []; c.port1.onmessage = (e) => window.__온.push(JSON.parse(e.data)); window.postMessage('', '*', [c.port2]) }); await p.waitForTimeout(400)
+{ const 줄 = p.getByText('다진 마늘 1스푼', { exact: false }).first(); await 줄.scrollIntoViewIfNeeded(); await 줄.click(); await p.waitForTimeout(200); await p.locator('[data-coach="shop"]').click(); await p.waitForTimeout(700); if (OUT) await p.screenshot({ path: OUT + '/상세담기.png' })
 본다('요리 상세에서 담으면 위젯까지 바로 간다', (await p.getByText('한끼 위젯에 담았어요').count()) > 0 && await p.evaluate(() => window.__온.at(-1).items.some((x) => /마늘/.test(x.n))), await p.evaluate(() => JSON.stringify(window.__온.at(-1)?.items.slice(0, 3)))) }
 await p.goBack(); await p.waitForTimeout(500); await 장보기(p); if (OUT) await p.screenshot({ path: OUT + '/장보기.png' }); 본다('담고 나서 장보기에 「보내기」 단추가 없다', (await 단추()) === 0)
+// 크롬은 화면 프로그램보다 «먼저» 문을 열 수도 있다 — 빈 글 · 보낸 창 없음 (진짜 크롬 모양)
+await c.addInitScript(() => { if (!sessionStorage.getItem('이른문')) return; document.addEventListener('readystatechange', () => { if (document.readyState !== 'interactive') return; const m = new MessageChannel(); window.__온 = []; m.port1.onmessage = (e) => window.__온.push(JSON.parse(e.data)); m.port1.postMessage('hankki-widget'); m.port1.postMessage(JSON.stringify({ ops: [{ t: 'add', i: 'w77', n: '연근', k: 'k77' }] })); window.dispatchEvent(new MessageEvent('message', { data: '', ports: [m.port2] })) }) })
+await p.evaluate(() => sessionStorage.setItem('이른문', '1')); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(2600)
+본다('앱이 다 뜨기 전에 열린 문도 놓치지 않는다(위젯 → 앱)', (await 상태(p)).장.some((x) => x.name === '연근') && await p.evaluate(() => window.__온.length > 0 && window.__온.at(-1).ack.includes('k77')))
+await 장보기(p); { const 줄 = p.locator('.shop-row').filter({ hasText: '연근' }); await 줄.locator('button').last().click(); await p.waitForTimeout(900) }
+본다('앱에서 지우면 위젯에서도 빠진다', !(await 상태(p)).장.some((x) => x.name === '연근') && await p.evaluate(() => !window.__온.at(-1).items.some((x) => x.n === '연근')))
+{ const 담 = p.getByRole('button', { name: '담기', exact: true }).first(); await 담.scrollIntoViewIfNeeded(); await 담.click(); await p.waitForTimeout(400); if (OUT) await p.screenshot({ path: OUT + '/장바구니담기.png' })
+본다('주부의 장바구니에서 담아도 아래에 크게 알린다', await p.evaluate(() => { const r = document.querySelector('.cart-pop')?.getBoundingClientRect(), n = document.querySelector('.bottom-nav')?.getBoundingClientRect(); return !!r && r.height > 70 && r.top > innerHeight / 2 && r.bottom <= n.top })); await p.waitForTimeout(2900); 본다('저절로 사라진다', (await p.locator('.cart-pop').count()) === 0) }
 await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 한끼 위젯 붙이기')) === 1 && (await 단추()) === 0)
 await p.close(); p = await 열기('?wshell=1&wops=%7Bbroken'); 본다('깨진 소식에도 앱이 켜진다', (await p.locator('.nav-item').count()) > 0)
 await p.close()

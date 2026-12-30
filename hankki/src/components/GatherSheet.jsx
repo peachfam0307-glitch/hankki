@@ -61,7 +61,7 @@ export default function GatherSheet({ onClose, 처음 = [] }) {
     const 보냄 = 위젯에보내기({ shoppingList: [...새것, ...shoppingList], foodCost, foodBudget, widgetAck })   // ⛔ 누른 «그 자리»에서 — 기다리면 크롬이 막는다
     gatherShopItems(새것)
     장보기담음(); 모으기담음()
-    nav.showToast(새 === 0 ? '이미 장보기 리스트에 다 있어요' : 새 < 살이름.length ? `${새}개를 ${어디}에 담았어요 · ${살이름.length - 새}개는 이미 있어요` : `장보기 재료 ${새}개를 ${어디}에 담았어요`)
+    if (새 === 0) nav.showToast('이미 장보기 리스트에 다 있어요'); else nav.showCart(`${어디}에 담았어요`, `장보기 재료 ${새}개${새 < 살이름.length ? ` · ${살이름.length - 새}개는 이미 있어요` : ''}`)
     if (보냄) setTimeout(onClose, 400); else onClose()   // 닫기가 뒤로 가기라, 바로 닫으면 위젯으로 가던 길이 끊길 수 있다
   }
   const 복사 = async () => {
