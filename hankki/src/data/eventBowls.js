@@ -272,6 +272,8 @@ export const 이벤트그릇 = {
       'basic-ig-dr17himcwii': 1, // 우삼겹 묵은지 쌈장솥밥(딸기긴접시 · n3315 · 2/26)
       'basic-ig-dgpo0vxvpzd': 1, // 딸기 까망베르 필로 타르트(딸기접시 · n3316 · 2/12)
       'basic-namul-3gaji': 1, // 나물 3가지(딸기긴접시 · n3317 · 2/1)
+      'basic-yt-zzmop5yn2kk': 1, // 바지락해장국(딸기사발 · n3318 · 2/15)
+      'basic-ig-ch9n7bykkh': 1, // 버터 바지락 숙주볶음(딸기긴접시 · n3319 · 2/15)
       // 🍓 끝
     },
   },
