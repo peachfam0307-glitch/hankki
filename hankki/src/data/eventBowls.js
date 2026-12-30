@@ -235,6 +235,16 @@ export const 이벤트그릇 = {
       'basic-ig-c6yz3ocvwku': 1, // 오므라이스(딸기긴접시 · n3278 · 2/5)
       'basic-ig-cmdoj4cadcd': 1, // 떡꼬치(딸기꽃그릇 · n3279 · 2/5)
       'basic-ig-c8gdtepyks': 1, // 콘치즈식빵(딸기접시 · n3280 · 2/5)
+      'basic-ig-dvvl7wkygv': 1, // 미나리 비빔밥(딸기사발 · n3281 · 2/8)
+      'basic-ig-c2mdajvoz8w': 1, // 소고기 미나리 솥밥(딸기꽃그릇 · n3282 · 2/8)
+      'basic-ig-dgauuvpgwcr': 1, // 미나리 새우전(딸기접시 · n3283 · 2/8)
+      'basic-ig-c96kla4ik65': 1, // 순살 닭곰탕(딸기사발 · n3284 · 2/10)
+      'basic-ig-c3z8fv8pgvy': 1, // 전자레인지 두부그라탕(딸기꽃그릇 · n3285 · 2/10)
+      'basic-ig-c4u8rocrtwn': 1, // 순두부김국(딸기꽃그릇 · n3286 · 2/10)
+      'basic-ig-c6u9pcdxqnk': 1, // 오두비 (오이 두부 비빔밥)(딸기접시 · n3287 · 2/10)
+      'basic-ig-cvzryngjtj': 1, // 초간단 쌀국수(딸기사발 · n3288 · 2/10)
+      'basic-ig-c2qrodwvfuk': 1, // 딸기 생크림 샌드위치(딸기긴접시 · n3289 · 2/12)
+      'basic-ig-c0jknpnp2t': 1, // 트러플 스테이크 솥밥(딸기꽃그릇 · n3290 · 2/12)
       // 🍓 끝
     },
   },

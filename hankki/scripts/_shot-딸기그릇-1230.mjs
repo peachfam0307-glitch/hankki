@@ -23,7 +23,7 @@ const 한조 = async (목록, k) => {
   for (const [i, t] of 목록.entries()) {
     const c = p.locator('button, a').filter({ hasText: t }).filter({ has: p.locator('img') }).first()
     await c.waitFor({ state: 'attached', timeout: 12000 }).catch(() => {}); if (!(await c.count())) { console.log('⛔ 목록에 없음', t); continue }
-    await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(500)
+    await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500)
     const src = await c.evaluate((x) => [...x.querySelectorAll('img')].map((i) => `${i.currentSrc.split('/').slice(-2).join('/')} ${i.naturalWidth}`).join(' | ')); console.log(/strawberry/.test(src) ? '🍓' : '⛔', t, src)
     if (i === 0) { await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/딸기-목록${k}.png` }); await c.click(); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/딸기-상세${k}.png` }); await p.goBack().catch(() => {}); await p.waitForTimeout(900) }
   }
