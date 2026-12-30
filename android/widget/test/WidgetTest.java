@@ -114,25 +114,17 @@ public class WidgetTest {
         tile(a, R.id.l_grid, 0).performClick();   // 쿠팡을 뺀다
         assertEquals(View.GONE, a.findViewById(R.id.l_note).getVisibility());   // 쿠팡이 없으면 수수료 문장도 없다
         tile(a, R.id.l_more, 1).performClick();   // 뺀 쿠팡 다음 = 자연드림
-        ((EditText) a.findViewById(R.id.l_name)).setText("우리 동네 마트");
-        ((EditText) a.findViewById(R.id.l_url)).setText("mart.example.com");
-        a.findViewById(R.id.l_add).performClick();
-        ((EditText) a.findViewById(R.id.l_name)).setText("이상한 곳");
-        ((EditText) a.findViewById(R.id.l_url)).setText("javascript:alert(1)");
-        a.findViewById(R.id.l_add).performClick();
-        assertEquals("[\"kurly\",\"emart\",\"lotte\",\"naver\",\"oasis\",\"icoop\",{\"n\":\"우리 동네 마트\",\"u\":\"https:\\/\\/mart.example.com\"}]", WidgetStore.malls(c).toString());
+        assertEquals("[\"kurly\",\"emart\",\"lotte\",\"naver\",\"oasis\",\"icoop\"]", WidgetStore.malls(c).toString());
         window(a, 0, "mall-edit");
         a.findViewById(R.id.l_close).performClick();
         assertFalse(a.isFinishing());
-        window(a, 0, "mall-own");
-        assertEquals("https://mart.example.com", goMall(6));
+        assertEquals("https://www.kurly.com", goMall(0));
         a = mall();
         a.findViewById(R.id.l_pick).performClick();
         for (int i = 0; i < 9; i++) tile(a, R.id.l_grid, 0).performClick();
         assertEquals(1, WidgetStore.malls(c).length());   // 하나는 남는다
         for (int i = 0; i < 12; i++) if (((ViewGroup) a.findViewById(R.id.l_more)).getChildCount() > 0) tile(a, R.id.l_more, 0).performClick();
         assertEquals(9, WidgetStore.malls(c).length());
-        for (String bad : new String[]{"", "그냥 글자", "file:///x", "a b.com", "http://"}) assertNull(bad, WidgetMallActivity.clean(bad));
     }
 
     private String names() throws Exception {

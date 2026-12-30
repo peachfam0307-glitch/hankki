@@ -50,7 +50,8 @@ final class WidgetStore {
 
     /** 「사러가기」에 보일 가게 */
     static JSONArray malls(Context c) {
-        JSONArray a = read(c, "malls");
+        JSONArray a = new JSONArray(), old = read(c, "malls");
+        for (int i = 0; i < old.length(); i++) if (WidgetMallActivity.known(old.opt(i)) >= 0) a.put(old.opt(i));
         if (a.length() == 0) for (int i = 0; i < WidgetMallActivity.BASIC; i++) a.put(WidgetMallActivity.MALLS[i][0]);
         return a;
     }

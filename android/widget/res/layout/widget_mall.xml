@@ -11,10 +11,6 @@
     <LinearLayout android:id="@+id/l_edit" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical" android:visibility="gone">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="눌러서 더하기" android:textColor="@color/w_text" android:textSize="16sp" android:textStyle="bold" />
         <LinearLayout android:id="@+id/l_more" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="다른 가게 적어 넣기" android:textColor="@color/w_text" android:textSize="16sp" android:textStyle="bold" />
-            <EditText android:id="@+id/l_name" android:layout_width="match_parent" android:layout_height="48dp" android:hint="가게 이름 (예: 홈플러스)" android:inputType="text" android:maxLines="1" android:textColor="@color/w_text" android:textColorHint="@color/w_off" android:textSize="16sp" />
-            <EditText android:id="@+id/l_url" android:layout_width="match_parent" android:layout_height="48dp" android:hint="홈페이지 주소 (예: homeplus.co.kr)" android:inputType="textUri" android:maxLines="1" android:textColor="@color/w_text" android:textColorHint="@color/w_off" android:textSize="16sp" />
-        <Button android:id="@+id/l_add" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp" android:background="@drawable/w_btn_soft" android:text="넣기" android:textColor="@color/w_main" android:textSize="16sp" />
     </LinearLayout>
     <Button android:id="@+id/l_close" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="12dp" android:background="@drawable/w_btn_soft" android:text="닫기" android:textColor="@color/w_main" android:textSize="16sp" />
 </LinearLayout>
