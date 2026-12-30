@@ -108,6 +108,13 @@ public class WidgetTest {
 
     private static void PM(org.robolectric.shadows.ShadowPackageManager pm, android.content.ComponentName app, android.content.IntentFilter f) { pm.addIntentFilterForActivity(app, f); }
 
+    @Test public void 단추가_온전한_크기까지만_줄어든다() throws Exception {
+        android.content.res.XmlResourceParser x = c.getResources().getXml(R.xml.widget_shopping_info);
+        while (x.next() != org.xmlpull.v1.XmlPullParser.START_TAG) { }
+        String ns = "http://schemas.android.com/apk/res/android";
+        for (String k : new String[]{"Width", "Height"}) assertEquals(x.getAttributeValue(ns, "min" + k), x.getAttributeValue(ns, "minResize" + k));   // minResize 가 min 보다 크면 폰이 무시한다
+    }
+
     @Test public void 가게를_빼고_더한다() throws Exception {
         WidgetMallActivity a = mall();
         a.findViewById(R.id.l_pick).performClick();
