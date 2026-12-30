@@ -39,7 +39,7 @@ const 그릇들 = {   // 크리스마스그릇-뽑는법-2026-11-26.md 「음식
   딸기사발: { id: '0e40c51f-0ac3-4c5a-8737-b46afe549397', 말: 'only the pink round bowl at the top left of that image, with its original clear pink glaze, strawberry-seed dimples, green leaves draping from the rim and bright red raised strawberries on the outer wall' },
   딸기긴접시: { id: '0e40c51f-0ac3-4c5a-8737-b46afe549397', 말: 'only the cream oval platter at the top right of that image, with its wavy ruffled edge and two bright red raised strawberries, green leaves and one white strawberry flower at one end' },
   딸기꽃그릇: { id: '0e40c51f-0ac3-4c5a-8737-b46afe549397', 말: 'only the white flower-shaped bowl at the bottom left of that image, with three bright red raised strawberries and green leaves on the rim' },
-  딸기접시: { id: '0e40c51f-0ac3-4c5a-8737-b46afe549397', 말: 'only the mint green round plate at the bottom right of that image, with its original clear mint glaze, embossed basket-weave rim, thin gold edge and three bright red raised strawberries on the rim' },
+  딸기접시: { id: '0e40c51f-0ac3-4c5a-8737-b46afe549397', 말: 'only the mint green round plate at the bottom right of that image, same shape but with a warm ivory cream glaze instead of green, embossed basket-weave rim, very thin pale gold edge and three bright red raised strawberries on the rim; the plate has no green, mint, sage or celadon colour except the leaves' },
   // 🔁 12/03 창업자 「양 크기를 좀 작게」→「조금더 귀엽게」→「이게 더 귀엽다」 = aea8b7c6(옛 fdf1a84a)
   양접시: { id: 'aea8b7c6-8512-479c-8a39-5a9bd42c4780', 말: 'cream round porcelain plate with a thin muted gold rim and three tiny chubby round cute white baby lambs with sleepy smiling faces and rosy cheeks in smooth relief on the flat rim' },
 }
@@ -146,8 +146,7 @@ if (그릇 !== '흰' && !그릇들[그릇]) { console.error(`⛔ 그릇 = ${Obje
 // 술밥 = 찌개를 밥에 얹는 요리지만 그림은 찌개만(12/03 차돌된장술밥 썸네일) → 국물로 본다
 const 국물 = /(국|탕|찌개|전골|국밥|나베|스튜|수프|스프|술밥)$/.test(r.title)
 // 1월 = 양사발·양붓(깊은 사발)이 국그릇 몫
-// 🚫 [창업자 2026-12-30 11:46 「담에는 청자색처럼 만드는 그릇 빼자 (초록 그릇)」] + 「초록은 괜찮은데 청자색이 싫어」 → 이 접시(회색 도는 연한 옥색 유약 = 청자색)로는 새로 안 뽑는다 · 맑은 초록은 된다 (이미 뽑은 셋 = 부리또·삼각김밥·양배추 피자는 그대로)
-if (그릇 === '딸기접시') { console.error('⛔ 청자색 접시는 뺐다(초록은 된다) — 창업자 2026-12-30. 딸기긴접시(크림) · 딸기꽃그릇(흰) · 딸기사발(분홍) 중에서 고른다'); process.exit(2) }
+// 🚫 [창업자 2026-12-30 11:46 「담에는 청자색처럼 만드는 그릇 빼자 (초록 그릇)」] + 「초록은 괜찮은데 청자색이 싫어」 → 이 접시(회색 도는 연한 옥색 유약 = 청자색)로는 새로 안 뽑는다 · 맑은 초록은 된다 (이미 뽑은 셋 = 부리또·삼각김밥·양배추 피자는 그대로) · 11:49 「2번 크림색」 → 딸기접시 = 크림 유약으로 바꿨다(첫 장은 색을 꼭 본다 · 초록으로 나오면 tools/접시색바꾸기.py)
 if (그릇 !== '흰' && 국물 && !['국', '양사발', '양붓', '딸기사발', '딸기꽃그릇'].includes(그릇)) { console.error('⛔ 국물 요리 = --그릇 국 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 if (그릇 === '국' && !국물) { console.error('⛔ 국그릇은 국물 요리만 (크리스마스그릇-뽑는법 5번)'); process.exit(2) }
 const 최근 = 장부줄.filter((x) => x.그릇 !== '흰').slice(-3).map((x) => x.그릇)
