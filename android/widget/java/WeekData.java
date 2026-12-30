@@ -34,12 +34,22 @@ final class WeekData {
     /** 오늘이 든 주 — 시작한 것 중 제일 늦은 것 */
     static JSONObject now(Context c, String today) { return latest(all(c).optJSONArray("weeks"), today); }
 
-    /** 지난주 — 오늘이 든 주 바로 앞 */
-    static JSONObject before(Context c, String today) {
-        JSONObject w = now(c, today);
-        JSONArray a = all(c).optJSONArray("weeks"), old = new JSONArray();
-        for (int i = 0; w != null && a != null && i < a.length(); i++) if (a.optJSONObject(i) != null && a.optJSONObject(i).optString("from").compareTo(w.optString("from")) < 0) old.put(a.optJSONObject(i));
-        return latest(old, today);
+    /** 오늘 보여줄 덩이들 — [제목, [{id,t,img}…]] 이 차례로. 무엇을 보일지는 웹이 정한다(widget-week.mjs) */
+    static JSONArray sections(Context c, String today) {
+        JSONArray out = new JSONArray();
+        JSONObject d = latest(all(c).optJSONArray("days"), today), r = all(c).optJSONObject("r");
+        JSONArray s = d == null || r == null ? null : d.optJSONArray("s");
+        for (int i = 0; s != null && i < s.length(); i++) {
+            JSONArray one = s.optJSONArray(i), ids = one == null ? null : one.optJSONArray(1), items = new JSONArray();
+            for (int k = 0; ids != null && k < ids.length() && k < 12; k++) {
+                JSONArray x = r.optJSONArray(ids.optString(k));
+                try { if (x != null) items.put(new JSONObject().put("id", ids.optString(k)).put("t", x.optString(0)).put("img", x.optString(1))); } catch (JSONException ignored) { }
+            }
+            if (items.length() > 0) out.put(new JSONArray().put(one.optString(0)).put(items));
+        }
+        JSONObject w = out.length() > 0 ? null : now(c, today);   // 옛 파일이면 이번 주 재료만
+        if (w != null && w.optJSONArray("items") != null) out.put(new JSONArray().put("이번 주 재료, " + w.optString("title")).put(w.optJSONArray("items")));
+        return out;
     }
 
     private static JSONObject latest(JSONArray a, String today) {
@@ -75,9 +85,11 @@ final class WeekData {
         String today = ShoppingWidget.today();
         JSONObject t = theme(c);
         if (t != null) image(c, t.optString("img"));
-        for (JSONObject w : new JSONObject[]{now(c, today), before(c, today)}) {
-            JSONArray it = w == null ? null : w.optJSONArray("items");
-            for (int i = 0; it != null && i < it.length() && i < 4; i++) image(c, it.optJSONObject(i).optString("img"));
+        JSONArray all = sections(c, today);
+        for (int i = 0; i < all.length(); i++) {
+            JSONArray it = all.optJSONArray(i).optJSONArray(1);
+            for (int k = 0; k < it.length(); k++) image(c, it.optJSONObject(k).optString("img"));
+            shown.run();   // 한 덩이 받을 때마다 보인다
         }
         sweep(c);
     }

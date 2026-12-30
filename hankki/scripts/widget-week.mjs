@@ -7,10 +7,10 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { WEEKLY } from '../src/data/weekly.js'
+import { WEEKLY, thisWeekNow, hankkiPickNow } from '../src/data/weekly.js'
 import { allBasicRecipes } from '../src/data/basics.js'
 import { 명절창 } from '../src/data/seasonDecor.js'
-import { todayKST } from '../src/today.js'
+import { todayKST, daysAheadKST } from '../src/today.js'
 
 const 뿌리 = join(dirname(fileURLToPath(import.meta.url)), '..'), DIST = join(뿌리, 'dist')
 const 그림 = { newyear: { src: 'src/assets/season/newyear-village.webp', base: '#F6F6F0' } }
@@ -30,15 +30,34 @@ export function 주들(오늘 = todayKST()) {
   })).filter((w) => w.items.length)
 }
 
+// 🗂 레시피 칸 네 덩이 = 홈과 같은 순서·같은 함수 (창업자 2026-12-30 「이번주 레시피는?」 · 「그거랑 한끼레시피도 있자나 랜덤 추천」 · 「지난주 것도 보여줘」)
+//   이번 주 재료(월) → 이번 주 레시피(수·금) → 한끼 레시피(월) → 지난주 재료. 27판부터 읽는다 — 무엇을 어떤 순서로 보일지는 «여기서» 바꾼다(앱을 새로 안 올린다).
+//   days = [{from, s:[[제목, [번호…]]…]}] · r = {번호: [이름, 그림]}
+export function 날들(오늘 = todayKST()) {
+  const 줄 = [...WEEKLY].sort((a, b) => (a.from < b.from ? -1 : 1)), r = {}, days = []
+  const 때 = (d) => new Date(d + 'T12:00:00+09:00'), 요일 = 때(오늘).getUTCDay()
+  const 월 = daysAheadKST(-((요일 + 6) % 7), 때(오늘))
+  for (let n = 0; n < 35; n++) {
+    if (![0, 2, 4].includes(n % 7)) continue
+    const from = daysAheadKST(n, 때(월)), 열린 = allBasicRecipes.filter((x) => !x.from || x.from <= from)
+    const 자리 = 줄.filter((w) => w.from <= from).length - 1, 재료 = (w) => (w ? w.ids.map((id) => 열린.find((x) => x.id === id)).filter(Boolean).slice(0, 4) : [])
+    const 이번 = 재료(줄[자리]), 새 = thisWeekNow(열린, 때(from))?.items || [], 추천 = hankkiPickNow(열린, 때(from), [...새, ...이번])?.items || []
+    const 칸 = [[`이번 주 재료, ${줄[자리]?.title}`, 이번], ['이번 주 레시피', 새], ['한끼 레시피', 추천], [`지난주 재료, ${줄[자리 - 1]?.title}`, 재료(줄[자리 - 1])]].filter(([, 것]) => 것.length)
+    for (const [, 것] of 칸) for (const x of 것) r[x.id] ||= [x.title, 사진(x.id, x.from || '')]
+    days.push({ from, s: 칸.map(([제목, 것]) => [제목, 것.map((x) => x.id)]) })
+  }
+  return { r, days }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(join(DIST, 'widget'), { recursive: true })
   const themes = 명절창.filter((m) => m.테마 && 그림[m.key]).map((m) => {
     copyFileSync(join(뿌리, 그림[m.key].src), join(DIST, 'widget', `theme-${m.key}.webp`))
     return { from: m.from, img: `widget/theme-${m.key}.webp`, base: 그림[m.key].base }
   })
-  const weeks = 주들()
+  const weeks = 주들(), 칸들 = 날들()
   for (const [k, f] of 쓴아이콘) await sharp(f).resize(360, 360, { fit: 'inside' }).webp({ quality: 82 }).toFile(join(DIST, 'widget', k + '.webp'))
-  writeFileSync(join(DIST, 'widget/week.json'), JSON.stringify({ v: 1, weeks, themes }))
+  writeFileSync(join(DIST, 'widget/week.json'), JSON.stringify({ v: 1, weeks, themes, ...칸들 }))
   console.log(`📱 widget/week.json — ${weeks.length}주치(${weeks.map((w) => w.title).join(' · ')}) · 테마 ${themes.length}`)
   const 빈 = weeks.flatMap((w) => w.items.filter((x) => !x.img).map((x) => x.t))
   if (빈.length) console.log('   ⚠️ 그림 없는 편(위젯엔 꼬르곰이 대신 나온다):', 빈.join(', '))

@@ -48,6 +48,14 @@ final class WidgetStore {
     /** 창업자 폰인가 — 이 폰에서는 쿠팡을 수익 링크가 아니라 보통 주소로 연다(본인이 산 것이 실적에 섞이지 않게) */
     static boolean mine(Context c) { return prefs(c).getBoolean("mine", false); }
 
+    /** 「사러가기」에 보일 가게 */
+    static JSONArray malls(Context c) {
+        JSONArray a = read(c, "malls");
+        if (a.length() == 0) for (int i = 0; i < WidgetMallActivity.BASIC; i++) a.put(WidgetMallActivity.MALLS[i][0]);
+        return a;
+    }
+    static void malls(Context c, JSONArray a) { prefs(c).edit().putString("malls", a.toString()).commit(); }
+
     /** 앱에서 정한 예산 — which: w(주) · m(달). 안 정했으면 0 */
     static long budget(Context c, String which) { return prefs(c).getLong("budget" + which, 0); }
 

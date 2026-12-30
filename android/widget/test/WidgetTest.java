@@ -80,27 +80,59 @@ public class WidgetTest {
         assertEquals(230, WidgetStore.sum(c, "2026-12-13", "2027-01-12"));
     }
 
-    private String goMall(int button) {
-        WidgetMallActivity a = Robolectric.buildActivity(WidgetMallActivity.class).setup().get();
-        assertTrue(((android.widget.TextView) a.findViewById(R.id.l_note)).getText().toString().equals("한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."));
-        a.findViewById(button).performClick();
+    private View tile(WidgetMallActivity a, int box, int i) { return ((ViewGroup) ((ViewGroup) a.findViewById(box)).getChildAt(i / 3)).getChildAt(i % 3); }
+    private WidgetMallActivity mall() { return Robolectric.buildActivity(WidgetMallActivity.class).setup().get(); }
+
+    private String goMall(int i) {
+        WidgetMallActivity a = mall();
+        tile(a, R.id.l_grid, i).performClick();
         assertTrue(a.isFinishing());
         Intent in = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
         return in.getDataString() != null ? in.getDataString() : in.getComponent().getPackageName();
     }
 
     @Test public void 사러가기는_정해_둔_가게로만_간다() {
-        assertEquals(WidgetMallActivity.COUPANG, goMall(R.id.l_coupang));
-        for (int i = 1; i < 6; i++) assertEquals(WidgetMallActivity.MALLS[i][0], goMall(WidgetMallActivity.BUTTONS[i]));   // 앱이 없으면 인터넷 창
+        assertEquals("한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.", ((android.widget.TextView) mall().findViewById(R.id.l_note)).getText().toString());
+        assertEquals(WidgetMallActivity.COUPANG, goMall(0));
+        for (int i = 1; i < 6; i++) assertEquals(WidgetMallActivity.MALLS[i][2], goMall(i));   // 앱이 없으면 인터넷 창
         android.content.ComponentName app = new android.content.ComponentName("com.gaeasoft.oasis", "x.Main");
         org.robolectric.shadows.ShadowPackageManager pm = org.robolectric.Shadows.shadowOf(c.getPackageManager());
         pm.addActivityIfNotPresent(app);
         android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_MAIN);
         f.addCategory(Intent.CATEGORY_LAUNCHER);
-        pm.addIntentFilterForActivity(app, f);
-        assertEquals("com.gaeasoft.oasis", goMall(R.id.l_oasis));   // 깔려 있으면 앱
+        PM(pm, app, f);
+        assertEquals("com.gaeasoft.oasis", goMall(5));   // 깔려 있으면 앱
         open("{\"v\":1,\"items\":[],\"me\":1}");
-        assertEquals("https://www.coupang.com", goMall(R.id.l_coupang));   // 창업자 폰은 보통 주소로
+        assertEquals("https://www.coupang.com", goMall(0));   // 창업자 폰은 보통 주소로
+    }
+
+    private static void PM(org.robolectric.shadows.ShadowPackageManager pm, android.content.ComponentName app, android.content.IntentFilter f) { pm.addIntentFilterForActivity(app, f); }
+
+    @Test public void 가게를_빼고_더한다() throws Exception {
+        WidgetMallActivity a = mall();
+        a.findViewById(R.id.l_pick).performClick();
+        tile(a, R.id.l_grid, 0).performClick();   // 쿠팡을 뺀다
+        assertEquals(View.GONE, a.findViewById(R.id.l_note).getVisibility());   // 쿠팡이 없으면 수수료 문장도 없다
+        tile(a, R.id.l_more, 1).performClick();   // 뺀 쿠팡 다음 = 자연드림
+        ((EditText) a.findViewById(R.id.l_name)).setText("우리 동네 마트");
+        ((EditText) a.findViewById(R.id.l_url)).setText("mart.example.com");
+        a.findViewById(R.id.l_add).performClick();
+        ((EditText) a.findViewById(R.id.l_name)).setText("이상한 곳");
+        ((EditText) a.findViewById(R.id.l_url)).setText("javascript:alert(1)");
+        a.findViewById(R.id.l_add).performClick();
+        assertEquals("[\"kurly\",\"emart\",\"lotte\",\"naver\",\"oasis\",\"icoop\",{\"n\":\"우리 동네 마트\",\"u\":\"https:\\/\\/mart.example.com\"}]", WidgetStore.malls(c).toString());
+        window(a, 0, "mall-edit");
+        a.findViewById(R.id.l_close).performClick();
+        assertFalse(a.isFinishing());
+        window(a, 0, "mall-own");
+        assertEquals("https://mart.example.com", goMall(6));
+        a = mall();
+        a.findViewById(R.id.l_pick).performClick();
+        for (int i = 0; i < 9; i++) tile(a, R.id.l_grid, 0).performClick();
+        assertEquals(1, WidgetStore.malls(c).length());   // 하나는 남는다
+        for (int i = 0; i < 12; i++) if (((ViewGroup) a.findViewById(R.id.l_more)).getChildCount() > 0) tile(a, R.id.l_more, 0).performClick();
+        assertEquals(9, WidgetStore.malls(c).length());
+        for (String bad : new String[]{"", "그냥 글자", "file:///x", "a b.com", "http://"}) assertNull(bad, WidgetMallActivity.clean(bad));
     }
 
     private String names() throws Exception {
@@ -301,8 +333,24 @@ public class WidgetTest {
         }
         WidgetStore.tab(c, 9, 2);
         shoot(ShoppingWidget.views(c, 9).apply(c, new FrameLayout(c)), 344, 300, "food-empty");
-        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it)).put(new JSONObject().put("from", "2025-12-22").put("title", "굴").put("items", it))).toString()).commit();
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", new JSONObject().put("v", 1).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it))).toString()).commit();
         shoot(filled(9), 344, 300, "food");
+        java.io.File real = new java.io.File(System.getenv("HANKKI_PUBLIC"), "../dist/widget/week.json");
+        if (real.exists()) {   // 진짜 파일로 — 덩이 넷이 차례로
+            String j = new String(java.nio.file.Files.readAllBytes(real.toPath()), "UTF-8");
+            c.getSharedPreferences("hankki_week", 0).edit().putString("week", j).commit();
+            JSONArray s = WeekData.sections(c, "2026-12-30");
+            assertEquals(4, s.length());
+            for (int i = 0; i < 4; i++) for (int k = 0; k < s.getJSONArray(i).getJSONArray(1).length(); k++) {
+                String path = s.getJSONArray(i).getJSONArray(1).getJSONObject(k).getString("img");
+                java.io.File src = new java.io.File(System.getenv("HANKKI_PUBLIC"), "../dist/" + path);
+                assertTrue(path, src.exists());
+                java.nio.file.Files.copy(src.toPath(), WeekData.file(c, path).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            WidgetLook.forTest = new int[]{372, 760};
+            shoot(filled(9), 372, 760, "full3");
+            WidgetLook.forTest = null;
+        }
         WidgetStore.look(c, 9, 3, 100, 0);
         shoot(filled(9), 344, 300, "food-dark");
         WidgetStore.look(c, 9, 0, 100, 0);

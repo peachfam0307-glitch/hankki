@@ -38,8 +38,8 @@ public class ShoppingRows extends RemoteViewsService {
             cook = page == 2;
             if (cook) {
                 rows = new JSONArray();
-                week("이번 주 재료, ", WeekData.now(c, ShoppingWidget.today()));
-                week("지난주 재료, ", WeekData.before(c, ShoppingWidget.today()));
+                JSONArray all = WeekData.sections(c, ShoppingWidget.today());
+                for (int i = 0; i < all.length(); i++) week(all.optJSONArray(i).optString(0), all.optJSONArray(i).optJSONArray(1));
                 return;
             }
             if (money) { rows = WidgetStore.costs(c); return; }
@@ -51,10 +51,9 @@ public class ShoppingRows extends RemoteViewsService {
         }
 
         /** 제목 한 줄, 그 아래 두 개씩 */
-        private void week(String head, JSONObject w) {
-            JSONArray it = w == null ? null : w.optJSONArray("items");
+        private void week(String head, JSONArray it) {
             if (it == null || it.length() == 0) return;
-            rows.put(head + w.optString("title"));
+            rows.put(head);
             for (int i = 0; i < it.length(); i += 2) rows.put(new JSONArray().put(it.optJSONObject(i)).put(it.optJSONObject(i + 1)));
         }
 
