@@ -5158,6 +5158,11 @@ html, body { overscroll-behavior: none; }
 
 /* 📱 한끼 위젯 안내 — 옆으로 넘기는 다섯 장 (WidgetGuide · 창업자 2026-12-31) */
 .sheet.wg { max-width: 460px; margin: 0 auto; padding: 16px 16px calc(12px + var(--safe-bottom)); text-align: center; }
+.wg-band { display: flex; align-items: center; gap: 11px; width: 100%; margin: 2px 0 12px; padding: 9px 13px 9px 11px; border: 1.5px solid color-mix(in srgb, var(--brown) 32%, transparent); border-radius: 17px; background: var(--surface); color: var(--text); text-align: left; }
+.wg-band img { flex: none; height: 54px; width: auto; }
+.wg-band span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wg-band b { font-size: 16.5px; font-weight: 800; letter-spacing: -.4px; }
+.wg-band small { font-size: 15px; font-weight: 700; color: var(--brown); }
 .wg-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .wg-row::-webkit-scrollbar { display: none; }
 .wg-one { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
