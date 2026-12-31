@@ -22,6 +22,7 @@ const 길들 = {
   없음: '새 판으로 새로고침한 뒤 글문이 아예 없다',
   잠듦: '듣다가 폰이 껍데기를 재웠다',
   느림: '대답이 1.6초 걸린다',
+  더딤: '대답이 2.6초 걸린다',
 }
 async function 돌리기(길, 밀린것) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', userAgent: 갤 }); await c.addInitScript(SEED_COACH_SEEN)
@@ -41,7 +42,7 @@ async function 돌리기(길, 밀린것) {
   const 넘기다 = async () => { if (!w.이어짐) return false; if (!w.산) return 옛; return 넣다(JSON.stringify({ ops: w.ops })) }   // 옛 껍데기 = 끊긴 길에도 「넘겼다」
   const 앱열기 = () => p.evaluate((h) => { location.hash = h }, `#wshell=1&n=x${++번호}&w=1&wops=` + encodeURIComponent(JSON.stringify(w.ops)))
   await 부름잡기(c, async (u) => { w.부름++; const q = new URLSearchParams(u.split('#Intent')[0].split('?')[1]); 받다(JSON.parse(q.get('d'))); if (q.get('s') === '1' && w.ops.length && !(옛 && (await 넘기다()))) await 앱열기() })
-  await c.exposeFunction('__껍데기', async (글) => { if (길 === '벙어리' || !w.산) return; const o = JSON.parse(글); if (o.v) 받다(o); if (길 === '느림') await 쉼(1600); await 넣다('{"pong":1}'); if (o.ping && w.ops.length) await 넘기다() })
+  await c.exposeFunction('__껍데기', async (글) => { if (길 === '벙어리' || !w.산) return; const o = JSON.parse(글); if (o.v) 받다(o); if (길 === '느림' || 길 === '더딤') await 쉼(길 === '느림' ? 1600 : 2600); await 넣다('{"pong":1}'); if (o.ping && w.ops.length) await 넘기다() })
   const p = await c.newPage(); await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/#wshell=1&n=x${++번호}&w=1&go=money`); await p.waitForTimeout(1300)
   const 앱 = () => p.evaluate(() => { const f = JSON.parse(localStorage.getItem('hankki:v1')).foodBudget || {}; return (f.start || 1) + '/' + (Number.isInteger(f.wstart) ? f.wstart : 1) })
   const 정한다 = (ms, ws) => { w.ms = ms; w.ws = ws; w.ops = w.ops.filter((o) => o.t !== 'start'); w.ops.push({ k: 'k' + (++번호), t: 'start', ms, ws, ...(옛 ? {} : { at: Date.now() }) }); return 넘기다() }
@@ -58,7 +59,7 @@ async function 돌리기(길, 밀린것) {
   await 바꾼다(25, '일요일부터'); await p.waitForTimeout(4300)
   답.push(['앱→위젯', (await 앱()) === '25/0' && w.ms + '/' + w.ws === '25/0', `앱 ${await 앱()} · 위젯 ${w.ms}/${w.ws}`])
   // ② 위젯에서 정하고 앱으로 돌아와 한 번 누른다
-  await 정한다(13, 4); await 쉼(3200); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(길 === '느림' ? 2700 : 1300); await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(1500)
+  await 정한다(13, 4); await 쉼(3200); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(길 === '느림' || 길 === '더딤' ? 2700 : 1300); await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(1500)
   답.push(['위젯→앱', (await 앱()) === '13/4' && w.ms + '/' + w.ws === '13/4', `앱 ${await 앱()} · 위젯 ${w.ms}/${w.ws}`])
   // ③ 곧바로 다시 앱에서 — 나중에 정한 쪽이 이긴다
   await p.waitForTimeout(1500); await 바꾼다(1, '월요일부터'); await p.waitForTimeout(4300)
@@ -68,8 +69,8 @@ async function 돌리기(길, 밀린것) {
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }) }); await p.waitForTimeout(3000)
   답.push(['저장하고 바로 나감', w.ms + '/' + w.ws === '1/0', `앱 ${await 앱()} · 위젯 ${w.ms}/${w.ws}`]); await p.evaluate(() => { delete document.visibilityState }); await p.waitForTimeout(1500); await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(3600)
   // ④ 다 맞은 뒤에는 누를 때마다 껍데기를 부르지 않는다(화면이 깜빡인다)
-  const 앞 = w.부름; for (let i = 0; i < 3; i++) { await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(600) }
-  답.push(['조용함', w.부름 === 앞 && (길 !== '산길' || w.부름 === 0), `부름 ${w.부름}번`])
+  await p.waitForTimeout(3000); const 앞 = w.부름; for (let i = 0; i < 16; i++) { await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(600) }
+  답.push(['조용함', w.부름 === 앞 && (길 !== '산길' || w.부름 === 0), `부름 ${앞} → ${w.부름}번`])
   await c.close(); return 답
 }
 const 판 = []; for (const 길 of Object.keys(길들)) for (const 밀 of [false, true]) 판.push([길, 밀])
