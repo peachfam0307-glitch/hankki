@@ -29,9 +29,10 @@ class 조각막이 extends Component {
   }
 }
 
-export function 조각(불러오기) {
+// 기다림말 = null 이면 받는 동안 아무것도 안 그린다(화면이 아니라 «창»일 때)
+export function 조각(불러오기, 기다림말 = 기다림) {
   const L = lazy(() => 불러오기().then((m) => { try { sessionStorage.removeItem(새로고침표) } catch { /* noop */ } return m }))
   return function 조각화면(props) {
-    return <조각막이><Suspense fallback={기다림}><L {...props} /></Suspense></조각막이>
+    return <조각막이><Suspense fallback={기다림말}><L {...props} /></Suspense></조각막이>
   }
 }
