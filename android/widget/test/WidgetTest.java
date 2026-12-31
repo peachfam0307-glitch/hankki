@@ -138,6 +138,31 @@ public class WidgetTest {
         assertEquals("", bad.toString());
     }
 
+    /** 앱 안 「한끼 위젯」 안내 그림 = 진짜 위젯. 위젯 모양이 바뀌면 build/widget-guide-*.png 를 640x744 webp 로 줄여 hankki/src/assets/ui/widget 에 넣는다 */
+    @Test public void 앱_안내_그림() throws Exception {
+        String[] all = {"귤", "두부", "콩나물", "우유", "계란"};
+        WidgetLook.forTest = new int[]{344, 400};
+        for (int from = 0; from < 2; from++) {
+            StringBuilder b = new StringBuilder();
+            for (int i = from; i < 5; i++) b.append(i > from ? "," : "").append("{\"i\":\"" + i + "\",\"n\":\"" + all[i] + "\"}");
+            open("{\"v\":1,\"items\":[" + b + "]}");
+            WidgetStore.tab(c, 7, 0);
+            shoot(filled(7), 344, 400, from == 0 ? "guide-both" : "guide-buy");
+        }
+        int[] won = {18000, 9000, 32400, 27000}, ago = {0, 1, 3, 8};
+        String[] name = {"치킨", "김밥", "장보기", "짜장면"};
+        StringBuilder d = new StringBuilder(), k = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            String day = ShoppingWidget.day(-ago[i]);
+            d.append(i > 0 ? "," : "").append("\"" + day + "\":" + won[i]);
+            k.append(i > 0 ? "," : "").append("{\"i\":\"g" + i + "\",\"d\":\"" + day + "\",\"n\":\"" + name[i] + "\",\"w\":" + won[i] + "}");
+        }
+        open("{\"v\":1,\"items\":[],\"days\":{" + d + "},\"costs\":[" + k + "]}");
+        WidgetStore.tab(c, 7, 1);
+        shoot(filled(7), 344, 400, "guide-money");
+        WidgetLook.forTest = null;
+    }
+
     @Test public void 꾸미기_창이_화면보다_길면_밀린다() throws Exception {
         android.app.Activity a = Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get();
         View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
