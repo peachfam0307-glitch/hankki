@@ -204,7 +204,7 @@ struct MemoBoard: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Image(systemName: "pencil").font(.system(size: 13, weight: .semibold)).foregroundStyle(skin.off)   // 며칠부터 셀지 정하기
+            Image("pencil").resizable().scaledToFit().frame(width: 20, height: 20)   // 통통한 연필(창업자 2026-12-31) · 며칠부터 셀지 정하기
         } }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 13).padding(.vertical, 12)
@@ -294,7 +294,7 @@ struct MemoBoard: View {
                 } else {
                     Link(destination: go("money")) { Text(large ? "가계부 보기" : month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
                     Spacer(minLength: 0)
-                    if !large { Link(destination: go("span")) { Image(systemName: "pencil").font(.system(size: 15, weight: .semibold)).foregroundStyle(skin.main).frame(width: 34, height: footH) } }
+                    if !large { Link(destination: go("span")) { Image("pencil").resizable().scaledToFit().frame(width: 22, height: 22).frame(width: 34, height: footH) } }
                 }
             }
         }
