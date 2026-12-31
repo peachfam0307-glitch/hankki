@@ -98,7 +98,7 @@ await 장보기(p); { const 줄 = p.locator('.shop-row').filter({ hasText: '연�
 { 부름.length = 0; const 감 = 부름
 const 돌아옴 = async () => { await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(1200) }, 누름 = async () => { await p.locator('.shop-row').first().click({ position: { x: 3, y: 3 } }).catch(() => p.mouse.click(200, 90)); await p.waitForTimeout(700) }
 await p.evaluate(() => { const m = new MessageChannel(); window.__온 = []; window.__대답 = false; m.port1.onmessage = (e) => { window.__온.push(JSON.parse(e.data)); if (window.__대답) m.port1.postMessage('{"pong":1}') }; window.__문 = m.port1; window.postMessage('', '*', [m.port2]) }); await p.waitForTimeout(400)
-await 돌아옴(); await 누름(); 본다('대답할 줄 모르는 옛 껍데기(28)에서는 아무것도 안 한다', 감.length === 0)
+await 돌아옴(); await 누름(); 본다('처음부터 대답이 없는 길도 끊긴 것으로 알아챈다', 감.length === 1 && 감[0].startsWith('intent://list?s=1&d='), 감.length + '번'); 감.length = 0; await p.waitForTimeout(3100)
 await p.evaluate(() => { window.__대답 = true }); await 돌아옴(); await 누름(); 본다('대답이 오면 그대로 글문을 쓴다', 감.length === 0)
 await p.evaluate(() => { window.__대답 = false }); await 돌아옴(); 본다('끊겨도 누르기 전에는 가만히 있는다', 감.length === 0); await 누름(); 본다('끊겼으면 한 번 누를 때 위젯에 물어본다(s=1)', 감.length === 1 && 감[0].startsWith('intent://list?s=1&d='), 감.length + '번'); await 누름(); 본다('또 누른다고 자꾸 묻지 않는다', 감.length === 1)
 await p.getByLabel('살 재료 적기').fill('참나물'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); 본다('글을 적는 동안에는 안 끼어든다', 감.length === 1); await p.evaluate(() => document.activeElement.blur()); await 누름(); 본다('끊긴 채 앱에서 적은 것도 다음 누름에 위젯으로 간다', 감.length === 2 && decodeURIComponent(감[1]).includes('참나물'))

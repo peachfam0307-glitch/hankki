@@ -29,7 +29,8 @@ public class WidgetReceiveActivity extends Activity {
     /** 길이 끊긴 동안 위젯에서 한 일이 남아 있으면 앱에 다시 넘긴다 — 같은 창의 «# 뒤만» 바뀌어 쓰던 화면은 그대로다(창업자 2026-12-31 「부라타치즈없앻는데 그대로야」) */
     private void again() {
         if (WidgetStore.ops(this).length() == 0) return;
-        if (WidgetLink.alive()) { WidgetLink.send(this); return; }
+        // ⛔ 「이어져 있다」고 믿고 옛 길에 넣지 않는다 — s=1 은 앱이 «끊겼다»고 부른 것이다. 옛 길에 넣으면 말없이 사라졌다(2026-12-31 재현).
+        //    앱을 다시 부르면 같은 창에서 길도 새로 이어진다. 이미 받은 일이면 앱이 두 번 하지 않는다(widgetAck)
         startActivity(new Intent(this, LauncherActivity.class).setAction(Intent.ACTION_VIEW).setData(ShoppingWidget.address("")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
