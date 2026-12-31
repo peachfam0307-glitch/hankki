@@ -51,6 +51,7 @@ import SwiftUI
             try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
         }
         for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
+        try shot("E-L", tab: 0, large: true, empty: true); try shot("E-M", tab: 0, large: false, empty: true, width: 292); try shot("E-done", tab: 0, large: false, bought: [0, 1, 2, 3], width: 292)
         try shot("N-M", tab: 0, large: false, many: true, bought: [0], width: 292); try shot("N-L", tab: 0, large: true, many: true, bought: [0], width: 292); try shot("N-money", tab: 1, large: true, width: 292); try shot("N-M329", tab: 0, large: false, many: true, bought: [0], width: 329)
         try shot("B-some", tab: 0, large: true, bought: [1]); try shot("B-M-some", tab: 0, large: false, many: true, bought: [0]); try shot("B-M-page", tab: 0, large: false, many: true, bought: [0, 1, 2, 3]); try shot("B-L-page", tab: 0, large: true, many: true, bought: Set(0..<9))
         try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)

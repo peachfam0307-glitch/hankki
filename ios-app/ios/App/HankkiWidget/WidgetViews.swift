@@ -318,12 +318,11 @@ struct MemoBoard: View {
     private func shopFoot(_ word: Bool, _ count: Bool) -> some View {
         HStack(spacing: 8) {
             plus(word)
-            if e.box.items.contains(where: { !($0.d ?? false) }) {
-                Link(destination: go("mall")) {
-                    HStack(spacing: 4) { Image(systemName: "cart.fill").font(.system(size: 12, weight: .bold)); Text("사러가기").font(.system(size: 14, weight: .bold)) }
-                        .foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: footH - 2)
-                        .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
-                }
+            // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
+            Link(destination: go("mall")) {
+                HStack(spacing: 4) { Image(systemName: "cart.fill").font(.system(size: 12, weight: .bold)); Text("사러가기").font(.system(size: 14, weight: .bold)) }
+                    .foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: footH - 2)
+                    .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
             }
             // 연필 = 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다). 갤럭시와 같은 자리 (창업자 2026-12-31 「연필로 바꿔서 142 구워」)
             Link(destination: go("shop")) {
