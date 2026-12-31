@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { SEED_COACH_SEEN } from '../src/coach.js'
+import { 부름잡기 } from './_위젯부름.mjs'
 const DIST = join(new URL('..', import.meta.url).pathname, 'dist'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' }
 const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.startsWith('/hankki')) p = p.slice(7); if (p === '/' || !p) p = '/index.html'; let b, t = MIME[extname(p)] || 'application/octet-stream'; try { b = readFileSync(join(DIST, p)) } catch { b = readFileSync(join(DIST, 'index.html')); t = 'text/html' } s.writeHead(200, { 'content-type': t }); s.end(b) })
 await new Promise((r) => srv.listen(0, r)); const b = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined })
@@ -13,7 +14,7 @@ const 갤 = 'Mozilla/5.0 (Linux; Android 16; SM-S931N) AppleWebKit/537.36 (KHTML
 const 켠다 = async (꼬리) => {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', userAgent: 갤 }); await c.addInitScript(SEED_COACH_SEEN)
   await c.addInitScript(() => { for (const [k, v] of [['hankki:onboarded', '1'], ['hankki:news:off', '1'], ['hankki:nudge:cloudgate', '1'], ['hankki:push:consent', 'no']]) localStorage.setItem(k, v); const m = window.matchMedia.bind(window); window.matchMedia = (q) => /standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : m(q) })
-  const p = await c.newPage(), 주소 = []; const cdp = await c.newCDPSession(p); await cdp.send('Page.enable'); cdp.on('Page.frameRequestedNavigation', (e) => { if (e.url.startsWith('intent:')) 주소.push(decodeURIComponent(e.url)) })
+  const 주소 = []; await 부름잡기(c, (u) => 주소.push(decodeURIComponent(u))); const p = await c.newPage()
   await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/${꼬리}`); await p.waitForTimeout(1200)
   const 적기 = async (n) => { await p.locator('.nav-item').filter({ hasText: '장보기' }).first().click(); await p.getByLabel('살 재료 적기').fill(n); await p.keyboard.press('Enter'); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(500) }
   const 톡 = async () => { await p.locator('.h-section').first().click(); await p.waitForTimeout(700) }

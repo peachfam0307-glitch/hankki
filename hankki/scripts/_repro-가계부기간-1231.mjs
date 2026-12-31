@@ -1,0 +1,80 @@
+// 🧪 가계부 한눈에 셋(오늘·이번 주·이번 달) ＋ 「기간 정하기」 한 창 — 창업자 2026-12-31 「시안대로 만들어줘」
+//   쓰는 법: SMOKE_CHROMIUM=/opt/pw-browsers/chromium node scripts/_repro-가계부기간-1231.mjs [그림 폴더]
+import './_fresh.mjs'
+import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { extname, join } from 'node:path'
+import { SEED_COACH_SEEN } from '../src/coach.js'
+const OUT = process.argv[2], DIST = join(new URL('..', import.meta.url).pathname, 'dist')
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
+const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/hankki/, ''); if (p === '/' || !p) p = '/index.html'
+  let b, t = MIME[extname(p)] || 'application/octet-stream'; try { b = readFileSync(join(DIST, p)) } catch { b = readFileSync(join(DIST, 'index.html')); t = 'text/html' }
+  s.writeHead(200, { 'content-type': t }); s.end(b) })
+await new Promise((r) => srv.listen(0, r))
+let 통과 = 0, 실패 = 0; const 본다 = (이름, 참, 덧 = '') => { 참 ? 통과++ : 실패++; console.log(참 ? '  ✓' : '  ✗', 이름, 참 ? '' : 덧) }
+const b = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined }), 오류 = []
+const 열기 = async (씨, { 폭 = 390, 높이 = 844, 위젯 = false } = {}) => {
+  const c = await b.newContext({ viewport: { width: 폭, height: 높이 }, deviceScaleFactor: 2, locale: 'ko-KR', timezoneId: 'Asia/Seoul' })
+  await c.clock.setFixedTime(new Date('2026-12-31T12:00:00+09:00'))   // 해가 바뀌는 주·달이라 경계가 다 걸린다
+  await c.addInitScript(SEED_COACH_SEEN)
+  await c.addInitScript((w) => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1'); localStorage.setItem('hankki:nudge:cloudgate', '1'); localStorage.setItem('hankki:push:consent', 'no'); sessionStorage.setItem('hankki:shopView', 'cost'); if (w) sessionStorage.setItem('hankki:wshell', '1') } catch { /* */ } }, 위젯)
+  const p = await c.newPage(); p.on('pageerror', (e) => 오류.push(String(e)))
+  const 주소 = `http://127.0.0.1:${srv.address().port}/hankki/`
+  await p.goto(주소, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500)
+  if (씨) { await p.evaluate((x) => { const s = JSON.parse(localStorage.getItem('hankki:v1')); Object.assign(s, x); localStorage.setItem('hankki:v1', JSON.stringify(s)) }, 씨); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500) }
+  await p.locator('.nav-item').filter({ hasText: '냉장고' }).first().click(); await p.waitForTimeout(500)
+  return p
+}
+const 줄 = [['2026-12-31', 18000, '치킨'], ['2026-12-30', 9000, '김밥'], ['2026-12-28', 32400, ''], ['2026-12-14', 27000, '짜장면'], ['2026-12-05', 5000, '떡볶이']].map(([d, won, memo], i) => ({ id: 's' + i, k: memo ? 'out' : 'shop', won, memo, d }))
+const 칸 = (p) => p.locator('.fc-tiles button').allInnerTexts().then((a) => a.map((t) => t.split(/\s*\n\s*/).join('|')))
+const 예산 = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('hankki:v1')).foodBudget || {})
+const 찍 = (p, n) => OUT && p.screenshot({ path: join(OUT, `가계부기간-${n}.png`) })
+
+let p = await 열기({ foodCost: 줄 })
+let a = await 칸(p)
+본다('처음엔 1일 · 월요일부터 센다', a.join(' ') === '오늘|18,000원|12월 31일 이번 주|59,400원|12.28 ~ 1.3 이번 달|91,400원|12.1 ~ 12.31', a.join(' '))
+본다('처음 켜진 칸은 이번 주', (await p.locator('.fc-tiles .on').innerText()).startsWith('이번 주'))
+await 찍(p, '1-처음')
+await p.locator('.fc-set').click(); await p.waitForTimeout(400)
+본다('위젯이 없는 사람에게는 위젯 얘기를 안 한다', !(await p.locator('.fc-span').innerText()).includes('위젯'))
+본다('처음 열면 숫자 칸도 요일 일곱 개도 없다', await p.locator('.fc-span-num').count() === 0 && await p.locator('.fc-span-days').count() === 0)
+await 찍(p, '2-창처음')
+await p.getByText('날짜 정하기').click()
+본다('숫자를 안 적으면 저장이 잠긴다', await p.locator('.fc-save').isDisabled())
+for (const [v, 되나] of [['0', false], ['29', false], ['31', false], ['가12', true], ['28', true], ['1', true], ['12', true]]) { await p.getByLabel('매달 며칠부터').fill(v); 본다(`「${v}」 = ${되나 ? '된다' : '잠긴다'}`, await p.locator('.fc-save').isDisabled() !== 되나) }
+await p.getByText('요일 정하기').click(); await p.getByLabel('수요일', { exact: true }).click()
+const 결과 = await p.locator('.fc-span-res').allInnerTexts()
+본다('고르는 자리에서 기간이 보인다', 결과.join(' / ') === '12월 12일 ~ 1월 11일 / 12월 30일 수 ~ 1월 5일 화', 결과.join(' / '))
+await p.waitForTimeout(200); await 찍(p, '3-창바꿈')
+본다('저장 전에는 안 바뀐다', !(await 예산(p)).start)
+await p.locator('.fc-save').click(); await p.waitForTimeout(700)
+let f = await 예산(p); 본다('저장하면 달과 주가 같이 적힌다', f.start === 12 && f.wstart === 3, JSON.stringify(f))
+a = await 칸(p); 본다('세 칸이 바로 새 기간으로 센다', a.join(' ') === '오늘|18,000원|12월 31일 이번 주|27,000원|12.30 ~ 1.5 이번 달|86,400원|12.12 ~ 1.11', a.join(' '))
+본다('지금 기간이 한 줄로 적혀 있다', (await p.locator('.fc-set').innerText()).startsWith('매달 12일 · 매주 수요일부터'))
+await p.waitForTimeout(2600); await 찍(p, '4-바꾼뒤')
+await p.locator('.fc-set').click(); await p.waitForTimeout(300)
+본다('다시 열면 정한 값이 그대로 켜져 있다', await p.getByLabel('매달 며칠부터').inputValue() === '12' && await p.locator('.fc-span-days .on').innerText() === '수')
+await p.getByText('1일부터', { exact: true }).click(); await p.getByText('일요일부터').click(); await p.locator('.fc-save').click(); await p.waitForTimeout(500)
+f = await 예산(p); 본다('단추 하나로 1일 · 일요일', f.start === 1 && f.wstart === 0, JSON.stringify(f))
+await p.locator('.fc-tiles button').nth(0).click(); await p.waitForTimeout(200)
+본다('오늘을 누르면 오늘 것만', await p.locator('.fc-row').count() === 1 && await p.locator('.fc-bud-new').count() === 0)
+await 찍(p, '5-오늘')
+await p.locator('.fc-tiles button').nth(2).click(); 본다('이번 달을 누르면 달 예산을 정한다', (await p.locator('.fc-bud-new').innerText()) === '이번 달 예산 정하기')
+await p.getByText('다른 날짜 보기').click(); await p.locator('.fc-range input').nth(0).fill('2026-12-05'); await p.locator('.fc-range input').nth(1).fill('2026-12-14')
+본다('다른 날짜 보기 = 그 사이만', (await p.locator('.fc-v').innerText()).startsWith('32,000'))
+await 찍(p, '6-다른날짜'); await p.getByText('이번 주로 돌아가기').click()
+본다('이번 주로 돌아온다', (await p.locator('.fc-tiles .on').innerText()).startsWith('이번 주'))
+await p.context().close()
+
+p = await 열기({ foodCost: 줄.map((x) => ({ ...x, won: 9999999 })), foodBudget: { w: 200000, m: 400000, start: 12, wstart: 3 } }, { 폭: 320, 높이: 640, 위젯: true })
+const 넘침 = await p.evaluate(() => [...document.querySelectorAll('.fc-tiles button > *, .fc-set span')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + .5).map((e) => e.textContent))
+본다('제일 좁은 폰에서 큰돈도 칸을 안 넘는다', 넘침.length === 0, 넘침.join())
+await 찍(p, '7-좁은폰')
+await p.locator('.fc-set').click(); await p.waitForTimeout(400)
+본다('위젯이 있으면 똑같이 바뀐다고 말한다', (await p.locator('.fc-span').innerText()).includes('앱과 위젯이 똑같이 바뀌어요'))
+await p.locator('.fc-save').scrollIntoViewIfNeeded(); await p.waitForTimeout(200)
+본다('제일 좁은 폰에서도 저장이 눌린다', await p.evaluate(() => { const r = document.querySelector('.fc-save').getBoundingClientRect(); return r.bottom <= innerHeight && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.className.includes('fc-save') }))
+await 찍(p, '8-좁은창'); await p.context().close()
+본다('오류 0', 오류.length === 0, 오류.join())
+await b.close(); srv.close(); console.log(`통과 ${통과} · 실패 ${실패}`); process.exit(실패 ? 1 : 0)

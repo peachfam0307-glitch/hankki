@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { SEED_COACH_SEEN } from '../src/coach.js'
+import { 부름잡기 } from './_위젯부름.mjs'
 import { 위젯주소, 위젯글 } from '../src/widget.js'
 const OUT = process.argv[2], DIST = join(new URL('..', import.meta.url).pathname, 'dist')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
@@ -16,7 +17,7 @@ let 통과 = 0, 실패 = 0; const 본다 = (이름, 참, 덧 = '') => { 참 ? �
 const b = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined })
 const 갤 = 'Mozilla/5.0 (Linux; Android 16; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36'
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ko-KR', userAgent: 갤 })
-await c.addInitScript(SEED_COACH_SEEN)
+await c.addInitScript(SEED_COACH_SEEN); const 부름 = []; await 부름잡기(c, (u) => 부름.push(u))
 await c.addInitScript(() => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1'); localStorage.setItem('hankki:nudge:cloudgate', '1'); localStorage.setItem('hankki:push:consent', 'no') } catch {} })
 const 오류 = [], 열기 = async (꼬리0, 앱안 = true) => { const 꼬리 = 꼬리0.startsWith('?wshell') ? '#' + 꼬리0.slice(1) + '&n=' + Math.random() : 꼬리0; const p = await c.newPage(); if (앱안) await p.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = (q) => /standalone/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {} } : m(q) }); p.on('pageerror', (e) => 오류.push(String(e))); await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/${꼬리}`, { waitUntil: 'load' }); await p.waitForTimeout(2300); return p }
 const 상태 = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('hankki:v1') || '{}'); return { 장: s.shoppingList || [], 냉: (s.pantry || []).map((x) => x.name), 돈: s.foodCost || [], ack: s.widgetAck || [] } })
@@ -40,7 +41,7 @@ const 더 = [{ t: 'cost', i: 'c1', c: 'out', w: 20000, m: '치킨 두 마리', d
 p = await 열기('?wshell=1&go=money&wops=' + encodeURIComponent(JSON.stringify(더))); await p.waitForTimeout(700); s = await 상태(p)
 본다('쓴 돈 고치기 = 같은 줄이 바뀐다', s.돈.length === 1 && s.돈[0].won === 20000 && s.돈[0].d === '2026-12-29' && s.돈[0].memo === '치킨 두 마리')
 본다('위젯에서 지운 대파가 앱에서도 빠진다', !s.장.some((x) => x.name === '대파') && s.장.some((x) => x.name === '두부'))
-본다('쓴 돈 합계를 누르면 가계부가 열린다', (await p.locator('.fc-big').count()) === 1)
+본다('쓴 돈 합계를 누르면 가계부가 열린다', (await p.locator('.fc-top').count()) === 1)
 await p.close(); p = await 열기('?wshell=1&go=gather'); 본다('「요리 골라 담기」를 누르면 고르기가 바로 열린다', (await p.locator('.gather').count()) === 1)
 await p.close(); p = await 열기('?wshell=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(500); 본다('레시피를 누르면 그 레시피가 열린다', (await p.getByText('꼬막무침').count()) > 0 && (await p.getByText('장보기 담기').count()) > 0)
 // 저절로 맞추기 — 앱 껍데기처럼 문을 열어 준다
@@ -59,14 +60,14 @@ await p.getByLabel('살 재료 적기').fill('어묵'); await p.keyboard.press('
 본다('글문이 없을 때 앱에서만 바뀌면 단추가 보인다', (await 단추()) === 1)
 await p.getByText('한끼 위젯에 보내기').click(); await p.waitForTimeout(400); 본다('보내기를 누르면 보냈다고 말하고 단추가 사라진다', (await p.getByText('한끼 위젯에 보냈어요').count()) > 0 && (await 단추()) === 0)
 if (OUT) await p.screenshot({ path: OUT + '/위젯단추.png' })
-// 담는 순간 나가는 주소를 잡는다
-const cdp = await c.newCDPSession(p); await cdp.send('Page.enable'); const 나간 = []; cdp.on('Page.frameRequestedNavigation', (e) => 나간.push(e.url)); cdp.on('Page.frameScheduledNavigation', (e) => 나간.push(e.url))
+// 담는 순간 나가는 주소를 잡는다 — 켠 지 8초가 넘었으면 고르기를 여는 누름에 먼저 한 번 맞추므로 «담은 것이 든» 마지막 부름을 본다
+부름.length = 0
 await p.getByText('요리 골라서 재료 담기').click(); await p.waitForTimeout(400)
 await p.getByLabel('요리 찾기').fill('제육볶음'); await p.waitForTimeout(250); await p.locator('.gather-row').filter({ has: p.locator('b', { hasText: /^제육볶음$/ }) }).first().click(); await p.locator('.gather-foot .btn-primary').click(); await p.waitForTimeout(300)
 await p.locator('.gather-foot .btn-primary').click(); await p.waitForTimeout(500); 본다('담으면 메모에도 담겼다고 말한다', (await p.getByText(/한끼 위젯에 담았어요/).count()) > 0); if (OUT) await p.screenshot({ path: OUT + '/담은뒤.png' }); await p.waitForTimeout(800)
 본다('담고 나면 「보내기」 단추가 없다', (await 단추()) === 0)
 s = await 상태(p); 본다('담으면 장보기에 들어가고 판이 닫힌다', s.장.some((x) => x.name === '돼지고기 앞다리살') && (await p.locator('.gather').count()) === 0)
-const 주소 = 나간.find((u) => u.startsWith('intent:')); 본다('담는 순간 위젯으로 간다', !!주소, 나간.map((u) => u.slice(0, 40)).join(' , '))
+const 주소 = 부름.filter((u) => decodeURIComponent(u).includes('돼지고기 앞다리살')).at(-1); 본다('담는 순간 위젯으로 간다', !!주소, 부름.map((u) => u.slice(0, 40)).join(' , '))
 if (주소) { const d = JSON.parse(decodeURIComponent(주소.match(/[?&]d=([^#&]*)/)[1])); 본다('보낸 목록 = 앱의 목록', JSON.stringify(d.items.map((x) => x.i).sort()) === JSON.stringify(s.장.map((x) => x.id).sort())); 본다('받은 일의 번호도 같이 간다', ['k1', 'k2', 'k3'].every((k) => d.ack.includes(k))) }
 { const g = 위젯글({ foodCost: [{ id: 1, d: '2026-12-30', won: 5000, k: 'out' }, { id: 2, d: '2026-12-30', won: 700, k: 'shop' }, { id: 3, d: '2026-11-01', won: 30, k: 'out' }, { id: 4, d: '2026-08-01', won: 9, k: 'out' }], foodBudget: { w: 100, m: 0, start: 13, wstart: 0 } }, '2026-12-30')
 본다('날짜별 합계와 앱에서 정한 시작일·예산이 간다', JSON.stringify(g.days) === '{"2026-12-30":5700,"2026-11-01":30}' && g.ms === 13 && g.ws === 0 && g.bw === 100 && !g.me, JSON.stringify(g.days)) }
@@ -94,7 +95,7 @@ await p.evaluate(() => sessionStorage.setItem('이른문', '1')); await p.reload
 await 장보기(p); { const 줄 = p.locator('.shop-row').filter({ hasText: '연근' }); await 줄.locator('button').last().click(); await p.waitForTimeout(900) }
 본다('앱에서 지우면 위젯에서도 빠진다', !(await 상태(p)).장.some((x) => x.name === '연근') && await p.evaluate(() => !window.__온.at(-1).items.some((x) => x.n === '연근')))
 // 길이 끊긴 것을 알아챈다 — 껍데기가 대답(pong)하다가 재워진 폰
-{ const cdp2 = await c.newCDPSession(p); await cdp2.send('Page.enable'); const 감 = []; cdp2.on('Page.frameRequestedNavigation', (e) => 감.push(e.url))
+{ 부름.length = 0; const 감 = 부름
 const 돌아옴 = async () => { await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(1200) }, 누름 = async () => { await p.locator('.shop-row').first().click({ position: { x: 3, y: 3 } }).catch(() => p.mouse.click(200, 90)); await p.waitForTimeout(700) }
 await p.evaluate(() => { const m = new MessageChannel(); window.__온 = []; window.__대답 = false; m.port1.onmessage = (e) => { window.__온.push(JSON.parse(e.data)); if (window.__대답) m.port1.postMessage('{"pong":1}') }; window.__문 = m.port1; window.postMessage('', '*', [m.port2]) }); await p.waitForTimeout(400)
 await 돌아옴(); await 누름(); 본다('대답할 줄 모르는 옛 껍데기(28)에서는 아무것도 안 한다', 감.length === 0)
@@ -114,7 +115,7 @@ for (const [이름, 꼬리, 앱안] of [['인터넷 창에서 연 가짜 링크�
 p = await 열기('?wshell=1&go=recipe:basic-kkomak-muchim'); await p.waitForTimeout(400)
 const 또 = async (꼬리) => { await p.evaluate((h) => { location.hash = h }, `wshell=1&n=${Math.random()}&${꼬리}`); await p.waitForTimeout(1200) }
 await 또('go=money&wops=' + encodeURIComponent(JSON.stringify([{ k: 'k20', t: 'cost', i: 'c20', w: 7000, c: 'out', m: '김밥', d: '2026-12-30' }])))
-본다('켜 둔 채 가계부를 누르면 레시피가 닫히고 가계부가 열린다', (await p.locator('.fc-big').count()) === 1 && !(await p.evaluate(() => location.hash)))
+본다('켜 둔 채 가계부를 누르면 레시피가 닫히고 가계부가 열린다', (await p.locator('.fc-top').count()) === 1 && !(await p.evaluate(() => location.hash)))
 본다('켜 둔 채 적은 것도 들어온다', (await 상태(p)).돈.some((x) => x.id === 'c20'))
 await 또('go=gather'); 본다('켜 둔 채 「요리 담기」를 누르면 고르기가 열린다', (await p.locator('.gather').count()) === 1)
 await p.goBack(); await p.waitForTimeout(700); 본다('뒤로 가면 고르기만 닫힌다', (await p.locator('.gather').count()) === 0 && (await p.locator('.nav-item').count()) > 0)
