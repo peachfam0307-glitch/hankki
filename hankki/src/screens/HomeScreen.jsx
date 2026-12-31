@@ -23,6 +23,7 @@ import NewsPopup, { needsNewsPopup, markNewsSeen, isNewsUnread } from '../compon
 import LoginNudge, { needsLoginNudge, markLoginNudgeSeen } from '../components/LoginNudge'
 import WidgetGuide, { 위젯안내띄울까, 위젯안내봤다 } from '../components/WidgetGuide'
 import { 위젯에보내기 } from '../widget'
+import { 앱안인가 } from '../nativeAuth'
 import CoachMarks, { needsCoach } from '../components/CoachMarks'
 import ConfirmSheet from '../components/ConfirmSheet'
 
@@ -350,7 +351,7 @@ export default function HomeScreen() {
   )
   const closeLoginPop = () => { markLoginNudgeSeen(); setLoginPop(false) }
   // 📱 한끼 위젯 안내 — 한 번만 · 다른 안내가 뜨는 날은 다음에 (창업자 2026-12-31 「인스타 안하는 사람들은 모를 것 같아서」)
-  const [위젯판, set위젯판] = useState(() => !newsPop && !loginPop && !needsOnboarding() && !needsCoach(HOME_COACH_KEY) && 위젯안내띄울까())
+  const [위젯판, set위젯판] = useState(() => (!앱안인가() || 로그인해뒀나()) /* 아이폰은 로그인 문이 먼저 */ && !newsPop && !loginPop && !needsOnboarding() && !needsCoach(HOME_COACH_KEY) && 위젯안내띄울까())
   const 위젯판닫기 = () => { 위젯안내봤다(); set위젯판(false) }
 
   // 오늘의 추천 — 냉장고 재료로 만들 수 있는 요리 우선, 없으면 자주 해먹는/전체

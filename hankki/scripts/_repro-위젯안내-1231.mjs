@@ -22,7 +22,8 @@ const 연다 = async (ua, 꼬리, { 폭 = 390, 높이 = 844, 부품 = false, 로
   await c.addInitScript(({ 열쇠, 부품, 로그인 }) => { try {
     if (!localStorage.getItem('심음')) { localStorage.setItem('심음', '1'); 열쇠.forEach((k) => { if (로그인 || !/loginpop/.test(k)) localStorage.setItem(k, '1') }); localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1'); localStorage.setItem('hankki:nudge:cloudgate', '1'); localStorage.setItem('hankki:push:consent', 'no') } } catch {}
     const m = window.matchMedia.bind(window); window.matchMedia = (q) => /display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : m(q)
-    if (부품) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { HankkiWidget: { sync: async () => ({}), addListener() {}, read: async () => ({}) } } }
+    if (로그인) localStorage.setItem('hankki:cloud:on', '1')
+    if (부품) { const HankkiWidget = { sync: async () => ({ ok: true, ops: '[]' }), take: async () => ({ ops: '[]' }), addListener: () => ({ remove() {} }) }, 나머지 = new Proxy({}, { get: () => () => Promise.resolve({}) }); window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: new Proxy({ HankkiWidget }, { get: (t, k) => t[k] || 나머지 }) } }
   }, { 열쇠: Object.values(COACH).filter((k) => k !== COACH.widget), 부품, 로그인 })
   const p = await c.newPage(); p.on('pageerror', (e) => 오류.push(String(e)))
   await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/${꼬리}`, { waitUntil: 'load' }); await p.waitForTimeout(1800); return p }
@@ -54,10 +55,10 @@ await g.locator('.wg-go').click(); await g.waitForTimeout(500)
 본다('「바탕화면에 붙이기」 = 폰에게 붙여 달라고 한다', 간곳.some((u) => /^intent:.*pin=1/.test(u)), (간곳[0] || '').slice(0, 40)); 본다('누르면 닫힌다', !(await 있다(g)))
 await g.context().close()
 
-const [새, 옛, 작] = await Promise.all([연다(사과(18), '', { 부품: true }), 연다(사과(16), '', { 부품: true }), 연다(갤, 껍데기(0), { 폭: 360, 높이: 600 })])
+const [문, 새, 옛, 작] = await Promise.all([연다(사과(18), '', { 부품: true, 로그인: false }), 연다(사과(18), '', { 부품: true }), 연다(사과(16), '', { 부품: true }), 연다(갤, 껍데기(0), { 폭: 360, 높이: 600 })])
 // 아이폰 부품을 알아보는 코드(아이폰위젯)는 아이폰 갈래의 widget.js 에만 있다 — 없는 갈래에서는 재지 않는다
 const 아이폰갈래 = /아이폰위젯/.test(readFileSync(new URL('../src/widget.js', import.meta.url), 'utf8'))
-if (아이폰갈래) 본다('아이폰(17부터)에는 뜬다', await 있다(새)); else console.log('  – 아이폰 칸은 아이폰 갈래에서 잰다'); 본다('iOS 16 에는 안 뜬다', !(await 있다(옛)))
+if (아이폰갈래) 본다('아이폰(17부터)에는 뜬다', await 있다(새)); else console.log('  – 아이폰 칸은 아이폰 갈래에서 잰다'); 본다('iOS 16 에는 안 뜬다', !(await 있다(옛)) && (await 옛.locator('.nav-item').count()) > 0); 본다('로그인 전 아이폰은 로그인 문이 먼저', !(await 있다(문)) && (await 문.getByText('화면을 그리다').count()) === 0)
 if (await 있다(새)) { for (let i = 0; i < 4; i++) { await 새.locator('.wg-go').click(); await 새.waitForTimeout(600) } 본다('아이폰 마지막 장 = 편집 · 위젯 추가 · 알겠어요', /「편집」[\s\S]*「위젯 추가」/.test(await 새.locator('.wg-one').last().innerText()) && (await 새.locator('.wg-go').innerText()) === '알겠어요'); await 찍(새, '아이폰5'); await 새.locator('.wg-go').click(); await 새.waitForTimeout(300); 본다('「알겠어요」로 닫힌다', !(await 있다(새))) }
 본다('작은 폰(360×600)에서도 단추까지 다 보인다', await 작.evaluate(() => { const r = document.querySelector('.wg-no').getBoundingClientRect(); return r.bottom <= innerHeight + 1 })); await 찍(작, '작은폰')
 본다('화면 오류 0', 오류.length === 0, 오류.slice(0, 2).join(' | '))
