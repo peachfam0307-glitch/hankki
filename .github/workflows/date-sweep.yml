@@ -37,5 +37,7 @@ jobs:
         timeout-minutes: 10
         run: |
           timeout 300 npx playwright install --with-deps chromium || timeout 240 npx playwright install chromium
+      - name: 통계 서버 막기 (검사는 이용자가 아니다 · deploy-hankki.yml 과 같다)
+        run: for h in www.google-analytics.com google-analytics.com analytics.google.com region1.google-analytics.com www.googletagmanager.com; do echo "0.0.0.0 $h" | sudo tee -a /etc/hosts > /dev/null; done
       - name: 날짜 흔들기
         run: node scripts/날짜흔들기.mjs

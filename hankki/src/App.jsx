@@ -194,6 +194,7 @@ export default function App() {
     const 가기 = () => {
       const 곳 = 위젯이연곳()
       if (!곳) return
+      window.dispatchEvent(new CustomEvent('hankki:go', { detail: 곳 }))
       if (stackRef.current.length || modalLayers.current.length) popAll()   // 켜 둔 채 위젯을 또 눌렀으면 열린 화면부터 정리
       if (곳 === 'money' || 곳 === 'cost' || 곳 === 'span') {   // 아이폰 위젯 — cost = 「적기」(적는 판까지) · span = 합계의 연필(시작일 고르기까지)
         try { sessionStorage.setItem('hankki:shopView', 'cost'); if (곳 !== 'money') sessionStorage.setItem('hankki:costAdd', 곳) } catch { /* noop */ }
