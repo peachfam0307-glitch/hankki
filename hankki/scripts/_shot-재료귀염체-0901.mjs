@@ -34,6 +34,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceSc
 await ctx.addInitScript(SEED_COACH_SEEN)
 await ctx.addInitScript(() => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1') } catch {} })
 const p = await ctx.newPage()
+if (process.env.NOFONT) await ctx.route(/gaegu/, (r) => r.abort())   // 규칙 12 — 파일이 안 오면 정말 걸리나
 await p.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' })
 await p.waitForTimeout(2200)
 for (let i = 0; i < 3; i++) { if (!(await p.locator('.sheet-mask').count())) break; await p.keyboard.press('Escape'); await p.waitForTimeout(350) }
@@ -79,14 +80,13 @@ const 요리 = await p.evaluate(async () => {
     //      → 캡처를 열어 보고서야 알았다(절대원칙 21). 검사가 «무엇을 보는지»를 본 것이다(규칙 18 ⓘ).
     //   ✅ 대신 우리 저장소가 이미 재둔 사실을 쓴다 — **Pretendard 가 Gaegu 보다 14.7% 넓다**
     //      (`styles.css:2337` · `_probe-옛표왜틀렸나-0901`). 글씨체를 갈아끼워 폭이 «달라지면» 진짜 Gaegu 다.
-    폰트옴: (() => {
-      const 잰다 = () => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width }
-      const 지금 = 잰다()
-      const 원래 = e.style.fontFamily
-      e.style.fontFamily = 'Pretendard, sans-serif'
-      const 대조 = 잰다()
-      e.style.fontFamily = 원래
-      return Math.abs(지금 - 대조) > 2
+    //   ⛔ [2027-01-01] 폭으로 재던 것도 못 믿는다 — 배포 컴퓨터엔 Pretendard 가 늦게 와 «대신 글씨»와 견주는데,
+    //      첫 레시피가 「떡국떡 2인분」으로 바뀐 날 그 폭이 우연히 비슷해 멀쩡한 판을 막았다(run 52987005128).
+    //   ✅ 이제 = Gaegu 한글 파일의 상태가 «loaded» 인가(화면이 실제로 써야 받고, 못 받으면 error 다). 느린 컴퓨터를 위해 5초까지 기다린다.
+    폰트옴: await (async () => {
+      const 한글 = () => [...document.fonts].filter((f) => /^["]?Gaegu["]?$/.test(f.family)).at(-1)?.status
+      for (let i = 0; i < 25 && 한글() !== 'loaded'; i++) await new Promise((r) => setTimeout(r, 200))
+      return 한글() === 'loaded'
     })(),
     글: (e.innerText || '').trim().slice(0, 24),
     줄수: document.querySelectorAll('.cook-ing').length,
