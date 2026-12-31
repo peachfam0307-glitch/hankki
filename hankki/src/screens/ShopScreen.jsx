@@ -37,7 +37,7 @@ import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
 import { 위젯할일, 위젯에보내기, 고르기펼까 } from '../widget'
-import WidgetGuide, { 위젯안내되나, 위젯안내봤다 } from '../components/WidgetGuide'
+import WidgetGuide, { WidgetBanner, 위젯띠보일까, 위젯안내되나, 위젯안내봤다 } from '../components/WidgetGuide'
 import { 가게그림 } from '../mallPics'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
@@ -212,11 +212,12 @@ export default function ShopScreen({ mode = 'shop' }) {
             )}
           </div>
         </div>
+        {위젯띠보일까() && <WidgetBanner onOpen={() => set위젯판(true)} />}
         <ChecklistAdd 식비켬={식비켬} />
         {/* 📱 바탕화면 메모가 앱과 «다를 때만» 보인다 (2026-12-30 창업자 「이걸 눌러야 메모에 넣어지나 고민했었어」) */}
-        {위젯할일(store) && (
-          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { const 말 = 위젯할일(store) === '보내기'; 위젯에보내기(store, true); if (말) nav.showCart('한끼 위젯에 보냈어요', '장보기 리스트') }}>
-            {위젯할일(store) === '붙이기' ? '바탕화면에 한끼 위젯 붙이기' : '한끼 위젯에 보내기'}
+        {위젯할일(store) === '보내기' && (   // 아직 안 붙인 폰의 「붙이기」는 위쪽 띠 → 안내 마지막 장이 맡는다
+          <button className="btn-ghost press" style={{ width: '100%', marginBottom: 10, color: 'var(--brown)', fontWeight: 700 }} onClick={() => { 위젯에보내기(store, true); nav.showCart('한끼 위젯에 보냈어요', '장보기 리스트') }}>
+            한끼 위젯에 보내기
           </button>
         )}
         {/* 🧺 재료 모으기 (2026-12-30 · 열쇠 ?모으기=1) */}
@@ -367,7 +368,7 @@ export default function ShopScreen({ mode = 'shop' }) {
 
 
         {/* 📱 안내를 그냥 닫은 사람이 다시 보는 길 (WidgetGuide · 2026-12-31) */}
-        {위젯안내되나() && <button className="press" data-widget-guide="1" style={{ display: 'block', margin: '14px auto 0', padding: '10px 16px', border: 'none', background: 'none', color: 'var(--brown)', fontSize: 16, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={() => set위젯판(true)}>한끼 위젯 알아보기</button>}
+        {위젯안내되나() && !위젯띠보일까() && <button className="press" data-widget-guide="1" style={{ display: 'block', margin: '14px auto 0', padding: '10px 16px', border: 'none', background: 'none', color: 'var(--brown)', fontSize: 16, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={() => set위젯판(true)}>한끼 위젯 알아보기</button>}
         {위젯판 && <WidgetGuide onClose={(영영) => { 위젯안내봤다(영영); set위젯판(false) }} onPin={() => { 위젯에보내기(store, true); 위젯안내봤다(true); set위젯판(false) }} />}
 
         {shopForm && <ShopEdit shop={shopForm} onClose={() => setShopForm(null)} />}

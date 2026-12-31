@@ -36,6 +36,9 @@ public class WidgetSpanActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int a, int c, int d) { }
             @Override public void afterTextChanged(Editable s) { show(); }
         });
+        // 키보드가 뜨면 창이 줄어든다 → 숫자와 기간이 보이는 자리로
+        num.setOnFocusChangeListener((v, yes) -> show());
+        findViewById(R.id.p_scroll).addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { if (num.hasFocus() && bt - t != ob - ot) v.post(this::reveal); });
         tap(R.id.p_m1, () -> ownDay = false);
         tap(R.id.p_md, () -> ownDay = true);
         tap(R.id.p_mon, () -> { ownWeek = false; week = 1; });
@@ -52,6 +55,11 @@ public class WidgetSpanActivity extends Activity {
         show();
     }
 
+    private void reveal() {
+        View r = findViewById(R.id.p_range);
+        r.requestRectangleOnScreen(new android.graphics.Rect(0, 0, r.getWidth(), r.getHeight() + Math.round(14 * getResources().getDisplayMetrics().density)), true);
+    }
+
     private void tap(int id, Runnable go) { findViewById(id).setOnClickListener(v -> { go.run(); show(); }); }
     private boolean good() { return day >= 1 && day <= 28; }   // 29 · 30 · 31 은 2월에 없다
 
@@ -65,7 +73,8 @@ public class WidgetSpanActivity extends Activity {
         on(R.id.p_sun, !ownWeek && week == 0);
         on(R.id.p_wd, ownWeek);
         for (int i = 0; i < 7; i++) on(WEEK[i], i == week);
-        for (int id : new int[]{R.id.p_numrow, R.id.p_tip}) findViewById(id).setVisibility(ownDay ? View.VISIBLE : View.GONE);
+        findViewById(R.id.p_numrow).setVisibility(ownDay ? View.VISIBLE : View.GONE);
+        findViewById(R.id.p_tip).setVisibility(ownDay && !findViewById(R.id.p_num).hasFocus() ? View.VISIBLE : View.GONE);
         findViewById(R.id.p_days).setVisibility(ownWeek ? View.VISIBLE : View.GONE);
         ((TextView) findViewById(R.id.p_range)).setText(good() ? md(m) + " ~ " + md(ShoppingWidget.last(m, 0)) : typed.isEmpty() ? "며칠부터 셀지 숫자를 적어 주세요" : "1부터 28까지 적을 수 있어요");
         ((TextView) findViewById(R.id.p_wrange)).setText(md(w) + " " + ShoppingWidget.DAYS[week] + " ~ " + md(ShoppingWidget.last(w, 2)) + " " + ShoppingWidget.DAYS[(week + 6) % 7]);

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import Portal from './Portal'
+import Icon from './Icon'
 import { useModalBack } from '../useBackHandler'
 import { 앱안인가 } from '../nativeAuth'
 import { todayKST } from '../today'
@@ -36,6 +37,16 @@ export const 위젯안내띄울까 = () => {
 }
 /** 📮 창업자 2026-12-31 「팝업은 아래 더이상 보지않기 누르면 없어지게할까」 — 영영 = '1' · 그냥 닫기 = 오늘 날짜만 적어 다른 날 다시 뜬다(하루 한 번) */
 export const 위젯안내봤다 = (영영) => { try { if (영영 || localStorage.getItem(KEY) !== '1') localStorage.setItem(KEY, 영영 ? '1' : todayKST()) } catch { /* 저장 못 해도 화면은 돈다 */ } }
+
+/** 장보기 위쪽 띠 — 아직 안 붙인 사람에게만. 아이폰은 붙였는지 알 길이 없어 안내를 끝까지 볼 때까지 (창업자 2026-12-31 「글씨가 작고 아래있어서 잘 못찾을 듯해」) */
+export const 위젯띠보일까 = () => { try { return 위젯안내되나() && (앱안인가() ? localStorage.getItem(KEY) !== '1' : 위젯수() === '0') } catch { return false } }
+export const WidgetBanner = ({ onOpen }) => (
+  <button type="button" className="press wg-band" data-widget-guide="1" onClick={onOpen}>
+    <img src={peng} alt="" draggable={false} />
+    <span><b>장보기, 바탕화면에서 바로 적어요</b><small>한끼 위젯 알아보기</small></span>
+    <Icon name="chevron-right" size={20} color="var(--brown)" />
+  </button>
+)
 
 const 소개 = [
   [buy, gom, 122, '한끼 위젯이 생겼어요', '장보기, 가계부, 레시피를 바탕화면에서'],

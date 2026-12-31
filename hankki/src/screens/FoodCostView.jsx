@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useStore } from '../store'
 import { 식비열림, 식비적음, 식비예산정함, 식비가게열림 } from '../stats'
 import { todayKST } from '../today'
@@ -561,6 +561,10 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
     if (날 !== 달 || 요일 !== 주) nav.showToast('가계부 기간을 바꿨어요')
     닫기()
   }
+  // ⌨️ 키보드가 뜨면 창이 한 뼘만 남는다(창업자 2026-12-31 「가리는데 스크롤하면돼」) → 숫자를 누르면 통째로 고르고, 키보드가 다 올라온 뒤 숫자와 기간을 보이는 자리로. 「저장」은 늘 맨 아래에 붙어 있다
+  const 결과칸 = useRef(null), 시계들 = useRef([])
+  const 보이게 = (e) => { e.target.select(); 시계들.current = [150, 400, 800].map((t) => setTimeout(() => 결과칸.current?.scrollIntoView({ block: 'end' }), t)) }
+  useEffect(() => () => 시계들.current.forEach(clearTimeout), [])
   const 알 = (켜짐, 이름, 누름) => <button type="button" className={`press ${켜짐 ? 'on' : ''}`} aria-pressed={켜짐} onClick={누름}>{이름}</button>
   return (
     <Portal>
@@ -577,13 +581,13 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
             {달직접 && (
               <>
                 <label className="fc-span-num">매달
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label="매달 며칠부터" value={글}
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" aria-label="매달 며칠부터" value={글} onFocus={보이게}
                     onChange={(e) => set글(e.target.value.replace(/\D/g, '').slice(0, 2))} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }} />
                   일부터</label>
                 <small>월급날에 맞춰도 좋아요</small>
               </>
             )}
-            <b className="fc-span-res">{되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
+            <b className="fc-span-res" ref={결과칸}>{되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
           </section>
           <section>
             <h3>「이번 주」는 언제부터 셀까요?</h3>
@@ -599,7 +603,7 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
             )}
             <b className="fc-span-res">{달일(주첫)} {요일글[요일]} ~ {달일(며칠뒤(주첫, 6))} {요일글[(요일 + 6) % 7]}</b>
           </section>
-          <button className="press fc-save" disabled={!되나} onClick={저장}>저장</button>
+          <div className="fc-span-foot"><button className="press fc-save" disabled={!되나} onClick={저장}>저장</button></div>
         </div>
       </div>
     </Portal>

@@ -105,7 +105,7 @@ await p.getByLabel('살 재료 적기').fill('참나물'); await p.keyboard.pres
 await p.evaluate(() => { const m = new MessageChannel(); m.port1.onmessage = () => m.port1.postMessage('{"pong":1}'); window.postMessage('', '*', [m.port2]) }); await p.waitForTimeout(500); await 돌아옴(); await 누름(); 본다('다시 이어지면 글문으로 돌아간다', 감.length === 2) }
 { const 담 = p.getByRole('button', { name: '담기', exact: true }).first(); await 담.scrollIntoViewIfNeeded(); await 담.click(); await p.waitForTimeout(400); if (OUT) await p.screenshot({ path: OUT + '/장바구니담기.png' })
 본다('주부의 장바구니에서 담아도 아래에 크게 알린다', await p.evaluate(() => { const r = document.querySelector('.cart-pop')?.getBoundingClientRect(), n = document.querySelector('.bottom-nav')?.getBoundingClientRect(); return !!r && r.height > 70 && r.top > innerHeight / 2 && r.bottom <= n.top })); await p.waitForTimeout(2900); 본다('저절로 사라진다', (await p.locator('.cart-pop').count()) === 0) }
-await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 한끼 위젯 붙이기')) === 1 && (await 단추()) === 0)
+await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 위쪽에 위젯 띠', (await p.locator('.wg-band').count()) === 1 && (await 단추()) === 0 && await p.evaluate(() => document.querySelector('.wg-band').getBoundingClientRect().bottom < document.querySelector('[aria-label="살 재료 적기"]').getBoundingClientRect().top))
 await p.close(); p = await 열기('?wshell=1&wops=%7Bbroken'); 본다('깨진 소식에도 앱이 켜진다', (await p.locator('.nav-item').count()) > 0)
 await p.close()
 // 🔒 밖에서 만든 링크로는 아무것도 못 넣는다(2026-12-30 검토)
