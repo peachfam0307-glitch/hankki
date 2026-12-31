@@ -72,6 +72,14 @@ public class WidgetTest {
         assertEquals(View.GONE, ShoppingWidget.views(c, 7).apply(c, new FrameLayout(c)).findViewById(R.id.w_sums).getVisibility());
     }
 
+    @Test public void 수정하기에서_산_것은_줄이_그어진다() {
+        open("{\"v\":1,\"items\":[{\"i\":\"a\",\"n\":\"대파\"},{\"i\":\"b\",\"n\":\"두부\",\"d\":true}]}");
+        androidx.recyclerview.widget.RecyclerView l = Robolectric.buildActivity(WidgetEditActivity.class).setup().get().findViewById(R.id.e_list);
+        l.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY));
+        l.layout(0, 0, 1000, 1000);
+        for (int i = 0; i < 2; i++) assertEquals(i == 1, (((android.widget.TextView) l.getChildAt(i).findViewById(R.id.er_name)).getPaintFlags() & android.graphics.Paint.STRIKE_THRU_TEXT_FLAG) != 0);
+    }
+
     @Test public void 달과_주의_첫날이_앱과_같다() {
         assertEquals("2026-12-13", ShoppingWidget.monthFrom("2026-12-30", 13));
         assertEquals("2026-12-13", ShoppingWidget.monthFrom("2027-01-12", 13));

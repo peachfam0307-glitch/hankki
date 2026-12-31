@@ -116,6 +116,7 @@ public class WidgetEditActivity extends Activity {
             TextView name = h.itemView.findViewById(R.id.er_name);
             name.setText(x.optString("n"));
             name.setTextColor(getColor(x.optBoolean("d") ? R.color.w_off : R.color.w_text));
+            name.setPaintFlags(android.graphics.Paint.ANTI_ALIAS_FLAG | (x.optBoolean("d") ? android.graphics.Paint.STRIKE_THRU_TEXT_FLAG : 0));   // 산 것은 줄까지(창업자 2026-12-31 「색만 연하자나. 줄을 그어주면 좋겠어」)
             boolean on = picked.contains(x.optString("i"));
             ((android.widget.ImageView) h.itemView.findViewById(R.id.er_x)).setImageResource(on ? R.drawable.w_pick_on : R.drawable.w_pick_off);
             h.itemView.setSelected(on);
