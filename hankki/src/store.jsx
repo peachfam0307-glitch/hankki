@@ -1235,7 +1235,8 @@ function reducer(state, action) {
           s = reducer(s, 있던 ? { type: 'editFoodCost', id: 있던.id, patch: 줄 } : { type: 'addFoodCost', entry: { ...줄, id: String(op.i || newId()) } })
         } else if (op.t === 'start') {   // 위젯에서 정한 달 시작일 · 주 시작 요일(27판부터)
           const ms = Number(op.ms), ws = Number(op.ws)
-          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws) } }
+          // 늦게 온 옛 것이 앱에서 «나중에» 정한 날짜를 덮지 않게 — at = 정한 시각(32판부터)
+          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6 && !(op.at && s.foodBudget?.at > op.at)) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws), at: Number(op.at) || Date.now() } }
         } else if (op.t === 'costdel') {
           const 줄 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
           s = reducer(s, { type: 'removeFoodCost', id: 줄 ? 줄.id : op.i })
@@ -1377,14 +1378,14 @@ function reducer(state, action) {
     case 'setFoodMonthStart': {
       const n = Math.floor(Number(action.day) || 1)
       if (n < 1 || n > 28) return state
-      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), start: n } }
+      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), start: n, at: Date.now() } }
     }
     // 📅 주 «시작 요일» — 창업자 2026-09-20 *"주도 달력에서 날짜 고를수있어??"* → 토요일 장 보는 집은 토~금
     //   값 = getUTCDay 와 같은 숫자(0=일 · 1=월 … 6=토) · 기본 1(월요일 · 2026-08-03 창업자 확정 그대로)
     case 'setFoodWeekStart': {
       const n = Math.floor(Number(action.day))
       if (!(n >= 0 && n <= 6)) return state
-      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), wstart: n } }
+      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), wstart: n, at: Date.now() } }
     }
     case 'usedCostShop': {
       // ⭐ 누를 때마다 시각을 적어 둔다 — 화면은 이 값으로 «최근 쓴 순»으로 줄을 세운다(손으로 끌어 옮길 필요가 없다)

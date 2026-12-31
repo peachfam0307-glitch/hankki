@@ -67,7 +67,7 @@ export function 위젯글(s = {}, 오늘 = todayKST()) {
     m: 달,
     w: 돈.filter((e) => String(e.d).startsWith(달)).reduce((a, e) => a + (Number(e.won) || 0), 0),
     // 날짜별 합계(두 달 남짓) — 위젯이 오늘 · 이번 주 · 이번 달을 여기서 더한다(26판부터). ms·ws = 앱에서 정한 달 시작일 · 주 시작 요일, bw·bm = 예산
-    days: 날합(돈, 오늘), ms: Number(s.foodBudget?.start) || 1, ws: Number.isInteger(s.foodBudget?.wstart) ? s.foodBudget.wstart : 1, bw: s.foodBudget?.w || 0, bm: s.foodBudget?.m || 0,
+    days: 날합(돈, 오늘), ms: Number(s.foodBudget?.start) || 1, ws: Number.isInteger(s.foodBudget?.wstart) ? s.foodBudget.wstart : 1, bw: s.foodBudget?.w || 0, bm: s.foodBudget?.m || 0, sa: s.foodBudget?.at || 0,
     ...(창업자폰() ? { me: 1 } : {}),   // 이 폰에서는 위젯의 쿠팡도 보통 주소로(utils.js 파트너스문과 같은 까닭)
     ack: (s.widgetAck || []).slice(-200),
   }
@@ -92,16 +92,16 @@ const 넘기기 = () => {
 }
 // 끊긴 채 앱에서 «바꾸면» 다음 누름을 기다리지 않는다 — 저장하고 바로 바탕화면으로 나가면 위젯이 옛것이었다(창업자 2026-12-31 「3번은 위젯->앱 앱->위젯 다 안돼」).
 //   크롬은 누른 뒤 5초쯤까지 다른 앱을 부르게 해 준다(userActivation) → 그 안에 한 번. 여러 개를 이어 바꿔도 3초에 한 번만.
-const 곧넘기기 = () => { clearTimeout(곧); 곧 = setTimeout(() => { if (navigator.userActivation?.isActive) 넘기기() }, Math.max(700, 3000 - (Date.now() - 넘긴때))) }
+const 곧넘기기 = () => { clearTimeout(곧); 곧 = setTimeout(() => { if (navigator.userActivation?.isActive) 넘기기() }, Math.max(120, 3000 - (Date.now() - 넘긴때))) }
 const 문없나 = () => { try { return !문 && Date.now() - 켠때 > 8000 && sessionStorage.getItem(칸) === '1' && sessionStorage.getItem(칸 + ':w') !== '0' } catch { return false } }
 // 늦게라도 대답이 왔다 = 길은 살아 있다. 그 사이 바뀐 것이 있으면 이 길로 다시 보낸다
-let 넣은글 = ''
+let 넣은글 = '', 들은때 = 0
 const 늦은대답 = () => { 끊김 = false; 밀림 = false; if (문 && 마지막 && JSON.stringify(위젯글(마지막)) !== 넣은글) 저절로보내기(마지막) }
 const 미룬일 = []   // 앱이 다 켜지기 전에 온 위젯의 일
 if (typeof window !== 'undefined') {
   const 문열기 = (p) => {
     문 = p; 끊김 = false; 밀림 = false
-    p.onmessage = (m) => { clearTimeout(시계); if (끊김 || 밀림) 늦은대답(); try { const o = JSON.parse(m.data); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
+    p.onmessage = (m) => { 들은때 = Date.now(); clearTimeout(시계); if (끊김 || 밀림) 늦은대답(); try { const o = JSON.parse(m.data); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
     if (마지막) 저절로보내기(마지막)
   }
   // ⛔⛔ 크롬은 문을 건네는 첫 글을 «빈 글»로 보낸다(PostMessageHandler.java 227줄 `new MessagePayload("")` · 2026-12-31 열람).
@@ -114,7 +114,9 @@ if (typeof window !== 'undefined') {
   // 앱으로 돌아왔다 → 길이 살아 있나 물어본다
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || Date.now() - 넘긴때 < 3000) return /* 방금 주소로 맞추느라 나갔다 온 것 */; if (문없나()) { 밀림 = true; return } if (!문) return; try { 문.postMessage('{"ping":1}'); 대답기다림() } catch { /* 닫힌 문 */ } })
   // 끊겨 있으면 화면을 한 번 누를 때 맞춘다(크롬은 누른 순간에만 다른 앱을 부르게 해 준다). 글을 적는 중이거나 그 누름으로 화면을 떠났으면 다음 누름에
-  document.addEventListener('click', () => { if (밀림) setTimeout(넘기기, 350) }, true)
+  //   600 = 방금 누름으로 «바뀐 것»(0.4초 뒤에 온다)이 먼저 실려 가게
+  // 길이 살아 있나를 누를 때 «미리» 물어 둔다 — 저장한 뒤에야 끊긴 줄 알면 바탕화면으로 나가는 사람보다 늦다
+  document.addEventListener('click', () => { if (밀림) setTimeout(넘기기, 600); else if (문 && !끊김 && Date.now() - 들은때 > 5000) { 들은때 = Date.now(); try { 문.postMessage('{"ping":1}'); 대답기다림() } catch { /* 닫힌 문 */ } } }, true)
   setTimeout(() => { if (문없나() && 마지막) 밀림 = true }, 8200)
   if (window.__hkPort && 위젯있나()) 문열기(window.__hkPort)   // 이 파일보다 먼저 온 문(index.html 이 받아 둔 것)
 }

@@ -32,9 +32,9 @@ async function 돌리기(길, 밀린것) {
   // ── 껍데기(위젯)
   const w = { ms: 1, ws: 1, ops: [], 앱것: null, 이어짐: false, 산: true, 부름: 0 }
   const 받다 = (d) => {
-    const 말 = d.ms + '/' + d.ws, 앱새것 = !옛 && w.앱것 !== null && w.앱것 !== 말; w.앱것 = 말
+    w.앱것 = d.ms + '/' + d.ws
     w.ms = d.ms; w.ws = d.ws; w.ops = w.ops.filter((o) => !(d.ack || []).includes(o.k))
-    if (앱새것) w.ops = w.ops.filter((o) => o.t !== 'start')
+    if (!옛) w.ops = w.ops.filter((o) => !(o.t === 'start' && o.at < (d.sa || 0)))
     for (const o of w.ops) if (o.t === 'start') { w.ms = o.ms; w.ws = o.ws }
   }
   const 넣다 = async (글) => { if (길 === '없음') return false; await p.evaluate((g) => window.__글문?.postMessage(g), 글).catch(() => {}); return true }
@@ -44,7 +44,7 @@ async function 돌리기(길, 밀린것) {
   await c.exposeFunction('__껍데기', async (글) => { if (길 === '벙어리' || !w.산) return; const o = JSON.parse(글); if (o.v) 받다(o); if (길 === '느림') await 쉼(1600); await 넣다('{"pong":1}'); if (o.ping && w.ops.length) await 넘기다() })
   const p = await c.newPage(); await p.goto(`http://127.0.0.1:${srv.address().port}/hankki/#wshell=1&n=x${++번호}&w=1&go=money`); await p.waitForTimeout(1300)
   const 앱 = () => p.evaluate(() => { const f = JSON.parse(localStorage.getItem('hankki:v1')).foodBudget || {}; return (f.start || 1) + '/' + (Number.isInteger(f.wstart) ? f.wstart : 1) })
-  const 정한다 = (ms, ws) => { w.ms = ms; w.ws = ws; w.ops = w.ops.filter((o) => o.t !== 'start'); w.ops.push({ k: 'k' + (++번호), t: 'start', ms, ws }); return 넘기다() }
+  const 정한다 = (ms, ws) => { w.ms = ms; w.ws = ws; w.ops = w.ops.filter((o) => o.t !== 'start'); w.ops.push({ k: 'k' + (++번호), t: 'start', ms, ws, ...(옛 ? {} : { at: Date.now() }) }); return 넘기다() }
   // 가계부 첫 화면에 「바꾸기」가 나오게 한 줄 적는다
   if (!(await p.locator('.fc-set').count())) { await p.getByText('외식·배달 적기').first().click(); await p.locator('.fc-key', { hasText: /^9$/ }).first().click(); await p.locator('.fc-key', { hasText: /^000$/ }).first().click(); await p.locator('.fc-save').first().click(); await p.waitForTimeout(500) }
   if (길 !== '없음') { await p.evaluate(() => { const m = new MessageChannel(); window.__글문 = m.port1; m.port1.onmessage = (e) => window.__껍데기(e.data); m.port1.postMessage('hankki-widget'); window.dispatchEvent(new MessageEvent('message', { data: '', ports: [m.port2] })) }); w.이어짐 = true }
@@ -63,6 +63,10 @@ async function 돌리기(길, 밀린것) {
   // ③ 곧바로 다시 앱에서 — 나중에 정한 쪽이 이긴다
   await p.waitForTimeout(1500); await 바꾼다(1, '월요일부터'); await p.waitForTimeout(4300)
   답.push(['다시 앱→위젯', (await 앱()) === '1/1' && w.ms + '/' + w.ws === '1/1', `앱 ${await 앱()} · 위젯 ${w.ms}/${w.ws}`])
+  // ⑤ 저장하고 1.2초 만에 바탕화면으로 나간다(가려진 앱은 껍데기를 못 부른다)
+  await p.waitForTimeout(5200); await p.locator('.fc-set').click(); await p.waitForTimeout(1500); await p.locator('.fc-span section').first().locator('.fc-span-pick button').nth(0).click(); await p.getByText('일요일부터').click(); await p.locator('.fc-save').click(); await p.waitForTimeout(1200)
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }) }); await p.waitForTimeout(3000)
+  답.push(['저장하고 바로 나감', w.ms + '/' + w.ws === '1/0', `앱 ${await 앱()} · 위젯 ${w.ms}/${w.ws}`]); await p.evaluate(() => { delete document.visibilityState }); await p.waitForTimeout(1500); await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(3600)
   // ④ 다 맞은 뒤에는 누를 때마다 껍데기를 부르지 않는다(화면이 깜빡인다)
   const 앞 = w.부름; for (let i = 0; i < 3; i++) { await p.locator('.h-section, .fc-tiles').first().click({ position: { x: 4, y: 4 } }); await p.waitForTimeout(600) }
   답.push(['조용함', w.부름 === 앞 && (길 !== '산길' || w.부름 === 0), `부름 ${w.부름}번`])

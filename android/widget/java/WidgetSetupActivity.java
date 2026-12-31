@@ -32,7 +32,7 @@ public class WidgetSetupActivity extends Activity {
         ((TextView) findViewById(R.id.s_link)).setText(WidgetStore.linkText(this));
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
         LinearLayout box = findViewById(R.id.s_papers), row = null;
-        int[] order = {WidgetLook.GRID, WidgetLook.WHITE, 5, 6, 7, 8, WidgetLook.KRAFT, WidgetLook.DARK, WidgetLook.THEME};
+        int[] order = {WidgetLook.GRID, WidgetLook.WHITE, 5, 6, 7, 8, WidgetLook.KRAFT, WidgetLook.DARK, WidgetLook.THEME, WidgetLook.SNOW};
         for (int i = 0; i < papers.length; i++) {
             if (i % 5 == 0) { row = new LinearLayout(this); box.addView(row, new LinearLayout.LayoutParams(-1, -2)); }
             final int k = order[i];

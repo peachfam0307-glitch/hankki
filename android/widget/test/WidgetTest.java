@@ -81,13 +81,14 @@ public class WidgetTest {
     }
 
     @Test public void 나중에_앱에서_정한_날짜가_이긴다() throws Exception {
-        String f = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":%d,\"ws\":%d,\"ack\":[]}";
-        open(String.format(f, 1, 1));
+        String f = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":%d,\"ws\":%d,\"sa\":%d,\"ack\":[]}";
+        long now = System.currentTimeMillis();
+        open(String.format(f, 1, 1, 0));
         assertTrue(WidgetStore.start(c, 13, 0));
-        open(String.format(f, 1, 1));   // 앱이 아직 모른다 → 위젯에서 정한 것이 남는다
+        open(String.format(f, 1, 1, now - 5000));   // 앱이 아직 모른다 → 위젯에서 정한 것이 남는다
         assertEquals(13, WidgetStore.monthStart(c));
         assertEquals(1, WidgetStore.ops(c).length());
-        open(String.format(f, 25, 1));   // 그 뒤에 앱에서 새로 정했다 → 앱 것
+        open(String.format(f, 25, 1, now + 5000));   // 그 뒤에 앱에서 새로 정했다 → 앱 것
         assertEquals(25, WidgetStore.monthStart(c));
         assertEquals(1, WidgetStore.weekStart(c));
         assertEquals(0, WidgetStore.ops(c).length());
