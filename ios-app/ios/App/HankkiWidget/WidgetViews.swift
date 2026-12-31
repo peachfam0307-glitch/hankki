@@ -191,24 +191,32 @@ struct MemoBoard: View {
         }
     }
 
-    /// 큰 크기 = 오늘 · 이번 주 · 이번 달을 한 줄에. 중간 크기는 자리가 없어서 아랫줄에 이번 달만
+    /// 큰 크기 = 오늘 · 이번 주 · 이번 달과 기간, 그 밑에 「바꾸기」. 앱 가계부 첫 화면과 같은 모양(창업자 2026-12-31). 중간 크기는 자리가 없어서 아랫줄에 이번 달만
     private var sums: some View {
         let all = WidgetBox.spans(e.box, WidgetBox.today(e.date)), most = all.map { won($0.sum).count }.max() ?? 0
-        return Link(destination: go("span")) { HStack(alignment: .top, spacing: 0) {
-            ForEach(Array(all.enumerated()), id: \.offset) { k, s in
-                if k > 0 { Rectangle().fill(skin.accent.opacity(0.2)).frame(width: 1).padding(.vertical, 3).padding(.trailing, 10) }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(s.name).font(.system(size: 12)).foregroundStyle(skin.main)
-                    Text(won(s.sum)).font(.system(size: most > 10 ? 12 : most > 8 ? 14 : 16, weight: .bold)).foregroundStyle(skin.text)
-                    if let l = s.left { Text(l >= 0 ? won(l) + " 남음" : won(-l) + " 더 씀").font(.system(size: 11)).foregroundStyle(skin.main) }
+        let budget = all.contains { $0.left != nil }
+        return Link(destination: go("span")) { VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(all, id: \.name) { s in
+                    VStack(spacing: 3) {
+                        Text(s.name).font(.system(size: 12)).foregroundStyle(skin.main)
+                        Text(won(s.sum)).font(.system(size: most > 10 ? 12 : most > 8 ? 14 : 16, weight: .bold)).foregroundStyle(skin.text)
+                        Text(s.when).font(.system(size: 11)).foregroundStyle(skin.main)
+                        if budget { Text(s.left.map { $0 >= 0 ? won($0) + " 남음" : won(-$0) + " 더 씀" } ?? " ").font(.system(size: 11)).foregroundStyle(skin.main) }
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 4).padding(.vertical, 8).frame(maxWidth: .infinity)
+                    .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 }
-                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Image("pencil").resizable().scaledToFit().frame(width: 20, height: 20)   // 통통한 연필(창업자 2026-12-31) · 며칠부터 셀지 정하기
+            HStack {
+                Text(WidgetBox.rule(e.box)).foregroundStyle(skin.text)
+                Spacer(minLength: 6)
+                Text("바꾸기").fontWeight(.bold).foregroundStyle(skin.main)
+            }
+            .font(.system(size: 13)).lineLimit(1).padding(.horizontal, 13).frame(height: 34)
+            .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
         } }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 13).padding(.vertical, 12)
-        .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private func won(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) + "원" }

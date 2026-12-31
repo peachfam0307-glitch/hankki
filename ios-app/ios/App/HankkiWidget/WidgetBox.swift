@@ -93,7 +93,7 @@ enum WidgetBox {
         return String(format: "%04d-%02d-%02d", p.year!, p.month!, p.day!)
     }
 
-    struct Span: Hashable { var name: String; var sum: Int; var left: Int? }
+    struct Span: Hashable { var name: String; var sum: Int; var left: Int?; var when = "" }   // when = 언제부터 언제까지
 
     /// 오늘 · 이번 주 · 이번 달 — 달·주가 언제 시작하는지는 앱에서 정한 대로(갤럭시 ShoppingWidget.sums 와 같다)
     static func spans(_ b: WBox, _ day: String) -> [Span] {
@@ -106,9 +106,16 @@ enum WidgetBox {
         let month = c.date(from: DateComponents(year: n[0], month: n[2] < ms ? n[1] - 1 : n[1], day: ms))!
         let list = b.days ?? Dictionary(b.costs.map { ($0.d, $0.w) }, uniquingKeysWith: +)
         func sum(_ from: Date, _ to: Date) -> Int { let a = text(from), z = text(to); return list.reduce(0) { $1.key >= a && $1.key <= z ? $0 + $1.value : $0 } }
-        let s = [sum(t, t), sum(week, c.date(byAdding: .day, value: 6, to: week)!), sum(month, c.date(byAdding: .day, value: -1, to: c.date(byAdding: .month, value: 1, to: month)!)!)]
+        let weekEnd = c.date(byAdding: .day, value: 6, to: week)!, monthEnd = c.date(byAdding: .day, value: -1, to: c.date(byAdding: .month, value: 1, to: month)!)!
+        func dot(_ d: Date) -> String { "\(c.component(.month, from: d)).\(c.component(.day, from: d))" }
+        let s = [sum(t, t), sum(week, weekEnd), sum(month, monthEnd)]
         func left(_ k: Int?, _ v: Int) -> Int? { (k ?? 0) > 0 ? k! - v : nil }
-        return [Span(name: "오늘", sum: s[0], left: nil), Span(name: "이번 주", sum: s[1], left: left(b.bw, s[1])), Span(name: "\(c.component(.month, from: month))월", sum: s[2], left: left(b.bm, s[2]))]
+        return [Span(name: "오늘", sum: s[0], left: nil, when: "\(n[1])월 \(n[2])일"), Span(name: "이번 주", sum: s[1], left: left(b.bw, s[1]), when: dot(week) + " ~ " + dot(weekEnd)), Span(name: "이번 달", sum: s[2], left: left(b.bm, s[2]), when: dot(month) + " ~ " + dot(monthEnd))]
+    }
+
+    /// 「매달 12일 · 매주 수요일부터」 — 앱 가계부의 그 줄과 같은 글
+    static func rule(_ b: WBox) -> String {
+        "매달 \(min(28, max(1, b.ms ?? 1)))일 · 매주 \(["일", "월", "화", "수", "목", "금", "토"][min(6, max(0, b.ws ?? 1))])요일부터"
     }
 
     static func nextMidnight(_ now: Date = Date()) -> Date {
