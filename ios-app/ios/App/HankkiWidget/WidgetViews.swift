@@ -30,6 +30,15 @@ struct CheckIntent: AppIntent {
     func perform() async throws -> some IntentResult { WidgetBox.toggle(id); return .result() }
 }
 
+struct DropIntent: AppIntent {
+    static var title: LocalizedStringResource = "지우기"
+    static var isDiscoverable = false
+    @Parameter(title: "번호") var id: String
+    init() {}
+    init(_ id: String) { self.id = id }
+    func perform() async throws -> some IntentResult { WidgetBox.remove(id); return .result() }
+}
+
 struct TurnIntent: AppIntent {
     static var title: LocalizedStringResource = "넘기기"
     static var isDiscoverable = false
@@ -168,18 +177,25 @@ struct MemoBoard: View {
     private var shop: some View {
         rows(left, height: 32, empty: "살 것이 없어요\n앱에서 요리를 골라 담아 보세요") { x in
             let done = x.d ?? false
-            Button(intent: CheckIntent(x.i)) {
-                HStack(spacing: 11) {
-                    RoundedRectangle(cornerRadius: 6).fill(done ? skin.accent : (skin.night ? .clear : .white))
-                        .overlay { RoundedRectangle(cornerRadius: 6).stroke(done ? skin.accent : skin.off.opacity(0.65), lineWidth: 1.6) }
-                        .overlay { if done { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) } }
-                        .frame(width: 20, height: 20)
-                    Text(x.n).font(pt(16)).strikethrough(done).foregroundStyle(done ? skin.off : skin.text).lineLimit(1)
-                    Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Button(intent: CheckIntent(x.i)) {
+                    HStack(spacing: 11) {
+                        RoundedRectangle(cornerRadius: 6).fill(done ? skin.accent : (skin.night ? .clear : .white))
+                            .overlay { RoundedRectangle(cornerRadius: 6).stroke(done ? skin.accent : skin.off.opacity(0.65), lineWidth: 1.6) }
+                            .overlay { if done { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) } }
+                            .frame(width: 20, height: 20)
+                        Text(x.n).font(pt(16)).strikethrough(done).foregroundStyle(done ? skin.off : skin.text).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                // 줄 끝 × — 한 번에 지운다(창업자 2026-12-31 「바로 지울수있게」)
+                Button(intent: DropIntent(x.i)) {
+                    Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(skin.off).frame(width: 38, height: 30, alignment: .trailing).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel(x.n + " 지우기")
             }
-            .buttonStyle(.plain)
         }
     }
 

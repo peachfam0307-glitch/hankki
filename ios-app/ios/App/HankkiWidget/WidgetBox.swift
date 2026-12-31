@@ -6,7 +6,7 @@ import Foundation
 //   ⛔ 서버로 나가는 것은 없다.
 struct WItem: Codable, Hashable { var i: String; var n: String; var d: Bool? }
 struct WCost: Codable, Hashable { var i: String; var d: String; var n: String; var w: Int }
-struct WOp: Codable, Hashable { var k: String; var t: String; var i: String; var d: Bool }
+struct WOp: Codable, Hashable { var k: String; var t: String; var i: String; var d: Bool; var `is`: [String]? }   // is = 지울 것들(t 가 del 일 때)
 struct WBox: Codable {
     var items: [WItem] = []
     var costs: [WCost] = []
@@ -65,7 +65,9 @@ enum WidgetBox {
         b.ms = num("ms"); b.ws = num("ws"); b.bw = num("bw"); b.bm = num("bm")
         let ack = Set((o["ack"] as? [String]) ?? [])
         b.ops.removeAll { ack.contains($0.k) }
-        for op in b.ops { if let at = b.items.firstIndex(where: { $0.i == op.i }) { b.items[at].d = op.d } }
+        let gone = Set(b.ops.filter { $0.t == "del" }.map(\.i))
+        b.items.removeAll { gone.contains($0.i) }
+        for op in b.ops where op.t == "check" { if let at = b.items.firstIndex(where: { $0.i == op.i }) { b.items[at].d = op.d } }
         return write(b)
     }
 
@@ -76,6 +78,16 @@ enum WidgetBox {
         b.items[at].d = done
         b.ops.removeAll { $0.i == id }   // 껐다 켰다 해도 마지막 것만
         b.ops.append(WOp(k: UUID().uuidString, t: "check", i: id, d: done))
+        write(b)
+    }
+
+    /// 줄 끝 × — 장보기에서 지운다. 앱에는 다음에 켤 때 간다
+    static func remove(_ id: String) {
+        var b = read()
+        guard b.items.contains(where: { $0.i == id }) else { return }
+        b.items.removeAll { $0.i == id }
+        b.ops.removeAll { $0.i == id }
+        b.ops.append(WOp(k: UUID().uuidString, t: "del", i: id, d: true, is: [id]))
         write(b)
     }
 
