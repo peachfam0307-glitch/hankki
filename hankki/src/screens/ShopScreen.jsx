@@ -37,6 +37,7 @@ import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
 import { 위젯할일, 위젯에보내기, 고르기펼까 } from '../widget'
+import WidgetGuide, { 위젯안내되나, 위젯안내봤다 } from '../components/WidgetGuide'
 import { 가게그림 } from '../mallPics'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
@@ -111,6 +112,7 @@ export default function ShopScreen({ mode = 'shop' }) {
     try { sessionStorage.setItem('hankki:shopView', v) } catch { /* noop */ }
   }
   const [clearAsk, setClearAsk] = useState(false)
+  const [위젯판, set위젯판] = useState(false)
   const [값편집, set값편집] = useState(null)   // 💰 값 칸이 열린 줄 id (2026-09-17)
   // 💰💰 [2026-09-18 · 열쇠를 뗐다 — 모든 유저에게 열린다]
   //   📮 창업자 = *"앞으로 아이폰이랑 유저에게 보이는 시점을 맞출거야 절대원칙"*
@@ -363,6 +365,10 @@ export default function ShopScreen({ mode = 'shop' }) {
         {/* ⛔ 큐레이션을 여기 한 번 «더» 그리던 것을 지웠다 — 위로 올려 하나만 둔다.
             담은 게 있을 때 리스트를 위로 올리는 건 이제 CSS `order` 가 한다(`.shop-pair.has-items`). */}
 
+
+        {/* 📱 안내를 그냥 닫은 사람이 다시 보는 길 (WidgetGuide · 2026-12-31) */}
+        {위젯안내되나() && <button className="press" data-widget-guide="1" style={{ display: 'block', margin: '14px auto 0', padding: '10px 16px', border: 'none', background: 'none', color: 'var(--brown)', fontSize: 16, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={() => set위젯판(true)}>한끼 위젯 알아보기</button>}
+        {위젯판 && <WidgetGuide onClose={() => { 위젯안내봤다(); set위젯판(false) }} onPin={() => { 위젯에보내기(store, true); 위젯안내봤다(); set위젯판(false) }} />}
 
         {shopForm && <ShopEdit shop={shopForm} onClose={() => setShopForm(null)} />}
         </div>

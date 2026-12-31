@@ -5139,3 +5139,23 @@ html, body { overscroll-behavior: none; }
 .gather-say { text-align: center; font-size: 16px; font-weight: 700; color: var(--brown); padding-bottom: 10px; }
 .gather-spice { padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 16px; }
 .gather-spice[data-on='true'] { background: var(--brown); border-color: var(--brown); color: #fff; font-weight: 700; }
+
+/* 📱 한끼 위젯 안내 — 옆으로 넘기는 다섯 장 (WidgetGuide · 창업자 2026-12-31) */
+.sheet.wg { max-width: 460px; margin: 0 auto; padding: 16px 16px calc(12px + var(--safe-bottom)); text-align: center; }
+.wg-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.wg-row::-webkit-scrollbar { display: none; }
+.wg-one { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.wg-art { position: relative; height: 326px; border-radius: 22px; overflow: hidden; background: linear-gradient(#efe4d6, #dfd0be); }
+.wg-pic { position: absolute; left: 14px; top: 16px; height: 294px; width: auto; }
+.wg-pal { position: absolute; right: 8px; bottom: 10px; width: auto; filter: drop-shadow(0 5px 7px rgba(80, 50, 40, 0.26)); }
+.wg-art ol { position: absolute; inset: 30px 16px auto; margin: 0; padding: 0; list-style: none; text-align: left; }
+.wg-art li { display: flex; align-items: center; gap: 11px; padding: 13px 14px; margin-bottom: 10px; border-radius: 16px; background: #fffdf8; color: #3a3633; font-size: 17.5px; font-weight: 700; }
+.wg-art li b { flex: none; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--brown); color: #fff; font-size: 14px; }
+.wg-one h2 { margin: 18px 0 6px; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+.wg-one p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text-sub); }
+.wg-dots { display: flex; justify-content: center; gap: 7px; margin: 14px 0; }
+.wg-dots i { width: 7px; height: 7px; border-radius: 9px; background: var(--sand); opacity: 0.55; transition: width 0.2s; }
+.wg-dots i[data-on='true'] { width: 20px; background: var(--brown); opacity: 1; }
+.wg-go { width: 100%; }
+.wg-no { width: 100%; padding: 12px; border: none; background: none; color: var(--text-sub); font-size: 15.5px; font-weight: 700; }
+@media (max-height: 640px) { .wg-art { height: 262px; } .wg-pic { height: 232px; } .wg-art ol { top: 14px; } .wg-art li { padding: 9px 12px; margin-bottom: 7px; } }
