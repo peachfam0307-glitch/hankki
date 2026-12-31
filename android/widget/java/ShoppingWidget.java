@@ -184,7 +184,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         show(v, box[1], !narrow);
         show(v, R.id.w_bar1, !narrow);
         show(v, R.id.w_bar2, !narrow);
-        float cell = narrow ? w - 80 : (w - 104) / 3f, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필 자리 15 를 뺀다
+        float cell = narrow ? w - 84 : (w - 108) / 3f, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필 자리 19 를 뺀다
         for (int i = 0; i < 3; i++) {
             long sum = WidgetStore.sum(c, from[i], to[i]), left = budget[i] - sum;
             v.setTextViewText(k[i], name[i]);
