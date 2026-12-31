@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { 앱아이콘, 스토어, 폰트, 이즈JS } from '../이번주한끼/12월/공통.mjs'
-const 여기 = decodeURIComponent(new URL('.', import.meta.url).pathname), FPS = 24, 총 = 27.3, 작업 = '/tmp/claude-0/위젯-작업', 바탕체 = readFileSync(join(여기, '../이번주한끼/1월/fonts-gowunbatang.css'), 'utf8')
+const 여기 = decodeURIComponent(new URL('.', import.meta.url).pathname), FPS = 24, 총 = 29, 작업 = '/tmp/claude-0/위젯-작업', 바탕체 = readFileSync(join(여기, '../이번주한끼/1월/fonts-gowunbatang.css'), 'utf8')
 mkdirSync(작업, { recursive: true })
 const 장 = (k) => 'file://' + join(여기, '장면그림', k + '.png'), 화 = (k) => 'file://' + join(여기, '화면', k + '.png')
 const 위젯들 = ['buy1', 'buy2', 'buy3', 'buy4', 'money1', 'money2', 'food'], 창들 = ['add0', 'add1', 'add2', 'cost0', 'cost1', 'cost2', 'mall'], 앱들 = ['장보기2', '귤적기', '귤생김', '고르기1', '찾기0', '찾기1', '찾기2', '찾기3', '골랐다', '모은것', '담았다']
@@ -27,7 +27,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>${폰트}$
 .겹{position:absolute;inset:0;overflow:hidden}.꽉{position:absolute;left:0;top:-5px;width:1080px;height:1930px}
 #무대{transform-origin:698px 1220px}#구멍{position:absolute;left:466px;top:716px;width:466px;height:1012px;background:#f9ebd1;overflow:hidden}#꼬비{position:absolute;left:92px;width:255px;bottom:62px}
 #뒤 img{position:absolute;left:-160px;top:-240px;width:1400px;filter:blur(12px) brightness(.55) saturate(.6)}
-.말{position:absolute;left:0;right:0;top:272px;text-align:center;z-index:30;opacity:0;color:#fff8e6;font-size:98px;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 3px 16px rgba(15,5,15,.85)}.말 p{margin:0}.말 .금{color:#f6dfae}
+.말{position:absolute;left:0;right:0;top:272px;text-align:center;z-index:30;opacity:0;color:#fff8e6;font-size:98px;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 3px 16px rgba(15,5,15,.85)}.말 p{margin:0}.말 .금{color:#f6dfae}#말1{font-size:62px;line-height:1.32;top:268px}#말1 .금{font-size:172px;line-height:1.16;letter-spacing:-.04em;color:#ffe3a3;text-shadow:0 0 46px rgba(255,205,120,.55),0 4px 18px rgba(15,5,15,.85)}
 #풍{position:absolute;left:530px;top:1120px;z-index:25;background:#fff;color:#4a3a2c;border-radius:60px;padding:22px 44px;font-size:64px;white-space:nowrap;box-shadow:0 12px 30px rgba(20,5,25,.45);opacity:0}#풍:after{content:'';position:absolute;left:46%;bottom:-24px;border:14px solid transparent;border-top-color:#fff}
 .폰{position:absolute;left:329px;top:590px;width:422px;height:844px;border-radius:58px;background:#2b2730;transform-origin:211px 0;padding:16px;box-shadow:0 0 0 2px #6b6170,0 0 0 4px #17131a,0 30px 70px rgba(10,0,20,.65)}
 .속{position:relative;width:390px;height:812px;overflow:hidden;border-radius:44px;background:#fff}#구멍 .속{border-radius:0;transform-origin:0 0}
@@ -48,10 +48,10 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>${폰트}$
 <div class="폰" id="폰"><div class="속" id="큰">${폰속}</div></div>
 <div class="겹" id="끝"><img class="꽉" src="${장('무대-빈')}">${친구.map(([k, x, y, h]) => `<img class="친" data-x="${x}" src="${장(k + '-투명')}" style="left:${x}px;top:${y}px;height:${h}px">`).join('')}<div class="알약"><img src="${앱아이콘}"><span>${스토어}<br>「한끼 레시피북」 검색</span></div></div>
 <canvas id="반" width="1080" height="1920"></canvas>
-${[['이런 위젯,', '본 적 있어요?'], ['한끼가', '일냈어요!'], ['앱 안 열고', '바로 적어요'], ['위젯에 적으면', '앱에도 똑같이'], ['앱에 적으면', '위젯에도 똑같이'], ['오늘 뭐 먹지?', '요리를 검색하고'], ['바로 장보기', '위젯에 넣어요'], ['사러가기도', '바로 돼요'], ['쓴 돈은 톡,', '가계부 끝'], ['2027년 첫 선물', '한끼 위젯']].map(([a, b], i) => `<div class="말" id="말${i}"><p>${a}</p><p class="금">${b}</p></div>`).join('')}
+${[['장 볼 때', '종이에 적는 사람?'], ['이거 다 나예요!', '그래서 만들었어요', '한끼 위젯'], ['앱 안 열고', '바로 적어요'], ['위젯에 적으면', '앱에도 똑같이'], ['앱에 적으면', '위젯에도 똑같이'], ['오늘 뭐 먹지?', '요리를 검색하고'], ['바로 장보기', '위젯에 넣어요'], ['사러가기도', '바로 돼요'], ['쓴 돈은 톡,', '가계부 끝'], ['2027년 첫 선물', '한끼 위젯']].map((줄, i) => `<div class="말" id="말${i}">${줄.map((x, k) => `<p${k === 줄.length - 1 ? ' class="금"' : ''}>${x}</p>`).join('')}</div>`).join('')}
 <div id="번"></div><script>${이즈JS}
 const G=(k)=>document.getElementById(k),통=(v)=>v<=0?0:v>=1?1:1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2),부=(v)=>v*v*(3-2*v)
-const 말=[[0,2.0],[3.0,4.5],[4.5,7.9],[7.9,9.9],[9.9,13.0],[13.0,15.95],[15.95,19.6],[19.6,21.6],[21.6,24.4],[24.4,99]],끝초=24.4
+const 말=[[0,2.0],[3.0,4.35],[4.4,7.9],[7.9,9.9],[9.9,13.0],[13.0,15.95],[15.95,19.6],[19.6,21.6],[21.6,24.4],[24.4,99]],끝초=24.4
 // 위젯 그림 · 뜨는 창 · 앱 화면 — [시작 초, 이름]
 const 위=[[0,'buy1'],[6.75,'buy2'],[11.0,'buy3'],[13.3,'food'],[18.6,'buy4'],[21.9,'money1'],[23.3,'money2']]
 const 창=[[5.25,'add0'],[5.65,'add1'],[5.95,'add2'],[6.75,''],[20.0,'mall'],[21.35,''],[22.3,'cost0'],[22.5,'cost1'],[22.75,'cost2'],[23.3,'']]
@@ -71,13 +71,17 @@ const 폰그림=(R,t)=>{const q=(s)=>R.querySelector(s),A=(s)=>R.querySelectorAl
  표위.forEach(([a,b,y])=>{if(t>=a&&t<b){const o=이즈((t-a)/0.15)*(1-이즈((t-b+0.2)/0.2));pw.style.opacity=o*0.6;pw.style.top=(y<0?155:y-46)+'px';pw.style.height=y<0?'38px':'40px'}})
  표앱.forEach(([a,b,y])=>{if(t>=a&&t<b){pa.style.opacity=이즈((t-a)/0.15)*(1-이즈((t-b+0.2)/0.2))*0.55;pa.style.top=(y-32-27)+'px'}})
  const h=q('.손');h.style.opacity=0;톡.forEach(([a,x,y])=>{const u=t-a;if(u<-0.3||u>0.22)return;h.style.opacity=u<0?이즈((u+0.3)/0.15):1-이즈(u/0.22);h.style.left=(x+(u<0?(-u)*70:0))+'px';h.style.top=(y+(u<0?(-u)*110:0))+'px';h.style.transform='scale('+(u<0?1.15:0.88)+')';const r=h.querySelector('u');r.style.opacity=u>=0?1-u/0.22:0;r.style.transform='scale('+(1+Math.max(0,u)*7)+')'})}
-window.render=(t)=>{
- 말.forEach(([a,b],i)=>{const e=G('말'+i),u=t-a,보=t>=a&&t<b;e.style.opacity=보?1:0;if(!보)return;const p=e.children;if(i===0){p[0].style.transform=p[1].style.transform='none';return}p[0].style.opacity=이즈(u/0.12);p[0].style.transform='scale('+(0.8+0.2*통(u/0.26))+')';p[1].style.opacity=이즈((u-0.1)/0.12);p[1].style.transform='scale('+(0.75+0.25*통((u-0.1)/0.3))+')'})
+// 첫 문장(창업자 2026-12-31 「폰 메모장, 카톡에, 종이에 적지. 이제는 그러지마세요?」) — 뒤 장면은 모두 «앞»초 뒤로 민다 · 📮 10:38 「사실 이거 다 나예요」 · 「그래서 만들었어요. 한끼 위젯」
+const 첫말=[[0,'장 볼 때','종이에 적는 사람?'],[1.0,'폰 메모장에','적는 사람?'],[1.7,'나한테','카톡 보내는 사람?'],[2.45,'마트에서','그 카톡 뒤지는 사람?']],답=3.45   // 답 = 천이 떨어지며 「이거 다 나예요! 그래서 만들었어요 한끼 위젯」 한 장면
+window.render=(T)=>{const t=T<3.8?T-1.85:T<4.54?T-0.85:T<5.35?3.69:T-1.65
+ 말.forEach(([a,b],i)=>{const e=G('말'+i),u=i===1?T-답:t-a,보=i===0?T<답:i===1?T>=답&&t<b:t>=a&&t<b;e.style.opacity=보?1:0;if(!보)return;const p=e.children
+  if(i===0){const x=첫말.filter(q=>T>=q[0]).pop();p[0].textContent=x[1];p[1].textContent=x[2];p[1].style.transform='scale('+(x[0]?0.8+0.2*통((T-x[0])/0.24):1)+')';return}
+  [...p].forEach((q,k)=>{const 때=i===1?[0,0.45,0.95][k]:k*0.1,큰말=i===1&&k===2;q.style.opacity=이즈((u-때)/0.12);q.style.transform='scale('+(큰말?0.45+0.55*통((u-때)/0.34):0.78+0.22*통((u-때)/0.28))+')'})})
  const 무=t<4.55,큰=t>=4.25&&t<끝초,끝=t>=끝초
- G('무대').style.opacity=무?1-이즈((t-4.25)/0.3):0;const z=t<3.7?1+0.035*Math.min(t,3.7)/3.7:1.035+0.42*부(구간(t,3.7,4.4));G('무대').style.transform='scale('+z+')'
+ G('무대').style.opacity=무?1-이즈((t-4.25)/0.3):0;const z=t<3.7?1+0.035*T/5.35:1.035+0.42*부(구간(t,3.7,4.4));G('무대').style.transform='scale('+z+')'
  const 천=G('천'),f=부(구간(t,1.55,1.95));천.style.clipPath='inset('+(f*100)+'% 0 0 0)';천.style.transform=t<1.55?'translateX('+(Math.sin(t*34)*(t>1.05?3:0))+'px)':'none'
- const 뜸=t>=3.0;G('작은').style.opacity=뜸?1:0;G('작은').style.transform='translate(-14px,0) scale(1.247)';const k=통((t-1.75)/0.3);G('꼬비').style.opacity=뜸?0:1;G('꼬비').style.transform='translateY('+(560*(1-k)-Math.abs(Math.sin((t-1.75)*9))*(t>2.05?16:0))+'px)'
- G('풍').style.opacity=t>=2.0&&t<3.0?1:0;G('풍').style.transform='scale('+(0.5+0.5*통((t-2.0)/0.22))+')'
+ const 뜸=true;G('작은').style.opacity=뜸?1:0;G('작은').style.transform='translate(-14px,0) scale(1.247)';const k=통((t-1.75)/0.3);G('꼬비').style.opacity=뜸?0:1;G('꼬비').style.transform='translateY('+(560*(1-k)-Math.abs(Math.sin((t-1.75)*9))*(t>2.05?16:0))+'px)'
+ G('풍').style.opacity=0;G('풍').style.transform='scale('+(0.5+0.5*통((t-2.0)/0.22))+')'
  G('번').style.opacity=t>=2.9&&t<3.35?(t<3?(t-2.9)*10:1-이즈((t-3)/0.35)):t>=끝초-0.1&&t<끝초+0.25?(t<끝초?(t-끝초+0.1)*7:0.7*(1-이즈((t-끝초)/0.25))):0
  G('뒤').style.opacity=t>=4.2?1:0;G('폰').style.opacity=큰?이즈((t-4.25)/0.25):0
  if(큰){let i=0;while(t>=눈[i+1][0])i++;if(t<눈[0][0])i=0;const a=눈[i],b=눈[i+1],v=부(구간(t,a[0],b[0]));G('폰').style.transform='translateY('+(a[2]+(b[2]-a[2])*v)+'px) scale('+(a[1]+(b[1]-a[1])*v)+')';폰그림(G('큰'),t)}
@@ -85,9 +89,9 @@ window.render=(t)=>{
  G('끝').style.opacity=끝?1:0;if(끝)document.querySelectorAll('.친').forEach((e,j)=>{const u=t-끝초-0.05-j*0.07,v=통(u/0.3);e.style.transform='translateX(-50%) translateY('+(700*(1-v)-Math.abs(Math.sin((t+j*0.3)*4.6))*12*(u>0.3?1:0))+'px)'})
  document.querySelector('.알약').style.opacity=이즈((t-끝초-0.6)/0.25)
  const c=G('반').getContext('2d');c.clearRect(0,0,1080,1920);const 색=['#e9c878','#f6e6c2','#d9b264','#fff6e0','#c99f55']
- const 터짐=(t0,cx,cy,n,힘)=>{const u=t-t0;if(u<0||u>2.2)return;for(let i=0;i<n;i++){const a=i*2.399,s=힘*(0.45+((i*37)%100)/100),x=cx+Math.cos(a)*s*(1-Math.exp(-3*u)),y=cy+Math.sin(a)*s*(1-Math.exp(-3*u))+260*u*u;c.save();c.globalAlpha=Math.max(0,1-u/2.2);c.translate(x,y);c.rotate(i+u*6);c.fillStyle=색[i%5];c.fillRect(-9,-5,18,10);c.restore()}}
- 터짐(3.0,540,700,80,620);터짐(18.65,540,900,34,520);터짐(끝초+.1,220,1000,60,520);터짐(끝초+.25,860,1000,60,520);터짐(끝초+1.2,540,760,50,560)
- if(t<4.4||끝)for(let i=0;i<20;i++){const x=(i*223)%1080,y=(i*317)%1100,o=Math.abs(Math.sin(t*2.6+i));c.globalAlpha=o*0.8;c.fillStyle='#ffe9a8';c.save();c.translate(x,y);const r=5+(i%4)*3;c.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4,m=q%2?r*0.3:r*1.6;c.lineTo(Math.cos(a)*m,Math.sin(a)*m)}c.fill();c.restore()}
+ const 터짐=(t0,cx,cy,n,힘,지금=t)=>{const u=지금-t0;if(u<0||u>2.2)return;for(let i=0;i<n;i++){const a=i*2.399,s=힘*(0.45+((i*37)%100)/100),x=cx+Math.cos(a)*s*(1-Math.exp(-3*u)),y=cy+Math.sin(a)*s*(1-Math.exp(-3*u))+260*u*u;c.save();c.globalAlpha=Math.max(0,1-u/2.2);c.translate(x,y);c.rotate(i+u*6);c.fillStyle=색[i%5];c.fillRect(-9,-5,18,10);c.restore()}}
+ 터짐(4.42,540,560,90,680,T);터짐(18.65,540,900,34,520);터짐(끝초+.1,220,1000,60,520);터짐(끝초+.25,860,1000,60,520);터짐(끝초+1.2,540,760,50,560)
+ if(t<4.4||끝)for(let i=0;i<20;i++){const x=(i*223)%1080,y=(i*317)%1100,o=Math.abs(Math.sin(T*2.6+i));c.globalAlpha=o*0.8;c.fillStyle='#ffe9a8';c.save();c.translate(x,y);const r=5+(i%4)*3;c.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4,m=q%2?r*0.3:r*1.6;c.lineTo(Math.cos(a)*m,Math.sin(a)*m)}c.fill();c.restore()}
 }</script></body></html>`
 const 판 = join(작업, '판.html'); writeFileSync(판, html); const b = await chromium.launch()
 const 열기 = async () => { const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } }); pg.on('pageerror', (e) => { console.error('⛔', e.message); process.exitCode = 1 }); pg.on('requestfailed', (r) => { console.error('⛔ 그림', decodeURI(r.url())); process.exitCode = 1 }); await pg.goto('file://' + 판, { waitUntil: 'load' }); await pg.evaluate(async () => { window.render(1); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) }); return pg }
