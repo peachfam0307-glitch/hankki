@@ -89,18 +89,18 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     /**
      * 아랫줄 단추 — 글자 너비를 «재서» 들어가는 것 가운데 제일 넉넉한 짝을 고른다. {적기, 사러가기, 얼마 썼어요, 수정, 장바구니 그림, 글자 배율}
-     * ⛔ 「사러가기」 글자는 빼지 않는다 — 「장바구니 저렇게 하면 뭔지 몰라. 사러가기로 하는게 맞아」(창업자 2026-12-31). 모자라면 글자를 조금 줄이고, 적기 · 수정하기 · 그림 차례로 줄인다
+     * ⛔ 「사러가기」 글자는 빼지 않는다 — 「장바구니 저렇게 하면 뭔지 몰라. 사러가기로 하는게 맞아」(창업자 2026-12-31). 모자라면 글자를 조금 줄이고, 추가 · 그림 차례로 줄인다
      */
     static String[] foot(Context c, int room, float scale, int kind) {
-        String a = "＋ 적기", p = "＋", s = "사러가기", f = "얼마 썼어요?", e = "수정하기", m = "수정", g = "그림";
+        String a = "＋ 추가", p = "＋", s = "사러가기", f = "얼마 썼어요?", g = "그림";   // 수정이 "" = 연필 단추 (「3번으로」 창업자 2026-12-31)
         String[][] all = kind == 1 ? new String[][]{{a, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부", null, "1"}, {p, null, null, "보기", null, ".7"}}
-                : kind == 2 ? new String[][]{{a, null, f, e, null, "1"}, {a, null, f, m, null, "1"}, {p, null, f, m, null, "1"}, {a, null, null, e, null, "1"}, {p, null, null, e, null, "1"}, {p, null, null, m, null, ".7"}}
-                : new String[][]{{a, s, null, e, g, ".93"}, {a, s, null, m, g, ".88"}, {p, s, null, m, g, ".85"}, {p, s, null, m, null, ".6"}, {p, null, null, m, null, ".7"}};   // 끝 = 글자를 어디까지 줄여도 되나
+                : kind == 2 ? new String[][]{{a, null, f, "", null, ".9"}, {p, null, f, "", null, ".8"}, {p, null, null, "", null, ".7"}}
+                : new String[][]{{a, s, null, "", g, ".85"}, {p, s, null, "", g, ".85"}, {p, s, null, "", null, ".6"}, {p, null, null, "", null, ".7"}};   // 끝 = 글자를 어디까지 줄여도 되나
         android.graphics.Paint q = new android.graphics.Paint();
         q.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         q.setTextSize(16 * scale * c.getResources().getConfiguration().fontScale);
         for (String[] k : all) {
-            float box = 38 + 29 + 34 + 8, text = q.measureText(k[0]) + q.measureText(k[3]);   // 톱니 · 적기 · 수정 · 숨 쉴 틈
+            float box = 38 + 29 + (k[3].isEmpty() ? 56 : 34) + 10, text = q.measureText(k[0]) + q.measureText(k[3]);   // 톱니 · 적기 · 수정 · 숨 쉴 틈
             if (k[1] != null) { box += k[4] == null ? 36 : 60; text += q.measureText(k[1]); }
             if (k[2] != null) { box += 14; text += q.measureText(k[2]); }
             float z = Math.min(1, (room - box) / text);
@@ -164,7 +164,8 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
         show(v, R.id.w_write, !cook);
-        show(v, R.id.w_edit, !cook);
+        show(v, R.id.w_edit, !cook && !fit[3].isEmpty());
+        show(v, R.id.w_edit_i, !cook && fit[3].isEmpty());
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
         show(v, R.id.w_shop, page == 0 && !flat && fit[1] != null);
@@ -187,6 +188,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_search, page(c, 6, "gather"));
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
         v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
+        v.setOnClickPendingIntent(R.id.w_edit_i, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         v.setOnClickPendingIntent(R.id.w_find, open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")));
         PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         v.setOnClickPendingIntent(R.id.w_gear, deco);
