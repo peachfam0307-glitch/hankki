@@ -352,7 +352,7 @@ export default function HomeScreen() {
   const closeLoginPop = () => { markLoginNudgeSeen(); setLoginPop(false) }
   // 📱 한끼 위젯 안내 — 한 번만 · 다른 안내가 뜨는 날은 다음에 (창업자 2026-12-31 「인스타 안하는 사람들은 모를 것 같아서」)
   const [위젯판, set위젯판] = useState(() => (!앱안인가() || 로그인해뒀나()) /* 아이폰은 로그인 문이 먼저 */ && !newsPop && !loginPop && !needsOnboarding() && !needsCoach(HOME_COACH_KEY) && 위젯안내띄울까())
-  const 위젯판닫기 = () => { 위젯안내봤다(); set위젯판(false) }
+  const 위젯판닫기 = (영영) => { 위젯안내봤다(영영); set위젯판(false) }
 
   // 오늘의 추천 — 냉장고 재료로 만들 수 있는 요리 우선, 없으면 자주 해먹는/전체
   // ⭐ 맞추기·점수는 `src/pantryMatch.js` **한 곳**에서 한다 —
@@ -878,7 +878,7 @@ export default function HomeScreen() {
         />
       )}
 
-      {위젯판 && <WidgetGuide onClose={위젯판닫기} onPin={() => { 위젯에보내기(store, true); 위젯판닫기() }} />}
+      {위젯판 && <WidgetGuide onClose={위젯판닫기} onPin={() => { 위젯에보내기(store, true); 위젯판닫기(true) }} />}
 
       {/* 🎄 크리스마스 — 홈을 다 내리면 과자집 마을이 «통째로» 보인다(창업자 「과자집 전체가 다 보이게」) ＋ 흰 점 눈 */}
       {명절 === 'xmas' && 명절컷?.xmas_house && <XmasVillage 컷={명절컷} />}
