@@ -82,6 +82,8 @@ public class ReelTest {
         WidgetStore.tab(c, 7, 2);
         shoot(filled(7), W, H, "r-food");
         
+        WidgetStore.malls(c, new JSONArray("[\"kurly\",\"emart\",\"lotte\",\"naver\",\"oasis\",\"icoop\"]"));
+        window(Robolectric.buildActivity(WidgetMallActivity.class).setup().get(), 0, "r-mall");
         WidgetStore.tab(c, 7, 0); open(read("글-4.json"));
         for (int k : new int[]{0, 1, 2, 4, 6}) { WidgetStore.look(c, 7, k, 100, 0); shoot(filled(7), W, H, "r-paper" + k); }
     }
