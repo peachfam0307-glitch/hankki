@@ -43,11 +43,7 @@ public class ShoppingRows extends RemoteViewsService {
                 return;
             }
             if (money) { rows = WidgetStore.costs(c); return; }
-            JSONArray all = WidgetStore.items(c), out = new JSONArray();
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < all.length(); i++)
-                    if (all.optJSONObject(i).optBoolean("d") == (pass == 1)) out.put(all.optJSONObject(i));
-            rows = out;
+            rows = WidgetStore.items(c);   // 산 것도 «제자리»에서 줄만 긋는다 — 맨 아래로 내리니 없어진 줄 알았다(창업자 2026-12-31 「누르면 없어지거든?」 → 「줄만 가게」)
         }
 
         /** 제목 한 줄, 그 아래 두 개씩 */
