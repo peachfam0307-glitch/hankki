@@ -70,8 +70,8 @@ struct Skin {
         case .sage: base = Color(hex: 0xE4E9DF)
         case .rose: base = Color(hex: 0xF0E5E1)
         case .mist: base = Color(hex: 0xE2E8EC)
-        case .kraft: base = Color(hex: 0xE8DCC8)
-        case .theme: base = Color(css: themeBase, or: 0xF6F6F0)
+        case .kraft: base = Color(hex: 0xEDE5D8)
+        case .theme: base = Color(css: themeBase, or: 0xFBF4EA)
         case .dark: base = Color(hex: 0x2E2C2A)
         case .snow: base = Color(hex: 0xEDF2F5)
         }
@@ -154,10 +154,31 @@ struct MemoBoard: View {
                     c.stroke(p, with: .color(Color(hex: skin.night ? 0x383532 : 0xF0ECE4)), lineWidth: 1)
                 }
             } else if e.paper == .theme {
-                Group { if let t = e.theme { Image(decorative: t, scale: 1).resizable() } else { Image("theme").resizable() } }
-                    .scaledToFit()
-                    .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.55)], startPoint: .top, endPoint: .bottom) }
-                    .opacity(0.36)
+                Group { if let t = e.theme { Image(decorative: t, scale: 1).resizable() } else { Image(tab == 0 ? "theme" : "theme1").resizable() } }
+                    .scaledToFit()   // 연한 정도는 그림에 들어 있다
+            } else if e.paper == .kraft {
+                // 재생지 결 · 섬유 · 티끌 · 가장자리 바느질 — 갤럭시 WidgetLook.kraft 와 같은 모양
+                Canvas { c, s in
+                    var z: UInt32 = 7
+                    func r() -> CGFloat { z = z &* 1664525 &+ 1013904223; return CGFloat(z >> 8) / CGFloat(1 << 24) }
+                    var light = Path(), dark = Path(), dust = Path()
+                    for i in 0..<Int(s.width * s.height / 32) {
+                        let x = r() * s.width, y = r() * s.height, a = r() * 6.28, l = 0.7 + r() * 4, end = CGPoint(x: x + cos(a) * l, y: y + sin(a) * l)
+                        if i % 3 == 0 { light.move(to: CGPoint(x: x, y: y)); light.addLine(to: end) } else { dark.move(to: CGPoint(x: x, y: y)); dark.addLine(to: end) }
+                    }
+                    c.stroke(light, with: .color(.white.opacity(0.22)), lineWidth: 0.7); c.stroke(dark, with: .color(Color(hex: 0x8A6E4B).opacity(0.09)), lineWidth: 0.7)
+                    light = Path(); dark = Path()
+                    for i in 0..<Int(s.width * s.height / 900) {
+                        let x = r() * s.width, y = r() * s.height, a = r() * 6.28, l = 5 + r() * 9
+                        let end = CGPoint(x: x + cos(a) * l, y: y + sin(a) * l), mid = CGPoint(x: x + cos(a + 0.5) * l * 0.6, y: y + sin(a + 0.5) * l * 0.6)
+                        if i % 3 == 0 { light.move(to: CGPoint(x: x, y: y)); light.addQuadCurve(to: end, control: mid) } else { dark.move(to: CGPoint(x: x, y: y)); dark.addQuadCurve(to: end, control: mid) }
+                    }
+                    let thin = StrokeStyle(lineWidth: 0.7, lineCap: .round)
+                    c.stroke(light, with: .color(.white.opacity(0.29)), style: thin); c.stroke(dark, with: .color(Color(hex: 0x9A7B52).opacity(0.18)), style: thin)
+                    for _ in 0..<Int(s.width * s.height / 1500) { let d = 0.8 + r(); dust.addEllipse(in: CGRect(x: r() * s.width, y: r() * s.height, width: d, height: d)) }
+                    c.fill(dust, with: .color(Color(hex: 0x7A5C38).opacity(0.23)))
+                }
+                UnevenRoundedRectangle(topLeadingRadius: 13, topTrailingRadius: 13).stroke(Color(hex: 0xB59A74).opacity(0.5), style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [6, 4.5])).padding(7)
             } else if e.paper == .snow {
                 // 눈 언덕 · 눈송이 · 오른쪽 아래 친구들 — 갤럭시 WidgetLook.snow 와 같은 모양
                 Canvas { c, s in
