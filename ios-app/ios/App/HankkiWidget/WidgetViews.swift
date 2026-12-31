@@ -317,7 +317,7 @@ struct MemoBoard: View {
                 }
             } else {
                 Link(destination: go(tab == 0 ? "add" : "cost")) {
-                    Text("＋ 적기").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).padding(.horizontal, 14).frame(height: footH - 2)
+                    Text("＋ 추가").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).padding(.horizontal, 14).frame(height: footH - 2)
                         .background { Capsule().fill(Color(hex: 0x685C51)).offset(y: 2); Capsule().fill(skin.accent) }
                 }
                 if tab == 0 {
