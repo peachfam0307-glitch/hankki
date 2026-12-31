@@ -7,10 +7,10 @@ import AppIntents
 //   밀어서 보기(스크롤)도 안 된다 → 들어가는 만큼 보여주고 나머지는 「외 N개」.
 
 enum Paper: String, AppEnum {
-    case grid, white, oat, sage, rose, mist, kraft, dark, theme
+    case grid, white, oat, sage, rose, mist, kraft, dark, theme, snow
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "종이"
     static var caseDisplayRepresentations: [Paper: DisplayRepresentation] = [
-        .grid: "연한 격자", .white: "하양", .oat: "오트", .sage: "세이지", .rose: "로즈", .mist: "안개", .kraft: "크라프트", .dark: "어둡게", .theme: "이달의 테마",
+        .grid: "연한 격자", .white: "하양", .oat: "오트", .sage: "세이지", .rose: "로즈", .mist: "안개", .kraft: "크라프트", .dark: "어둡게", .theme: "이달의 테마", .snow: "눈사람",
     ]
 }
 
@@ -73,6 +73,7 @@ struct Skin {
         case .kraft: base = Color(hex: 0xE8DCC8)
         case .theme: base = Color(css: themeBase, or: 0xF6F6F0)
         case .dark: base = Color(hex: 0x2E2C2A)
+        case .snow: base = Color(hex: 0xEDF2F5)
         }
         if night { base = Color(hex: 0x2E2C2A) }
         text = Color(hex: night ? 0xF2EBE0 : 0x3A3633)
@@ -157,6 +158,17 @@ struct MemoBoard: View {
                     .scaledToFit()
                     .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.55)], startPoint: .top, endPoint: .bottom) }
                     .opacity(0.36)
+            } else if e.paper == .snow {
+                // 눈 언덕 · 눈송이 · 오른쪽 아래 친구들 — 갤럭시 WidgetLook.snow 와 같은 모양
+                Canvas { c, s in
+                    c.fill(Path(ellipseIn: CGRect(x: -s.width * 0.24, y: s.height - 72, width: s.width * 0.87, height: 188)), with: .color(Color(hex: 0xF8FBFC)))
+                    c.fill(Path(ellipseIn: CGRect(x: s.width * 0.34, y: s.height - 55, width: s.width * 0.95, height: 188)), with: .color(.white))
+                    var z: UInt32 = 5
+                    func r() -> CGFloat { z = z &* 1664525 &+ 1013904223; return CGFloat(z >> 8) / CGFloat(1 << 24) }
+                    for _ in 0..<Int(s.width * s.height / 2600) { let d = 1.6 + r() * 1.8; c.fill(Path(ellipseIn: CGRect(x: r() * s.width, y: r() * max(1, s.height - 60), width: d, height: d)), with: .color(.white)) }
+                }
+                Image("snow").resizable().scaledToFit().frame(width: large ? 90 : 62).opacity(tab == 0 ? 0.5 : 0.28)
+                    .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 10).padding(.bottom, large ? 56 : 44)
             }
         }
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
