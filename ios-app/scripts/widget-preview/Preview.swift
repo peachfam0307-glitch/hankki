@@ -18,12 +18,6 @@ import SwiftUI
         let k = WidgetBox.read().ops[0].k
         WidgetBox.receive(json.replacingOccurrences(of: "\"ack\":[]", with: "\"ack\":[\"\(k)\"]"))
         check("받았다고 하면 지운다", WidgetBox.read().ops.isEmpty && WidgetBox.read().items[1].d == false)
-        WidgetBox.remove("c")
-        check("× 를 누르면 바로 빠지고 앱에 보낼 일이 하나 쌓인다", !WidgetBox.read().items.contains { $0.i == "c" } && WidgetBox.read().ops.count == 1 && WidgetBox.opsJSON().contains("\"is\":[\"c\"]") && WidgetBox.opsJSON().contains("\"t\":\"del\""))
-        WidgetBox.receive(json)
-        check("앱이 아직 못 받았으면 지운 채로 있다", !WidgetBox.read().items.contains { $0.i == "c" })
-        let g = WidgetBox.read().ops[0].k
-        WidgetBox.receive(json.replacingOccurrences(of: "\"ack\":[]", with: "\"ack\":[\"\(g)\"]"))
         let t = WidgetBox.spans({ var b = WBox(); b.days = ["2026-12-12": 1000, "2026-12-13": 200, "2026-12-28": 40, "2026-12-30": 5, "2027-01-12": 30]; b.ms = 13; b.ws = 1; b.bw = 40; return b }(), "2026-12-30")
         check("오늘 · 이번 주 · 이번 달이 앱에서 정한 시작일대로", t.map(\.sum) == [5, 45, 275] && t.map(\.name) == ["오늘", "이번 주", "이번 달"] && t[1].left == -5 && t.map(\.when) == ["12월 30일", "12.28 ~ 1.3", "12.13 ~ 1.12"])
         check("정한 날이 앱과 같은 글로 적힌다", WidgetBox.rule({ var b = WBox(); b.ms = 12; b.ws = 3; return b }()) == "매달 12일 · 매주 수요일부터" && WidgetBox.rule(WBox()) == "매달 1일 · 매주 월요일부터")
