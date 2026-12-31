@@ -184,7 +184,7 @@ public class WidgetTest {
         assertEquals(1, n[0]);
         assertTrue(WidgetStore.linkText(c).endsWith("(0)"));
         WidgetStore.link(c, "4");
-        assertEquals("한끼 앱과 저절로 맞춰지고 있어요", WidgetStore.linkText(c));
+        assertEquals("한끼 앱과 연결됐어요", WidgetStore.linkText(c));
     }
 
     @Test public void 끊긴_동안_한_일은_앱이_물어보면_다시_넘긴다() throws Exception {

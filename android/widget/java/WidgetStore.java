@@ -52,7 +52,7 @@ final class WidgetStore {
     static void link(Context c, String step) { prefs(c).edit().putString("link", step).putLong("linkat", System.currentTimeMillis()).apply(); }
     static String linkText(Context c) {
         String s = prefs(c).getString("link", "");
-        return "4".equals(s) ? "한끼 앱과 저절로 맞춰지고 있어요" : "한끼 앱을 켜면 저절로 맞춰져요 (" + (s.isEmpty() ? "0" : s) + ")";
+        return "4".equals(s) ? "한끼 앱과 연결됐어요" : "한끼 앱을 열면 연결돼요 (" + (s.isEmpty() ? "0" : s) + ")";
     }
 
     /** 「사러가기」에 보일 가게 */
