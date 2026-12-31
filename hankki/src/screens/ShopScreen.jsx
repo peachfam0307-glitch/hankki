@@ -139,6 +139,14 @@ export default function ShopScreen({ mode = 'shop' }) {
   const [, 다시그려] = useState(0)
   useEffect(() => { const f = () => 다시그려((n) => n + 1); window.addEventListener('hankki:wsent', f); return () => window.removeEventListener('hankki:wsent', f) }, [])   // 📱 메모로 보내졌으면 「보내기」 단추를 감춘다
   useEffect(() => { const 펴기 = () => { if (mode !== 'fridge' && 고르기펼까()) set모으기창(true) }; 펴기(); window.addEventListener('hankki:gather', 펴기); return () => window.removeEventListener('hankki:gather', 펴기) }, [mode])   // 📱 위젯에서 「요리 골라 담기」를 눌렀다
+  // 📱 위젯에서 장보기 · 가계부를 눌렀는데 «이미 이 화면»이면 — 내려 둔 자리나 「냉장고」 칸에 머물지 않고 그것이 보이게 (2026-12-31)
+  useEffect(() => {
+    const 가기 = (e) => {
+      if (/^(money|cost|span)$/.test(e.detail)) setTimeout(() => setViewState('cost'))
+      if (/^(shop|money|cost|span)$/.test(e.detail)) setTimeout(() => [...document.querySelectorAll('.app-frame .screen')].at(-1)?.scrollTo(0, 0), 80)
+    }
+    window.addEventListener('hankki:go', 가기); return () => window.removeEventListener('hankki:go', 가기)
+  }, [])
   // 인라인 시트(쇼핑몰 편집·추가/편집 폼) — 뒤로가기로 닫기(비우기 확인은 ConfirmSheet 자체 처리)
   useLayerBack(editShops, () => setEditShops(false))
   useLayerBack(!!shopForm, () => setShopForm(null))
