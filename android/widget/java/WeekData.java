@@ -61,14 +61,15 @@ final class WeekData {
         return best;
     }
 
-    private static JSONObject theme(Context c) { return latest(all(c).optJSONArray("themes"), ShoppingWidget.today()); }
+    /** 그림이 두 장(장보기 · 나머지 장) 든 것만 쓴다 — 31판까지의 옛 테마는 안 그린다 */
+    private static JSONObject theme(Context c) { JSONObject t = latest(all(c).optJSONArray("themes"), ShoppingWidget.today()); return t == null || t.optString("img1").isEmpty() ? null : t; }
 
     static int themeColor(Context c) {
         JSONObject t = theme(c);
-        try { return t == null ? 0xFFF6F6F0 : android.graphics.Color.parseColor(t.optString("base")); } catch (IllegalArgumentException e) { return 0xFFF6F6F0; }
+        try { return t == null ? 0xFFFBF4EA : android.graphics.Color.parseColor(t.optString("base")); } catch (IllegalArgumentException e) { return 0xFFFBF4EA; }
     }
 
-    static File themeFile(Context c) { JSONObject t = theme(c); File f = t == null ? null : file(c, t.optString("img")); return f != null && f.exists() ? f : null; }
+    static File themeFile(Context c, boolean faint) { JSONObject t = theme(c); File f = t == null ? null : file(c, t.optString(faint ? "img1" : "img")); return f != null && f.exists() ? f : null; }
 
     static File file(Context c, String path) { return path.isEmpty() ? null : new File(new File(c.getFilesDir(), "widget"), path.replaceAll("[^A-Za-z0-9._-]", "_")); }
 
@@ -84,7 +85,7 @@ final class WeekData {
         shown.run();   // 글부터 보이고 그림은 받는 대로
         String today = ShoppingWidget.today();
         JSONObject t = theme(c);
-        if (t != null) image(c, t.optString("img"));
+        if (t != null) for (String k : new String[]{"img", "img1"}) image(c, t.optString(k));
         JSONArray all = sections(c, today);
         for (int i = 0; i < all.length(); i++) {
             JSONArray it = all.optJSONArray(i).optJSONArray(1);

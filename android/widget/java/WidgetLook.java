@@ -127,16 +127,7 @@ final class WidgetLook {
             Bitmap t = theme();
             if (t != null) {
                 int th = Math.round(w * (float) t.getHeight() / t.getWidth());
-                Bitmap band = Bitmap.createBitmap(w, th, Bitmap.Config.ARGB_8888);
-                Canvas b = new Canvas(band);
-                b.drawBitmap(t, null, new Rect(0, 0, w, th), q);
-                Paint fade = new Paint();
-                fade.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-                fade.setShader(new LinearGradient(0, 0, 0, th * .55f, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));   // 위쪽은 종이로 스며들게
-                b.drawRect(0, 0, w, th, fade);
-                Paint soft = new Paint(Paint.FILTER_BITMAP_FLAG);
-                soft.setAlpha(92);   // 36% — 글씨가 먼저 읽히게 연하게
-                p.drawBitmap(band, 0, h - th, soft);
+                p.drawBitmap(t, null, new Rect(0, h - th, w, h), q);   // 연한 정도는 그림에 들어 있다
             }
         }
         Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -196,8 +187,8 @@ final class WidgetLook {
     }
 
     private Bitmap theme() {
-        File f = WeekData.themeFile(c);
+        File f = WeekData.themeFile(c, faint);
         Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
-        return b != null ? b : BitmapFactory.decodeResource(c.getResources(), R.drawable.w_theme);
+        return b != null ? b : BitmapFactory.decodeResource(c.getResources(), faint ? R.drawable.w_theme1 : R.drawable.w_theme);
     }
 }
