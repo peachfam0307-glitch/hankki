@@ -85,6 +85,26 @@ public class ShoppingWidget extends AppWidgetProvider {
         if (a != null) a.set(android.app.AlarmManager.RTC, next, PendingIntent.getBroadcast(c, 9, new Intent(c, ShoppingWidget.class).setAction(DAY), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     }
 
+    static final int PAD = 34;   // 종이 좌우 여백(dp)
+
+    /** 아랫줄 단추 — 글자 너비를 «재서» 들어가는 것 가운데 제일 넉넉한 짝을 고른다. {적기, 사러가기(null 없음 · "" 그림만), 얼마 썼어요, 수정} */
+    static String[] foot(Context c, int room, float scale, int kind) {
+        String a = "＋ 적기", p = "＋", s = "사러가기", f = "얼마 썼어요?", e = "수정하기", m = "수정";
+        String[][] all = kind == 1 ? new String[][]{{a, null, null, "가계부 보기"}, {p, null, null, "가계부 보기"}, {p, null, null, "가계부"}, {p, null, null, "보기"}}
+                : kind == 2 ? new String[][]{{a, null, f, e}, {a, null, f, m}, {p, null, f, m}, {a, null, null, e}, {p, null, null, e}, {p, null, null, m}}
+                : new String[][]{{a, s, null, e}, {a, s, null, m}, {a, "", null, e}, {a, "", null, m}, {p, "", null, m}, {p, null, null, m}};
+        android.graphics.Paint q = new android.graphics.Paint();
+        q.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        q.setTextSize(16 * scale * c.getResources().getConfiguration().fontScale);
+        for (String[] k : all) {
+            float need = 38 + 29 + q.measureText(k[0]) + 34 + q.measureText(k[3]) + 6;   // 톱니 · 적기 · 수정 · 숨 쉴 틈
+            if (k[1] != null) need += 55 + (k[1].isEmpty() ? 0 : 5 + q.measureText(k[1]));
+            if (k[2] != null) need += 14 + q.measureText(k[2]);
+            if (need <= room) return k;
+        }
+        return all[all.length - 1];
+    }
+
     static RemoteViews views(Context c, int id) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_memo);
         JSONArray items = WidgetStore.items(c);
@@ -127,14 +147,15 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_sums, open(c, 11, new Intent(c, WidgetSpanActivity.class)));
 
         boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
-        for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) look.size(v, t, 16);
+        float foot = w < 200 ? 1 : look.scale;   // 아주 좁은 위젯은 아랫줄만 보통 글자로 — 안 그러면 「수정」이 잘린다
+        for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) v.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 16 * foot);
         look.size(v, R.id.w_search_t, 15);
         look.size(v, R.id.w_empty, w < 250 ? 13 : 15);
         look.ink(v, R.id.w_empty, WidgetLook.OFF);
-        look.ink(v, R.id.w_edit, money ? WidgetLook.TEXT : WidgetLook.MAIN);
         for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
-        v.setTextViewText(R.id.w_write, w < 72 + (money ? 215 : 150) * look.scale ? "＋" : "＋ 적기");
-        v.setTextViewText(R.id.w_edit, money ? "가계부 보기" : w >= 72 + 268 * look.scale || w < 72 + 262 * look.scale ? "수정하기" : "수정");
+        String[] fit = foot(c, w - PAD, foot, money ? 1 : all ? 2 : 0);
+        v.setTextViewText(R.id.w_write, fit[0]);
+        v.setTextViewText(R.id.w_edit, fit[3]);
         v.setTextViewText(R.id.w_find, "얼마 썼어요?");
         v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
@@ -142,12 +163,11 @@ public class ShoppingWidget extends AppWidgetProvider {
         show(v, R.id.w_edit, !cook);
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
-        boolean shop = page == 0 && !all && !flat;
-        show(v, R.id.w_shop, shop && w >= 72 + (150 + 40) * look.scale);
-        show(v, R.id.w_shop_t, w >= 72 + (150 + 112) * look.scale);   // 좁으면 그림만
+        show(v, R.id.w_shop, page == 0 && !flat && fit[1] != null);
+        show(v, R.id.w_shop_t, fit[1] != null && !fit[1].isEmpty());   // 좁으면 그림만
         look.size(v, R.id.w_shop_t, 16);
         v.setOnClickPendingIntent(R.id.w_shop, open(c, 10, new Intent(c, WidgetMallActivity.class)));
-        show(v, R.id.w_find, all && w >= 72 + 258 * look.scale);
+        show(v, R.id.w_find, page == 0 && fit[2] != null);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게

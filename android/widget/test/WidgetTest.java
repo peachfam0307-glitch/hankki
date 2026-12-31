@@ -111,6 +111,31 @@ public class WidgetTest {
         assertFalse(WidgetLink.send(c));
     }
 
+    /** 창업자 2026-12-31 「수정하기에도 버튼처럼 만들어줘」 — 단추가 넓어져도 어느 폭 · 글자 크기에서든 안 잘린다 */
+    @Test public void 아래_단추가_어느_폭에서도_안_잘린다() throws Exception {
+        open(list("[]"));
+        StringBuilder bad = new StringBuilder();
+        for (int size = 0; size < 3; size++) for (int tab = 0; tab < 2; tab++) for (int q = 186; q <= 420; q += 6) {
+            WidgetStore.look(c, 21, 0, 100, size);
+            WidgetStore.tab(c, 21, tab);
+            WidgetLook.forTest = new int[]{q, 340};
+            View o = ShoppingWidget.views(c, 21).apply(c, new FrameLayout(c));
+            o.measure(View.MeasureSpec.makeMeasureSpec(q * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(340 * 3, View.MeasureSpec.EXACTLY));
+            ViewGroup f = o.findViewById(R.id.w_foot);
+            int got = f.getMeasuredWidth(), need = 0;
+            for (int i = 0; i < f.getChildCount(); i++) {
+                View k = f.getChildAt(i);
+                if (k.getVisibility() == View.GONE || k.getId() == R.id.w_gap) continue;
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) k.getLayoutParams();
+                k.measure(p.width > 0 ? View.MeasureSpec.makeMeasureSpec(p.width, View.MeasureSpec.EXACTLY) : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(46 * 3, View.MeasureSpec.AT_MOST));
+                need += k.getMeasuredWidth() + p.getMarginStart();
+            }
+            if (need > got) bad.append("\n글자 ").append(size).append(tab == 0 ? " 장보기 " : " 가계부 ").append(q).append("dp: ").append((need - got) / 3).append("dp 모자람");
+        }
+        WidgetLook.forTest = null;
+        assertEquals("", bad.toString());
+    }
+
     @Test public void 꾸미기_창이_화면보다_길면_밀린다() throws Exception {
         android.app.Activity a = Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get();
         View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);

@@ -204,8 +204,10 @@ const 분량시작 = /[\s(]*(\d|½|⅓|⅔|¼|¾|⅛|반\s?개|반\s?쪽|반\s?�
 //    「1망」·「1단」·「1팩」이 전부 빠져나갔다(첫 판에서 실제로 그랬다 · 규칙 12 로 잡았다).
 //    ✅ 뒤가 «끝이거나 낱말이 아닌 것»으로 본다.
 const 파는단위 = /^\s*\d+(\.\d+)?\s*(g|kg|ml|L|리터|망|단|팩|봉지|박스|판|캔|병|근|줄|손)(?![가-힣a-z])/i
+// 줄 앞에 붙은 줄표 · 점 · 체크 · 번호 (「- 한우채끝 600g」 · 「1. 감자 2개」)
+export const 글머리 = /^(?:[-—–=•·*✔✓☑▪◦●○◆◇■□▶►※]+\uFE0F?|\d{1,2}[.)](?=\s*\D))\s*/
 export function ingredientName(line = '') {
-  const 원문 = String(line).trim()
+  const 원문 = String(line).trim().replace(글머리, '')
   if (!원문) return ''
   const 괄호뗀것 = 원문.replace(/[(（][^)）]*[)）]/g, ' ').replace(/\s+/g, ' ').trim()
   const m = 괄호뗀것.match(분량시작)
