@@ -46,7 +46,7 @@
                         <TextView android:id="@+id/w_s2_n" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/w_text" android:textSize="16sp" android:textStyle="bold" />
                         <TextView android:id="@+id/w_s2_b" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/w_main" android:textSize="11sp" android:visibility="gone" />
                     </LinearLayout>
-                    <ImageView android:id="@+id/w_pen" android:layout_width="15dp" android:layout_height="15dp" android:contentDescription="며칠부터 셀지 정하기" android:src="@drawable/w_pen" />
+                    <ImageView android:id="@+id/w_pen" android:layout_width="19dp" android:layout_height="19dp" android:contentDescription="며칠부터 셀지 정하기" android:src="@drawable/w_pen" />
                 </LinearLayout>
                 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
                     <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:listSelector="@android:color/transparent" />
