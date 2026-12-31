@@ -24,7 +24,7 @@ const 카드들 = [
     솔직히 고백하자면 한끼의 시작은요.
     아이가 고등학교에 들어가면서
     올해 심적으로 참 많이 힘들었거든요.
-    <b>이러다가는 내가 죽겠다는 생각으로
+    <b>이러다 큰일 나겠다 싶어서
     시작한 일이었답니다.</b>`),
   편지(창(밤, 200, 1040, 552), `저는 요리하는 것도 좋아하고,
     가성비 따지며 물건 사는 것도,
@@ -65,14 +65,14 @@ const 카드들 = [
     2027년 새해에는 한끼가 좀 더 많은 분들께
     다가가길 조심스레 바라봅니다.
 
-    지금은 제 스트레스 푸는 돈을
+    지금은 제 시발비용<small>(스트레스를 돈으로 푸는 것)</small>을
     한끼에 다 투자하고 있어요 ㅋㅋ
     <b>한끼가 저에게는 참 소중합니다.</b>`),
   `<div class="card last"><div class="txt">${줄(`언젠가 소액이라도 수익이 나는 그날까지
     열심히 해 볼게요.
     한끼 많이 사랑해 주세요!`)}</div><h1>새해 복<br>많이 받으세요!</h1><div class="all"><img src="${친('뾰미')}" style="height:268px"><img src="${친('카롱')}" style="height:302px"><img src="${친('꼬르곰')}" style="height:333px"><img src="${친('펭펭')}" style="height:240px"><img src="${친('꼬비')}" style="height:115px"></div><div class="pill">App Store · Google Play 「한끼 레시피북」</div></div>`,
 ]
-const html = `<meta charset=utf8><style>${글꼴}
+const html = `<meta charset=utf8><style>${글꼴}.txt small{font-size:.8em;color:#8a7461}
 *{box-sizing:border-box;margin:0}body{width:1080px;font-family:'Gowun Batang',serif;color:#4a3a2c;-webkit-font-smoothing:antialiased}
 .card{position:relative;width:1080px;height:1350px;overflow:hidden;padding:72px;background:radial-gradient(circle at 50% 30%,#fffaf0,#f8ecd9)}
 .letter{display:flex;flex-direction:column}.letter .txt{margin:auto 0}
