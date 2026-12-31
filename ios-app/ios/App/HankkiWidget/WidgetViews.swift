@@ -303,13 +303,33 @@ struct MemoBoard: View {
     }
 
     // MARK: 아랫줄
-    // 옅은 단추 — 「수정하기에도 버튼처럼 만들어줘」(창업자 2026-12-31 · 갤럭시와 같은 모양). 좁은 폰에서는 양옆만 줄인다
+    // 옅은 단추 — 「수정하기에도 버튼처럼 만들어줘」(창업자 2026-12-31 · 갤럭시와 같은 모양)
     private func soft(_ t: String) -> some View {
-        ViewThatFits(in: .horizontal) { softIn(t, 12); softIn(t, 7) }
-    }
-    private func softIn(_ t: String, _ side: CGFloat) -> some View {
-        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, side).frame(height: footH - 2)
+        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: footH - 2)
             .background { Capsule().fill(Color(hex: 0xCDBFAF)).offset(y: 2); Capsule().fill(Color(hex: 0xEFE7DC)) }
+    }
+    private func plus(_ word: Bool) -> some View {
+        Link(destination: go(tab == 0 ? "add" : "cost")) {
+            Text(word ? "＋ 추가" : "＋").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: footH - 2)
+                .background { Capsule().fill(Color(hex: 0x685C51)).offset(y: 2); Capsule().fill(skin.accent) }
+        }
+    }
+    // 장보기 아랫줄 — 좁은 폰이면 숫자(2/18)를 먼저 빼고, 그래도 모자라면 「추가」 글자를 뺀다. 「사러가기」 글자는 늘 남는다
+    private func shopFoot(_ word: Bool, _ count: Bool) -> some View {
+        HStack(spacing: 8) {
+            plus(word)
+            if e.box.items.contains(where: { !($0.d ?? false) }) {
+                Link(destination: go("mall")) {
+                    HStack(spacing: 4) { Image(systemName: "cart.fill").font(.system(size: 12, weight: .bold)); Text("사러가기").font(.system(size: 14, weight: .bold)) }
+                        .foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: footH - 2)
+                        .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
+                }
+            }
+            Link(destination: go("gather")) { soft("요리 담기") }
+            Spacer(minLength: 0)
+            let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
+            if count && all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off).lineLimit(1).fixedSize() }
+        }
     }
 
     private var foot: some View {
@@ -324,24 +344,11 @@ struct MemoBoard: View {
                     .foregroundStyle(skin.main).padding(.horizontal, 12).frame(height: footH)
                     .background(skin.accent.opacity(0.13), in: Capsule())
                 }
+            } else if tab == 0 {
+                ViewThatFits(in: .horizontal) { shopFoot(true, true); shopFoot(true, false); shopFoot(false, false) }
             } else {
-                Link(destination: go(tab == 0 ? "add" : "cost")) {
-                    Text("＋ 추가").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).padding(.horizontal, 14).frame(height: footH - 2)
-                        .background { Capsule().fill(Color(hex: 0x685C51)).offset(y: 2); Capsule().fill(skin.accent) }
-                }
-                if tab == 0 {
-                    if e.box.items.contains(where: { !($0.d ?? false) }) {
-                        Link(destination: go("mall")) {
-                            HStack(spacing: 4) { Image(systemName: "cart.fill").font(.system(size: 12, weight: .bold)); Text("사러가기").font(.system(size: 14, weight: .bold)) }
-                                .foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: footH - 2)
-                                .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
-                        }
-                    }
-                    Link(destination: go("gather")) { soft("요리 담기") }
-                    Spacer(minLength: 0)
-                    let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
-                    if all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off) }
-                } else {
+                Group {
+                    plus(true)
                     Link(destination: go("money")) {
                         if large { soft("가계부 보기") } else { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).padding(.leading, 4) }
                     }
