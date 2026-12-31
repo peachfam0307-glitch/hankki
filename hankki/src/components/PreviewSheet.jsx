@@ -1,10 +1,13 @@
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import Portal from './Portal'
 import Icon from './Icon'
 import { useModalBack } from '../useBackHandler'
 import { whatsNew, unitOf, foldPacks } from '../data/whatsnew'
 import { StickerArt } from './Stickers'
 import { todayKST } from '../today'
+import { 편지왔나 } from '../data/새해편지'
+import { 조각 } from '../조각.jsx'
+import gom from '../assets/ui/widget/gom.webp'
 import { 앱안인가 } from '../nativeAuth'   // 🍎 아이폰 앱에선 「폴드」(갤럭시) 대신 「아이패드」(2026-09-13)
 
 // 📣 한끼 소식 — «방금 열렸어요» · «곧 열려요» · «그다음엔».
@@ -147,7 +150,10 @@ function NewsRow({ it, tone, 새로 = false }) {
   )
 }
 
+const LetterSheet = 조각(() => import('./LetterSheet'), null)   // 📏 열 때만 받는다
+
 export default function PreviewSheet({ onClose }) {
+  const [편지, set편지] = useState(false)
   useModalBack(onClose) // 뒤로가기 → 닫기
   // ⚠️ 시트를 여는 순간 한 번만 센다 — 열어둔 채 숫자가 흔들리면 안 된다.
   const news = useMemo(() => whatsNew(), [])
@@ -181,6 +187,16 @@ export default function PreviewSheet({ onClose }) {
             <button className="press" onClick={onClose} style={{ color: 'var(--text-sub)', fontSize: 16, fontWeight: 600 }}>닫기</button>
           </div>
           <div style={{ padding: '2px 16px 0' }}>
+
+            {/* 💌 새해 편지 — 팝업으로 안 띄운다. 읽고 싶은 사람이 눌러 읽는 한 줄 */}
+            {편지왔나() && (
+              <button type="button" className="press wg-band" data-letter="1" style={{ margin: '0 0 14px' }} onClick={() => set편지(true)}>
+                <img src={gom} alt="" draggable={false} />
+                <span><b>새해 편지가 왔어요</b><small>한끼를 만든 사람이 직접 썼어요</small></span>
+                <Icon name="chevron-right" size={20} color="var(--brown)" />
+              </button>
+            )}
+            {편지 && <LetterSheet onClose={() => set편지(false)} />}
 
             {/* 📱📱 «패드·폴드에서도 써요» (창업자 2026-08-13 *"우리앱 패드에서도 되는 것도 안내해야해"* ·
                     자리를 물으니 *"실사용자들이알아야지."* → **스토어가 아니라 앱 안**이다)

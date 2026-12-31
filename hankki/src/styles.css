@@ -5181,3 +5181,20 @@ html, body { overscroll-behavior: none; }
 .wg-end { display: flex; justify-content: space-between; }
 .wg-no { width: auto; padding: 12px; border: none; background: none; color: var(--text-sub); font-size: 15.5px; font-weight: 700; }
 @media (max-height: 640px) { .wg-art { height: 262px; } .wg-pic { height: 232px; } .wg-art ol { top: 14px; } .wg-art li { padding: 9px 12px; margin-bottom: 7px; } }
+
+/* 💌 새해 편지 — 한 장으로 쭉 내려 읽는다 (LetterSheet.jsx) */
+.lt { max-height: calc(100dvh - 34px); overflow-y: auto; padding: 0 22px calc(22px + var(--safe-bottom)); background: #fdf6ea; color: #4a3a2c; text-align: center; }
+.lt-top { position: relative; z-index: 1; height: 0; text-align: right; }
+.lt-top button { margin: 12px -8px 0 0; padding: 8px 15px; border-radius: 99px; background: rgba(255, 255, 255, .88); color: #6b5442; font-size: 15px; font-weight: 700; }
+.lt-cover { display: block; width: calc(100% + 44px); max-width: none; margin: 0 -22px 20px; }
+.lt small { font-size: 15px; font-weight: 700; color: #a2562c; }
+.lt h2 { margin: 5px 0 18px; font-size: 27px; line-height: 1.35; font-weight: 800; letter-spacing: -.6px; }
+.lt h3 { margin: 32px 0 6px; font-size: 21px; font-weight: 800; color: #a2562c; }
+.lt p { margin: 0 0 17px; font-size: 16.5px; line-height: 1.82; letter-spacing: -.2px; text-align: left; word-break: keep-all; }
+.lt b { color: #a2562c; }
+.lt ul { margin: 0 0 20px; padding: 0; list-style: none; }
+.lt li { padding: 11px 0; font-size: 16px; line-height: 1.5; border-bottom: 1.5px dashed #e6d3b6; word-break: keep-all; }
+.lt-fam, .lt-all { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin: 26px 0 18px; }
+.lt-all { gap: 2px; margin: 6px 0 22px; }
+.lt-fam figure { margin: 0; } .lt-fam figcaption { margin-top: 7px; font-size: 14.5px; font-weight: 700; color: #a2562c; }
+.lt > h2:last-of-type { margin-top: 30px; color: #a2562c; }
