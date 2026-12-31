@@ -56,7 +56,18 @@ public class WidgetTest {
         View v = ShoppingWidget.views(c, 7).apply(c, new FrameLayout(c));
         assertEquals("18,000원", ((android.widget.TextView) v.findViewById(R.id.w_s0_n)).getText().toString());
         assertEquals("32,000원 남음", ((android.widget.TextView) v.findViewById(R.id.w_s1_b)).getText().toString());
+        String m = ShoppingWidget.monthFrom(day, 1), z = ShoppingWidget.last(m, 0);
+        assertEquals(Integer.parseInt(m.substring(5, 7)) + ".1 ~ " + Integer.parseInt(z.substring(5, 7)) + "." + z.substring(8), ((android.widget.TextView) v.findViewById(R.id.w_s2_r)).getText().toString());
+        assertEquals("매달 1일 · 매주 월요일부터", ((android.widget.TextView) v.findViewById(R.id.w_span_t)).getText().toString());
         assertEquals("8,000원 더 씀", ((android.widget.TextView) v.findViewById(R.id.w_s2_b)).getText().toString());
+        for (int[] q : new int[][]{{344, 340}, {344, 260}, {230, 340}}) {   // 연필이 있는 크기에서 칸이 납작해져 숫자가 사라졌다(2026-12-31)
+            WidgetLook.forTest = q;
+            View o = ShoppingWidget.views(c, 7).apply(c, new FrameLayout(c));
+            o.measure(View.MeasureSpec.makeMeasureSpec(q[0] * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(q[1] * 3, View.MeasureSpec.EXACTLY));
+            View box = o.findViewById(R.id.w_s2);
+            assertTrue(q[0] + "x" + q[1], box.getMeasuredHeight() >= o.findViewById(R.id.w_s2_k).getMeasuredHeight() + o.findViewById(R.id.w_s2_n).getMeasuredHeight() + o.findViewById(R.id.w_s2_r).getMeasuredHeight() && o.findViewById(R.id.w_s2_n).getMeasuredHeight() > 30);
+        }
+        WidgetLook.forTest = null;
         WidgetStore.tab(c, 7, 0);
         assertEquals(View.GONE, ShoppingWidget.views(c, 7).apply(c, new FrameLayout(c)).findViewById(R.id.w_sums).getVisibility());
     }
@@ -149,9 +160,16 @@ public class WidgetTest {
         String j = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":1,\"ws\":1,\"ack\":[]}";
         open(j);
         WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
-        a.findViewById(R.id.p_less).performClick();
-        assertEquals("매달 28일부터", ((android.widget.TextView) a.findViewById(R.id.p_day)).getText().toString());
-        for (int i = 0; i < 13; i++) a.findViewById(R.id.p_more).performClick();
+        assertTrue(a.findViewById(R.id.p_m1).isSelected() && a.findViewById(R.id.p_mon).isSelected());
+        assertEquals(View.GONE, a.findViewById(R.id.p_numrow).getVisibility());
+        assertEquals(View.GONE, a.findViewById(R.id.p_days).getVisibility());
+        window(a, 0, "span-first");
+        a.findViewById(R.id.p_md).performClick();
+        android.widget.EditText num = a.findViewById(R.id.p_num);
+        for (String bad : new String[]{"", "0", "29", "31"}) { num.setText(bad); assertFalse(bad, a.findViewById(R.id.p_save).isEnabled()); }
+        num.setText("13");
+        assertTrue(a.findViewById(R.id.p_save).isEnabled());
+        a.findViewById(R.id.p_wd).performClick();
         a.findViewById(R.id.p_w0).performClick();
         window(a, 0, "span");
         a.findViewById(R.id.p_save).performClick();

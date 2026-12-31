@@ -172,24 +172,37 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     private static void show(RemoteViews v, int view, boolean yes) { v.setViewVisibility(view, yes ? View.VISIBLE : View.GONE); }
 
-    /** 오늘 · 이번 주 · 이번 달을 한 줄에. 달·주가 언제 시작하는지와 예산은 앱에서 정한 대로 */
+    static final String[] DAYS = {"일", "월", "화", "수", "목", "금", "토"};
+    private static String dot(String d) { return Integer.parseInt(d.substring(5, 7)) + "." + Integer.parseInt(d.substring(8)); }
+
+    /** 오늘 · 이번 주 · 이번 달을 한 줄에, 밑에 언제부터 언제까지인지. 달·주가 언제 시작하는지는 앱과 위젯이 같은 값을 쓴다 */
     private static void sums(Context c, RemoteViews v, WidgetLook look, int w) {
         String t = today();
         String[] from = {t, weekFrom(t, WidgetStore.weekStart(c)), monthFrom(t, WidgetStore.monthStart(c))}, to = {t, last(from[1], 2), last(from[2], 0)};
-        String[] name = {"오늘", "이번 주", Integer.parseInt(from[2].substring(5, 7)) + "월"};
+        int[] r = {R.id.w_s0_r, R.id.w_s1_r, R.id.w_s2_r};
+        String[] name = {"오늘", "이번 주", "이번 달"};
         long[] budget = {0, WidgetStore.budget(c, "w"), WidgetStore.budget(c, "m")};
         int[] box = {R.id.w_s0, R.id.w_s1, R.id.w_s2}, k = {R.id.w_s0_k, R.id.w_s1_k, R.id.w_s2_k}, n = {R.id.w_s0_n, R.id.w_s1_n, R.id.w_s2_n}, b = {R.id.w_s0_b, R.id.w_s1_b, R.id.w_s2_b};
         boolean narrow = w < 250;   // 좁으면 이번 달만
         show(v, box[0], !narrow);
         show(v, box[1], !narrow);
-        show(v, R.id.w_bar1, !narrow);
-        show(v, R.id.w_bar2, !narrow);
-        float cell = narrow ? w - 84 : (w - 108) / 3f, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필 자리 19 를 뺀다
+        boolean line = !narrow && (look.height == 0 || look.height >= 300);   // 자리가 있으면 「바꾸기」 줄, 없으면 연필만
+        show(v, R.id.w_span, line);
+        show(v, R.id.w_pen, !line);
+        v.setTextViewText(R.id.w_span_t, "매달 " + WidgetStore.monthStart(c) + "일 · 매주 " + DAYS[WidgetStore.weekStart(c)] + "요일부터");
+        look.ink(v, R.id.w_span_t, WidgetLook.TEXT);
+        look.ink(v, R.id.w_span_go, WidgetLook.MAIN);
+        look.size(v, R.id.w_span_t, 13);
+        look.size(v, R.id.w_span_go, 13);
+        float cell = narrow ? w - 84 : (w - 54 - (line ? 12 : 38)) / 3f - 8, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필이 있으면 그 자리도 뺀다
         for (int i = 0; i < 3; i++) {
             long sum = WidgetStore.sum(c, from[i], to[i]), left = budget[i] - sum;
             v.setTextViewText(k[i], name[i]);
             v.setTextViewText(n[i], won(sum) + "원");
             v.setTextViewText(b[i], budget[i] == 0 ? "" : left >= 0 ? won(left) + "원 남음" : won(-left) + "원 더 씀");
+            v.setTextViewText(r[i], i == 0 ? Integer.parseInt(t.substring(5, 7)) + "월 " + Integer.parseInt(t.substring(8)) + "일" : dot(from[i]) + " ~ " + dot(to[i]));
+            look.ink(v, r[i], WidgetLook.MAIN);
+            look.size(v, r[i], 11);
             show(v, b[i], budget[1] + budget[2] > 0 && !(narrow && look.height > 0 && look.height < 270));   // 제일 작을 때는 적은 줄이 먼저 보이게
             look.ink(v, k[i], WidgetLook.MAIN);
             look.ink(v, n[i], WidgetLook.TEXT);

@@ -2,30 +2,48 @@ package io.github.peachfam0307_glitch.twa;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** 가계부 합계를 며칠부터, 무슨 요일부터 셀지 — 앱의 「달 시작일 · 주 시작 요일」과 같은 값이다(창업자 2026-12-30 「그걸 유저들은 모를 것 같은데」) */
+/**
+ * 「가계부 기간 정하기」 — 이번 달은 며칠부터, 이번 주는 무슨 요일부터 셀지. 앱의 같은 창(FoodCostView.jsx 기간시트)과 글·순서·값이 같다.
+ *  창업자 2026-12-31 「설정을 앱이랑 위젯에 통일하는게 맞아. 대신 좀 쉽게 유저가 선택할 수있게」 → 흔한 값은 단추 하나, 다른 날만 직접.
+ */
 public class WidgetSpanActivity extends Activity {
     private static final int[] WEEK = {R.id.p_w0, R.id.p_w1, R.id.p_w2, R.id.p_w3, R.id.p_w4, R.id.p_w5, R.id.p_w6};
-    private final Handler hold = new Handler(Looper.getMainLooper());
     private int day, week;
+    private boolean ownDay, ownWeek;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.widget_span);
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         day = WidgetStore.monthStart(this);
         week = WidgetStore.weekStart(this);
-        step(R.id.p_less, -1);
-        step(R.id.p_more, 1);
-        for (int i = 0; i < 7; i++) { final int k = i; findViewById(WEEK[i]).setOnClickListener(v -> { week = k; show(); }); }
+        ownDay = day != 1;
+        ownWeek = week > 1;
+        EditText num = findViewById(R.id.p_num);
+        if (ownDay) num.setText(String.valueOf(day));
+        num.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
+            @Override public void onTextChanged(CharSequence s, int a, int c, int d) { }
+            @Override public void afterTextChanged(Editable s) { show(); }
+        });
+        tap(R.id.p_m1, () -> ownDay = false);
+        tap(R.id.p_md, () -> ownDay = true);
+        tap(R.id.p_mon, () -> { ownWeek = false; week = 1; });
+        tap(R.id.p_sun, () -> { ownWeek = false; week = 0; });
+        tap(R.id.p_wd, () -> ownWeek = true);
+        for (int i = 0; i < 7; i++) { final int k = i; tap(WEEK[i], () -> week = k); }
         findViewById(R.id.p_save).setOnClickListener(v -> {
+            if (!good()) return;
             boolean same = day == WidgetStore.monthStart(this) && week == WidgetStore.weekStart(this);
             if (!same && !WidgetStore.start(this, day, week)) Toast.makeText(this, "한끼 앱을 한 번 열어 주세요", Toast.LENGTH_SHORT).show();
             ShoppingWidget.refresh(this);
@@ -34,25 +52,28 @@ public class WidgetSpanActivity extends Activity {
         show();
     }
 
-    /** 누를 때마다 하루, 꾹 누르면 죽 */
-    private void step(int id, int by) {
-        View v = findViewById(id);
-        Runnable go = () -> { day = (day - 1 + by + 28) % 28 + 1; show(); };
-        v.setOnClickListener(x -> go.run());
-        v.setOnLongClickListener(x -> {
-            hold.post(new Runnable() { @Override public void run() { if (!v.isPressed()) return; go.run(); hold.postDelayed(this, 90); } });
-            return true;
-        });
-    }
+    private void tap(int id, Runnable go) { findViewById(id).setOnClickListener(v -> { go.run(); show(); }); }
+    private boolean good() { return day >= 1 && day <= 28; }   // 29 · 30 · 31 은 2월에 없다
 
     private void show() {
-        String from = ShoppingWidget.monthFrom(ShoppingWidget.today(), day), to = ShoppingWidget.last(from, 0);
-        ((TextView) findViewById(R.id.p_day)).setText("매달 " + day + "일부터");
-        ((TextView) findViewById(R.id.p_range)).setText("지금은 " + md(from) + " ~ " + md(to));
-        for (int i = 0; i < 7; i++) findViewById(WEEK[i]).setSelected(i == week);
+        String typed = ((EditText) findViewById(R.id.p_num)).getText().toString(), t = ShoppingWidget.today(), w = ShoppingWidget.weekFrom(t, week);
+        day = !ownDay ? 1 : typed.isEmpty() ? 0 : Integer.parseInt(typed);
+        String m = good() ? ShoppingWidget.monthFrom(t, day) : "";
+        on(R.id.p_m1, !ownDay);
+        on(R.id.p_md, ownDay);
+        on(R.id.p_mon, !ownWeek && week == 1);
+        on(R.id.p_sun, !ownWeek && week == 0);
+        on(R.id.p_wd, ownWeek);
+        for (int i = 0; i < 7; i++) on(WEEK[i], i == week);
+        for (int id : new int[]{R.id.p_numrow, R.id.p_tip}) findViewById(id).setVisibility(ownDay ? View.VISIBLE : View.GONE);
+        findViewById(R.id.p_days).setVisibility(ownWeek ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(R.id.p_range)).setText(good() ? md(m) + " ~ " + md(ShoppingWidget.last(m, 0)) : typed.isEmpty() ? "며칠부터 셀지 숫자를 적어 주세요" : "1부터 28까지 적을 수 있어요");
+        ((TextView) findViewById(R.id.p_wrange)).setText(md(w) + " " + ShoppingWidget.DAYS[week] + " ~ " + md(ShoppingWidget.last(w, 2)) + " " + ShoppingWidget.DAYS[(week + 6) % 7]);
+        View save = findViewById(R.id.p_save);
+        save.setEnabled(good());
+        save.setAlpha(good() ? 1 : .4f);
     }
 
+    private void on(int id, boolean yes) { findViewById(id).setSelected(yes); }
     private static String md(String d) { return Integer.parseInt(d.substring(5, 7)) + "월 " + Integer.parseInt(d.substring(8)) + "일"; }
-
-    @Override protected void onDestroy() { hold.removeCallbacksAndMessages(null); super.onDestroy(); }
 }

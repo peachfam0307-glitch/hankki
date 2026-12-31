@@ -2070,12 +2070,39 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 
 /* 💰 [2026-09-17 시제품] 식비 보는 곳 — 잣대는 «주»(창업자 «주단위로 계획하는거») */
 .fc { padding-bottom: 8px; }
+/* 📅 한눈에 셋 ＋ 기간 정하기 창 (창업자 2026-12-31 「시안대로 만들어줘」) */
+.fc-top { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 13px; margin-top: 14px; text-align: center; }
+.fc-tiles { display: flex; gap: 7px; }
+.fc-tiles button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 2px; border-radius: 14px; background: var(--cream); color: var(--text); white-space: nowrap; }
+.fc-tiles span { font-size: 14px; font-weight: 600; }
+.fc-tiles b { font-size: 18px; font-weight: 800; letter-spacing: -.6px; }
+.fc-tiles small { font-size: 12.5px; color: var(--text-sub); }
+.fc-tiles button.on { background: var(--brown); }
+.fc-tiles button.on * { color: #fff; }
+.fc-set { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 10px; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: none; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.3px; }
+.fc-set em { flex: none; font-style: normal; color: var(--brown); }
+.fc-top .fc-ref { margin-top: 11px; }
+.fc-more { display: flex; justify-content: space-between; margin-top: 4px; }
+.fc-more button { padding: 10px 6px; background: none; color: var(--brown); font-size: 14.5px; font-weight: 700; }
+.fc-more button:only-child { margin: 0 auto; }
+.fc-none { padding: 26px 0 10px; text-align: center; font-size: 14.5px; color: var(--text-sub); }
+.fc-span { padding: 22px 16px calc(18px + var(--safe-bottom)); text-align: left; }
+.fc-span h2 { font-size: 21px; font-weight: 800; margin: 0 4px; }
+.fc-span p { margin: 5px 4px 0; font-size: 14.5px; color: var(--text-sub); }
+.fc-span section { margin-top: 14px; padding: 15px 13px; border-radius: 17px; background: var(--cream); text-align: center; }
+.fc-span h3 { font-size: 16.5px; font-weight: 700; letter-spacing: -.4px; text-align: left; margin: 0; }
+.fc-span-pick { display: flex; gap: 7px; margin-top: 12px; }
+.fc-span-pick button { flex: 1; min-width: 0; height: 46px; border-radius: 13px; background: var(--surface); color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: -.4px; white-space: nowrap; }
+.fc-span-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 9px; }
+.fc-span-days button { height: 42px; border-radius: 12px; background: var(--surface); color: var(--text); font-size: 15.5px; }
+.fc-span-pick button.on, .fc-span-days button.on { background: var(--brown); color: #fff; font-weight: 700; }
+.fc-span-num { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 13px; font-size: 17px; color: var(--text); }
+.fc-span-num input { width: 78px; padding: 7px 0; text-align: center; font: inherit; font-size: 23px; font-weight: 700; color: var(--text); background: var(--surface); border: 2px solid var(--brown); border-radius: 12px; outline: none; }
+.fc-span small { display: block; margin-top: 7px; font-size: 13.5px; color: var(--text-sub); }
+.fc-span-res { display: block; margin-top: 12px; font-size: 14.5px; font-weight: 700; color: var(--brown); letter-spacing: -.2px; }
 .fc-empty { padding: 34px 10px; text-align: center; }
 .fc-empty-t { font-size: 17px; font-weight: 700; }
 .fc-empty-s { font-size: 15px; color: var(--text-sub); margin-top: 7px; line-height: 1.7; }
-.fc-big { background: var(--today-grad); border-radius: 18px; padding: 18px; text-align: center; margin-top: 14px; }
-.fc-k { font-size: 13.5px; color: var(--text-sub); }
-.fc-date { font-size: 12px; margin-left: 4px; }
 .fc-v { font-size: 34px; font-weight: 800; color: var(--brown); letter-spacing: -.6px; margin-top: 3px; }
 .fc-v em { font-size: 17px; font-style: normal; font-weight: 700; margin-left: 2px; }
 .fc-ref { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 13px; color: var(--text-sub); }
@@ -2103,7 +2130,6 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 .fc-weeks button.now em, .fc-weeks button.now span { color: var(--brown); }
 .fc-weeks button i { display: block; width: 11px; background: var(--sand); border-radius: 3px 3px 0 0; }
 .fc-weeks button.now i { background: var(--brown); }
-.fc-back { width: 100%; margin-top: 8px; padding: 9px 0; border-radius: 11px; background: var(--cream); color: var(--brown); font-size: 14px; font-weight: 700; }
 .fc-out-btn { width: 100%; margin-top: 13px; padding: 13px 0; border-radius: 13px; background: var(--cream); color: var(--brown); font-weight: 700; font-size: 16px; }
 .fc-wk-head { display: flex; justify-content: space-between; align-items: baseline; margin: 20px 2px 8px; font-size: 13.5px; color: var(--text-sub); }
 .fc-wk-head b { font-size: 15px; color: var(--text); }
@@ -2135,24 +2161,11 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 .fc-bud-s { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--text-sub); }
 .fc-bud-s b { font-size: 15px; color: var(--text); }
 .fc-bud-s button { font-size: 12.5px; color: var(--brown); font-weight: 700; background: none; }
-.fc-bud-new { margin-top: 12px; width: 100%; padding: 10px 0; border-radius: 11px; background: var(--cream); color: var(--brown); font-size: 14.5px; font-weight: 700; }
 .fc-bud-ref { margin-top: 9px; font-size: 13px; color: var(--text-sub); text-align: center; }
-/* 📅 달 시작일 (2026-09-20 창업자 「9월 13일-10월 12일로 계산」) — 달별에서만 뜨는 한 줄 ＋ 1~28 고르는 판 */
-.fc-mstart { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 8px 12px; border-radius: 11px; background: var(--cream); color: var(--text-sub); font-size: 13.5px; }
-.fc-mstart .fc-date { color: var(--text-sub); }
-.fc-mstart-in { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
-.fc-mstart-in input[type=date] { width: auto; min-width: 190px; font-size: 18px; padding: 10px 12px; }
-.fc-mstart-in input { width: 92px; padding: 10px 0; text-align: center; font-size: 26px; font-weight: 700; color: var(--brown); background: var(--cream); border: 2px solid var(--brown); border-radius: 12px; }
-.fc-mstart-in span { font-size: 16px; color: var(--text); }
 .fc-ask-btns button:disabled { opacity: .4; }
 
-/* 📅 잣대 고르기 — 주 · 달 · 기간 */
-.fc-scale { display: flex; gap: 6px; margin-top: 12px; }
-.fc-scale button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; border-radius: 12px; font-size: 14.5px; font-weight: 700; color: var(--text-sub); background: var(--cream); border: 1px solid var(--line); }
-.fc-scale button.on { background: var(--surface); color: var(--brown); border-color: var(--brown); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 .fc-range { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 14px; color: var(--text-sub); }
 .fc-range input { flex: 1; min-width: 0; padding: 11px 10px; border-radius: 11px; border: 1.5px solid var(--brown); background: var(--surface); font-size: 14.5px; font-family: inherit; color: var(--text); font-weight: 600; }
-.fc-range-k { font-size: 12.5px; color: var(--text-sub); margin-top: 10px; }
 
 /* 🧮 계산기 — 더한 것들을 위에 줄줄이 */
 .fc-calc { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: baseline; font-size: 14px; color: var(--text-sub); margin-bottom: 6px; }
