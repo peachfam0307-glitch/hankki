@@ -196,10 +196,10 @@ struct MemoBoard: View {
     }
 
     // MARK: 장보기
-    private var left: [WItem] { e.box.items.filter { !($0.d ?? false) } + e.box.items.filter { $0.d ?? false } }
 
     private var shop: some View {
-        rows(left, height: 32, empty: "살 것이 없어요\n앱에서 요리를 골라 담아 보세요") { x in
+        // 산 것도 «제자리»에서 줄만 긋는다(창업자 2026-12-31 「줄만 가게 보여지면 안돼?」)
+        rows(e.box.items, height: 32, empty: "살 것이 없어요\n앱에서 요리를 골라 담아 보세요", done: { $0.d ?? false }) { x in
             let done = x.d ?? false
             Button(intent: CheckIntent(x.i)) {
                 HStack(spacing: 11) {
@@ -353,13 +353,15 @@ struct MemoBoard: View {
     }
 
     /// 들어가는 만큼만 보여주고, 넘치면 마지막 줄에 「외 N개」
-    private func rows<T: Hashable, V: View>(_ list: [T], height: CGFloat, empty: String, @ViewBuilder row: @escaping (T) -> V) -> some View {
+    private func rows<T: Hashable, V: View>(_ list: [T], height: CGFloat, empty: String, done: ((T) -> Bool)? = nil, @ViewBuilder row: @escaping (T) -> V) -> some View {
         GeometryReader { g in
             let h = (large ? height : 25) * (e.size.scale * 0.6 + 0.4), fit = max(1, Int((g.size.height + 1) / h)), over = list.count > fit, n = over ? max(1, fit - 1) : list.count
             if list.isEmpty { note(empty) } else {
+                // 밀어서 볼 수 없다 → 보이는 것을 다 샀으면 다음 묶음을 보여 준다
+                let from = done.map { d in over ? (stride(from: 0, to: list.count, by: n).first { s in list[s..<min(s + n, list.count)].contains { !d($0) } } ?? 0) : 0 } ?? 0
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(list.prefix(n).enumerated()), id: \.offset) { _, x in row(x).frame(height: h) }
-                    if over { Text("외 \(list.count - n)개").font(.system(size: 13)).foregroundStyle(skin.off).frame(height: h) }
+                    ForEach(Array(list.dropFirst(from).prefix(n).enumerated()), id: \.offset) { _, x in row(x).frame(height: h) }
+                    if over { Text("외 \(list.count - min(n, list.count - from))개").font(.system(size: 13)).foregroundStyle(skin.off).frame(height: h) }
                 }
             }
         }
