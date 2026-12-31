@@ -25,7 +25,7 @@ struct MemoProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for c: LookIntent, in context: Context) async -> Timeline<MemoEntry> {
-        await WidgetWeek.refresh(day: WidgetBox.today())
+        await WidgetWeek.refresh(day: WidgetBox.today(), next: WidgetBox.today(WidgetBox.nextMidnight()))
         // 자정에 달과 주가 바뀐다 → 다음 날 것도 미리 넣어 둔다
         return Timeline(entries: [entry(c, .now), entry(c, WidgetBox.nextMidnight())], policy: .after(.now.addingTimeInterval(6 * 3600)))
     }

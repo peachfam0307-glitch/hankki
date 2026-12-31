@@ -23,7 +23,7 @@ import SwiftUI
         check("정한 날이 앱과 같은 글로 적힌다", WidgetBox.rule({ var b = WBox(); b.ms = 12; b.ws = 3; return b }()) == "매달 12일 · 매주 수요일부터" && WidgetBox.rule(WBox()) == "매달 1일 · 매주 월요일부터")
         check("해가 바뀌어도 달 첫날이 맞다", WidgetBox.spans({ var b = WBox(); b.days = ["2026-12-13": 7]; b.ms = 13; return b }(), "2027-01-05")[2] == WidgetBox.Span(name: "이번 달", sum: 7, left: nil, when: "12.13 ~ 1.12"))
         // ── 이번 주 레시피(진짜 사이트에서)
-        await WidgetWeek.refresh(day: WidgetBox.today())
+        await WidgetWeek.refresh(day: WidgetBox.today(), next: WidgetBox.today(WidgetBox.nextMidnight()))
         let w = WidgetWeek.now(WidgetBox.today())
         print("이번 주:", w?.title ?? "(못 받음 — 새 웹이 아직 안 올라갔을 수 있다)")
         let names = ["꼬막무침", "백종원 꼬막비빔밥", "꼬막찜 부추양념장", "꼬막미나리전"], ids = ["muchim", "bibimbap-paik", "jjim-buchu", "minari-jeon"]

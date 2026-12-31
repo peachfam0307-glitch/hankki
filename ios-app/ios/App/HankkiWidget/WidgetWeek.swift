@@ -24,7 +24,7 @@ enum WidgetWeek {
     }
 
     /// 받아 온다. 하나라도 실패하면 가진 것을 그대로 쓴다.
-    static func refresh(day: String) async {
+    static func refresh(day: String, next: String) async {
         guard let dir = WidgetBox.folder, let list = path("week.json"), let mark = path("at") else { return }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let last = (try? String(contentsOf: mark, encoding: .utf8)).flatMap(Double.init) ?? 0
@@ -32,7 +32,8 @@ enum WidgetWeek {
             try? d.write(to: list, options: .atomic)
             try? String(Date().timeIntervalSince1970).write(to: mark, atomically: true, encoding: .utf8)
         }
-        let want = (now(day)?.items.prefix(4).map(\.img) ?? []) + [theme(day)?.img, theme(day)?.img1].compactMap { $0 }
+        // 내일 것도 미리 — 월요일 0시에 새 주로 넘어갈 때 그림이 아직 없으면 꼬르곰 얼굴로 나온다
+        let want = [day, next].flatMap { d in (now(d)?.items.prefix(4).map(\.img) ?? []) + [theme(d)?.img, theme(d)?.img1].compactMap { $0 } }
         for img in want where !img.isEmpty {
             guard let f = path(img), !FileManager.default.fileExists(atPath: f.path), let d = await get(img) else { continue }
             try? d.write(to: f, options: .atomic)
