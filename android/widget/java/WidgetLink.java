@@ -99,12 +99,18 @@ final class WidgetLink extends CustomTabsCallback {
     }
 
     @Override public void onPostMessage(String message, Bundle extras) {
-        if (message != null && message.length() < 40000 && WidgetStore.receive(c, message)) { WidgetStore.link(c, "4"); ShoppingWidget.refresh(c); }
+        if (message == null || message.length() >= 40000) return;
+        if (WidgetStore.receive(c, message)) { WidgetStore.link(c, "4"); ShoppingWidget.refresh(c); }
+        post("{\"pong\":1}");   // 「들었다」 — 대답이 없으면 웹앱이 «길이 끊겼다»를 안다(29판부터 · 폰이 껍데기를 재우면 끊긴다)
+        if (message.contains("\"ping\"")) send(c);
     }
 
     private boolean post(String text) {
         try { CustomTabsSession s = session(); return s != null && s.postMessage(text, null) == CustomTabsService.RESULT_SUCCESS; } catch (RuntimeException e) { return false; }
     }
+
+    /** 지금 웹앱과 이어져 있나 */
+    static boolean alive() { WidgetLink l = live; return l != null && l.ready; }
 
     static void send(Context c) {
         WidgetLink l = live;

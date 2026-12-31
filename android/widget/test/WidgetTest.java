@@ -125,6 +125,26 @@ public class WidgetTest {
         assertEquals("한끼 앱과 저절로 맞춰지고 있어요", WidgetStore.linkText(c));
     }
 
+    @Test public void 끊긴_동안_한_일은_앱이_물어보면_다시_넘긴다() throws Exception {
+        String j = list("[]");
+        open(j);
+        WidgetStore.remove(c, new JSONArray("[\"a\"]"));
+        String k = WidgetStore.ops(c).getJSONObject(0).getString("k");
+        android.app.Application app = (android.app.Application) c.getApplicationContext();
+        while (org.robolectric.Shadows.shadowOf(app).getNextStartedActivity() != null) { }
+        ask(j);
+        Intent in = org.robolectric.Shadows.shadowOf(app).getNextStartedActivity();
+        assertEquals(LauncherActivity.class.getName(), in.getComponent().getClassName());
+        assertTrue(Uri.decode(WidgetStore.url(c, in.getData()).toString()).contains(k));   // 남은 일이 앱 주소에 실린다
+        assertEquals("bcd", names());
+        ask(list("[\"" + k + "\"]"));   // 앱이 이미 받았으면 다시 켜지 않는다
+        assertNull(org.robolectric.Shadows.shadowOf(app).getNextStartedActivity());
+    }
+
+    private void ask(String json) {
+        Robolectric.buildActivity(WidgetReceiveActivity.class, new Intent(Intent.ACTION_VIEW, Uri.parse("hankki-widget://list?s=1&d=" + Uri.encode(json)))).create();
+    }
+
     @Test public void 며칠부터_셀지_위젯에서_정한다() throws Exception {
         String j = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":1,\"ws\":1,\"ack\":[]}";
         open(j);

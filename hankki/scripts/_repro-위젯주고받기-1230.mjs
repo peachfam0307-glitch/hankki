@@ -93,6 +93,15 @@ await p.evaluate(() => sessionStorage.setItem('이른문', '1')); await p.reload
 본다('앱이 다 뜨기 전에 열린 문도 놓치지 않는다(위젯 → 앱)', (await 상태(p)).장.some((x) => x.name === '연근') && await p.evaluate(() => window.__온.length > 0 && window.__온.at(-1).ack.includes('k77')))
 await 장보기(p); { const 줄 = p.locator('.shop-row').filter({ hasText: '연근' }); await 줄.locator('button').last().click(); await p.waitForTimeout(900) }
 본다('앱에서 지우면 위젯에서도 빠진다', !(await 상태(p)).장.some((x) => x.name === '연근') && await p.evaluate(() => !window.__온.at(-1).items.some((x) => x.n === '연근')))
+// 길이 끊긴 것을 알아챈다 — 껍데기가 대답(pong)하다가 재워진 폰
+{ const cdp2 = await c.newCDPSession(p); await cdp2.send('Page.enable'); const 감 = []; cdp2.on('Page.frameRequestedNavigation', (e) => 감.push(e.url))
+const 돌아옴 = async () => { await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(1200) }, 누름 = async () => { await p.locator('.shop-row').first().click({ position: { x: 3, y: 3 } }).catch(() => p.mouse.click(200, 90)); await p.waitForTimeout(700) }
+await p.evaluate(() => { const m = new MessageChannel(); window.__온 = []; window.__대답 = false; m.port1.onmessage = (e) => { window.__온.push(JSON.parse(e.data)); if (window.__대답) m.port1.postMessage('{"pong":1}') }; window.__문 = m.port1; window.postMessage('', '*', [m.port2]) }); await p.waitForTimeout(400)
+await 돌아옴(); await 누름(); 본다('대답할 줄 모르는 옛 껍데기(28)에서는 아무것도 안 한다', 감.length === 0)
+await p.evaluate(() => { window.__대답 = true }); await 돌아옴(); await 누름(); 본다('대답이 오면 그대로 글문을 쓴다', 감.length === 0)
+await p.evaluate(() => { window.__대답 = false }); await 돌아옴(); 본다('끊겨도 누르기 전에는 가만히 있는다', 감.length === 0); await 누름(); 본다('끊겼으면 한 번 누를 때 위젯에 물어본다(s=1)', 감.length === 1 && 감[0].startsWith('intent://list?s=1&d='), 감.length + '번'); await 누름(); 본다('또 누른다고 자꾸 묻지 않는다', 감.length === 1)
+await p.getByLabel('살 재료 적기').fill('참나물'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); 본다('글을 적는 동안에는 안 끼어든다', 감.length === 1); await p.evaluate(() => document.activeElement.blur()); await 누름(); 본다('끊긴 채 앱에서 적은 것도 다음 누름에 위젯으로 간다', 감.length === 2 && decodeURIComponent(감[1]).includes('참나물'))
+await p.evaluate(() => { const m = new MessageChannel(); m.port1.onmessage = () => m.port1.postMessage('{"pong":1}'); window.postMessage('', '*', [m.port2]) }); await p.waitForTimeout(500); await 돌아옴(); await 누름(); 본다('다시 이어지면 글문으로 돌아간다', 감.length === 2) }
 { const 담 = p.getByRole('button', { name: '담기', exact: true }).first(); await 담.scrollIntoViewIfNeeded(); await 담.click(); await p.waitForTimeout(400); if (OUT) await p.screenshot({ path: OUT + '/장바구니담기.png' })
 본다('주부의 장바구니에서 담아도 아래에 크게 알린다', await p.evaluate(() => { const r = document.querySelector('.cart-pop')?.getBoundingClientRect(), n = document.querySelector('.bottom-nav')?.getBoundingClientRect(); return !!r && r.height > 70 && r.top > innerHeight / 2 && r.bottom <= n.top })); await p.waitForTimeout(2900); 본다('저절로 사라진다', (await p.locator('.cart-pop').count()) === 0) }
 await p.close(); p = await 열기('?wshell=1&w=0'); await 장보기(p); 본다('메모를 아직 안 붙인 폰에는 「붙이기」 단추', (await 단추('바탕화면에 한끼 위젯 붙이기')) === 1 && (await 단추()) === 0)

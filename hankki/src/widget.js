@@ -72,16 +72,22 @@ export function 위젯글(s = {}, 오늘 = todayKST()) {
     ack: (s.widgetAck || []).slice(-200),
   }
 }
-export const 위젯주소 = (s, 붙이기 = false) =>
-  `intent://list?${붙이기 ? 'pin=1&' : ''}d=${encodeURIComponent(JSON.stringify(위젯글(s)))}#Intent;scheme=hankki-widget;package=${꾸러미};end`
+export const 위젯주소 = (s, 붙이기 = false, 다시 = false) =>
+  `intent://list?${붙이기 ? 'pin=1&' : ''}${다시 ? 's=1&' : ''}d=${encodeURIComponent(JSON.stringify(위젯글(s)))}#Intent;scheme=hankki-widget;package=${꾸러미};end`
 
 // ── 글문(앱이 켜져 있는 동안 저절로 주고받기)
 let 문 = null, 마지막 = null
+// ── 길이 끊겼나 (29판부터) — 폰은 뒤에서 쉬는 껍데기를 재운다. 그러면 글문에 넣은 글이 «말없이» 사라진다(창업자 2026-12-31 「부라타치즈없앻는데 그대로야」 → 껐다 켜면 됨).
+//   글을 넣으면 껍데기가 「들었다(pong)」고 대답한다. 0.9초 안에 대답이 없으면 끊긴 것 → 다음에 화면을 누를 때 주소(intent)로 맞춘다.
+//   ⛔ 28판까지는 대답할 줄 모른다 → 한 번이라도 대답한 껍데기에서만 따진다.
+let 끊김 = false, 밀림 = false, 시계 = 0
+const 대답하나 = () => { try { return sessionStorage.getItem(칸 + ':pong') === '1' } catch { return false } }
+const 대답기다림 = () => { if (!대답하나()) return; clearTimeout(시계); 시계 = setTimeout(() => { 끊김 = true; 밀림 = true }, 900) }
 const 미룬일 = []   // 앱이 다 켜지기 전에 온 위젯의 일
 if (typeof window !== 'undefined') {
   const 문열기 = (p) => {
-    문 = p
-    p.onmessage = (m) => { try { const o = JSON.parse(m.data); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
+    문 = p; 끊김 = false; 밀림 = false
+    p.onmessage = (m) => { clearTimeout(시계); 끊김 = false; try { const o = JSON.parse(m.data); if (o.pong) sessionStorage.setItem(칸 + ':pong', '1'); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
     if (마지막) 저절로보내기(마지막)
   }
   // ⛔⛔ 크롬은 문을 건네는 첫 글을 «빈 글»로 보낸다(PostMessageHandler.java 227줄 `new MessagePayload("")` · 2026-12-31 열람).
@@ -91,6 +97,10 @@ if (typeof window !== 'undefined') {
     if (!p || !위젯있나() || (e.source && e.source !== window)) return   // 다른 창이 보낸 것은 안 받는다
     문열기(p)
   })
+  // 앱으로 돌아왔다 → 길이 살아 있나 물어본다
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !문) return; try { 문.postMessage('{"ping":1}'); 대답기다림() } catch { /* 닫힌 문 */ } })
+  // 끊겨 있으면 화면을 한 번 누를 때 맞춘다(크롬은 누른 순간에만 다른 앱을 부르게 해 준다). 글을 적는 중이거나 그 누름으로 화면을 떠났으면 다음 누름에
+  document.addEventListener('click', () => { if (밀림) setTimeout(() => { if (!밀림 || !마지막 || document.visibilityState !== 'visible' || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; 밀림 = false; try { location.href = 위젯주소(마지막, false, true); 보냈다(마지막) } catch { /* 다음 누름에 */ } }, 350) }, true)
   if (window.__hkPort && 위젯있나()) 문열기(window.__hkPort)   // 이 파일보다 먼저 온 문(index.html 이 받아 둔 것)
 }
 export const 위젯일듣기 = (f) => { 일받기 = f; if (미룬일.length) f(미룬일.splice(0)) }
@@ -117,11 +127,13 @@ export function 저절로보내기(s) {
   if (마지막 && s.widgetAck !== 마지막.widgetAck && 보낸지문() === 지문(마지막)) 보냈다(s)
   마지막 = s
   if (!문) return false
-  try { 문.postMessage(JSON.stringify(위젯글(s))); 보냈다(s); return true } catch { 문 = null; return false }
+  if (끊김) { 밀림 = true; 보냈다(s); return false }
+  try { 문.postMessage(JSON.stringify(위젯글(s))); 대답기다림(); 보냈다(s); return true } catch { 문 = null; return false }
 }
 /** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
 export function 위젯에보내기(s, 붙이기 = false) {
   if (!위젯있나()) return false
   if (저절로보내기(s) && !붙이기) return false   // 글문으로 갔다 — 화면을 건드리지 않아도 된다
-  try { location.href = 위젯주소(s, 붙이기); if (붙이기) sessionStorage.removeItem(칸 + ':w'); 보냈다(s); return true } catch { return false }
+  밀림 = false
+  try { location.href = 위젯주소(s, 붙이기, 끊김); if (붙이기) sessionStorage.removeItem(칸 + ':w'); 보냈다(s); return true } catch { return false }
 }
