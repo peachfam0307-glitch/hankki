@@ -21,6 +21,8 @@ import TabTalk from '../components/TabTalk'
 import PreviewSheet from '../components/PreviewSheet'
 import NewsPopup, { needsNewsPopup, markNewsSeen, isNewsUnread } from '../components/NewsPopup'
 import LoginNudge, { needsLoginNudge, markLoginNudgeSeen } from '../components/LoginNudge'
+import WidgetGuide, { 위젯안내띄울까, 위젯안내봤다 } from '../components/WidgetGuide'
+import { 위젯에보내기 } from '../widget'
 import CoachMarks, { needsCoach } from '../components/CoachMarks'
 import ConfirmSheet from '../components/ConfirmSheet'
 
@@ -207,7 +209,7 @@ const 인스타봤다 = () => { try { localStorage.setItem(인스타본표, 지�
 
 export default function HomeScreen() {
   // 📔 diary = 「만들었어요」가 쌓는 요리 일기 — 「한 줄 안 쓴 것」을 세는 데 쓴다(`nextUp.js`)
-  const { recipes, profile, pantry, diary, removeRecipe } = useStore()
+  const store = useStore(), { recipes, profile, pantry, diary, removeRecipe } = store
   const nav = useNav()
   // 🆕 누르는 «그 자리»에서 표식이 사라지게 (localStorage 만 적으면 화면이 다시 그려질 때까지 남아 있다)
   const [표식껐나, 표식끔] = useState(false)
@@ -347,6 +349,9 @@ export default function HomeScreen() {
       && needsLoginNudge() && !needsNewsPopup(news) && !needsOnboarding() && !needsCoach(HOME_COACH_KEY)
   )
   const closeLoginPop = () => { markLoginNudgeSeen(); setLoginPop(false) }
+  // 📱 한끼 위젯 안내 — 한 번만 · 다른 안내가 뜨는 날은 다음에 (창업자 2026-12-31 「인스타 안하는 사람들은 모를 것 같아서」)
+  const [위젯판, set위젯판] = useState(() => !newsPop && !loginPop && !needsOnboarding() && !needsCoach(HOME_COACH_KEY) && 위젯안내띄울까())
+  const 위젯판닫기 = () => { 위젯안내봤다(); set위젯판(false) }
 
   // 오늘의 추천 — 냉장고 재료로 만들 수 있는 요리 우선, 없으면 자주 해먹는/전체
   // ⭐ 맞추기·점수는 `src/pantryMatch.js` **한 곳**에서 한다 —
@@ -871,6 +876,8 @@ export default function HomeScreen() {
           onLoggedIn={() => { closeLoginPop(); markCloudHomeSeen(); setCloudRow(false); askOpenCloud(); nav.go('profile') }}
         />
       )}
+
+      {위젯판 && <WidgetGuide onClose={위젯판닫기} onPin={() => { 위젯에보내기(store, true); 위젯판닫기() }} />}
 
       {/* 🎄 크리스마스 — 홈을 다 내리면 과자집 마을이 «통째로» 보인다(창업자 「과자집 전체가 다 보이게」) ＋ 흰 점 눈 */}
       {명절 === 'xmas' && 명절컷?.xmas_house && <XmasVillage 컷={명절컷} />}
