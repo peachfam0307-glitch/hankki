@@ -5191,7 +5191,7 @@ html, body { overscroll-behavior: none; }
 .lt h2 { margin: 5px 0 18px; font-size: 27px; line-height: 1.35; font-weight: 800; letter-spacing: -.6px; }
 .lt h3 { margin: 32px 0 6px; font-size: 21px; font-weight: 800; color: #a2562c; }
 .lt p { margin: 0 0 17px; font-size: 16.5px; line-height: 1.82; letter-spacing: -.2px; text-align: left; word-break: keep-all; }
-.lt b { color: #a2562c; }
+.lt b { color: #a2562c; } .lt i { font-style: normal; font-size: .84em; color: #8a7461; }
 .lt ul { margin: 0 0 20px; padding: 0; list-style: none; }
 .lt li { padding: 11px 0; font-size: 16px; line-height: 1.5; border-bottom: 1.5px dashed #e6d3b6; word-break: keep-all; }
 .lt-fam, .lt-all { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin: 26px 0 18px; }
