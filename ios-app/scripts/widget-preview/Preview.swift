@@ -38,9 +38,9 @@ import SwiftUI
             var b = WidgetBox.read(); b.tab = tab
             if many { b.items += (1...14).map { WItem(i: "m\($0)", n: "재료 \($0)", d: false) } }
             if empty { b = WBox(); b.tab = tab }
-            let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#F6F6F0")
+            let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#FBF4EA")
             let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: 364, height: large ? 382 : 170)
-                .background(Skin(paper, phoneDark: dark, themeBase: "#F6F6F0").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
+                .background(Skin(paper, phoneDark: dark, themeBase: "#FBF4EA").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
                 .environment(\.colorScheme, dark ? .dark : .light)
             // 그래픽 장치가 없는 맥(인텔)에서도 되게 — ImageRenderer 는 Metal 이 없으면 죽는다
             let h = NSHostingView(rootView: v); h.frame = NSRect(origin: .zero, size: h.fittingSize); h.layoutSubtreeIfNeeded()
