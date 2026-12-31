@@ -80,6 +80,21 @@ public class WidgetTest {
         for (int i = 0; i < 2; i++) assertEquals(i == 1, (((android.widget.TextView) l.getChildAt(i).findViewById(R.id.er_name)).getPaintFlags() & android.graphics.Paint.STRIKE_THRU_TEXT_FLAG) != 0);
     }
 
+    @Test public void 키보드가_떠도_저장이_보인다() throws Exception {
+        open("{\"v\":1,\"items\":[],\"days\":{},\"ms\":13,\"ws\":3,\"ack\":[]}");
+        WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        a.findViewById(R.id.p_num).requestFocus();
+        View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+        for (int h : new int[]{287, 2000}) {   // 창업자 폰에서 키보드가 떴을 때 남은 높이 = 287dp
+            r.measure(View.MeasureSpec.makeMeasureSpec(384 * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h * 3, View.MeasureSpec.AT_MOST));
+            r.layout(0, 0, r.getMeasuredWidth(), r.getMeasuredHeight());
+            View s = a.findViewById(R.id.p_save), l = a.findViewById(R.id.p_scroll);
+            assertTrue(h + "dp", s.getHeight() >= 50 * 3 && s.getBottom() <= r.getMeasuredHeight() && l.getBottom() <= s.getTop());
+            if (h == 287) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); r.setBackgroundResource(R.drawable.w_window); shoot(r, 384, 287, "span-key"); }
+            else assertTrue("넓으면 다 보인다", l.getHeight() >= ((ViewGroup) l).getChildAt(0).getHeight());
+        }
+    }
+
     @Test public void 달과_주의_첫날이_앱과_같다() {
         assertEquals("2026-12-13", ShoppingWidget.monthFrom("2026-12-30", 13));
         assertEquals("2026-12-13", ShoppingWidget.monthFrom("2027-01-12", 13));
@@ -261,7 +276,7 @@ public class WidgetTest {
         WidgetEditActivity a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
         a.move(2, 0);
         a.remove(1);
-        assertEquals("abcd", names());   // 「다 고쳤어요」 전엔 안 바뀐다
+        assertEquals("abcd", names());   // 「완료」 전엔 안 바뀐다
         a.save();
         assertEquals("cbd", names());
         a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();

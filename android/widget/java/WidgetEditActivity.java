@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, 줄을 눌러 고르면 한꺼번에 지울 수 있다(산 것 · 선택 · 전체). 「다 고쳤어요」를 눌러야 바뀐다. */
+/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, 줄을 눌러 고르면 한꺼번에 지울 수 있다(산 것 · 선택 · 전체). 「완료」를 눌러야 바뀐다. */
 public class WidgetEditActivity extends Activity {
     final List<JSONObject> rows = new ArrayList<>();
     private final JSONArray gone = new JSONArray();
@@ -53,7 +53,7 @@ public class WidgetEditActivity extends Activity {
         findViewById(R.id.e_clear).setOnClickListener(v -> {
             for (int i = rows.size() - 1; i >= 0; i--) if (rows.get(i).optBoolean("d")) { remove(i); a.notifyItemRemoved(i); }
         });
-        // 한 번에 비우기(창업자 2026-12-30) — 「다 고쳤어요」 전에 창을 닫으면 그대로 남는다
+        // 한 번에 비우기(창업자 2026-12-30) — 「완료」 전에 창을 닫으면 그대로 남는다
         findViewById(R.id.e_all).setOnClickListener(v -> { for (int i = rows.size() - 1; i >= 0; i--) remove(i); a.notifyDataSetChanged(); });
         findViewById(R.id.e_pick).setOnClickListener(v -> {
             if (picked.isEmpty()) { Toast.makeText(this, "지울 것을 먼저 눌러 주세요", Toast.LENGTH_SHORT).show(); return; }

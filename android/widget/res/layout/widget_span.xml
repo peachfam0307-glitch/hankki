@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 앱의 「가계부 기간 정하기」(FoodCostView.jsx 기간시트)와 글·순서가 같다. 고칠 땐 같이 고친다 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:focusable="true" android:focusableInTouchMode="true" android:orientation="vertical" android:padding="18dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<!-- 키보드가 떠도 「저장」은 늘 보인다 — 위만 줄어들어 밀린다(창업자 2026-12-31 「가리는데 스크롤하면돼」) -->
+<ScrollView android:id="@+id/p_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:focusable="true" android:focusableInTouchMode="true" android:orientation="vertical" android:paddingStart="18dp" android:paddingTop="18dp" android:paddingEnd="18dp" android:paddingBottom="2dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="가계부 기간 정하기" android:textColor="@color/w_text" android:textSize="20sp" android:textStyle="bold" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="여기서 정하면 앱과 위젯이 똑같이 바뀌어요" android:textColor="@color/w_main" android:textSize="14sp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/w_btn_soft" android:orientation="vertical" android:padding="13dp">
@@ -12,7 +14,7 @@
             </LinearLayout>
             <LinearLayout android:id="@+id/p_numrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:orientation="horizontal">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="매달" android:textColor="@color/w_text" android:textSize="17sp" />
-                <EditText android:id="@+id/p_num" android:layout_width="76dp" android:layout_height="46dp" android:layout_marginStart="9dp" android:layout_marginEnd="9dp" android:background="@drawable/w_num" android:contentDescription="매달 며칠부터" android:gravity="center" android:imeOptions="actionDone" android:inputType="number" android:maxLength="2" android:padding="0dp" android:textColor="@color/w_text" android:textSize="21sp" android:textStyle="bold" />
+                <EditText android:id="@+id/p_num" android:layout_width="76dp" android:layout_height="46dp" android:layout_marginStart="9dp" android:layout_marginEnd="9dp" android:background="@drawable/w_num" android:contentDescription="매달 며칠부터" android:gravity="center" android:imeOptions="actionDone" android:inputType="number" android:selectAllOnFocus="true" android:maxLength="2" android:padding="0dp" android:textColor="@color/w_text" android:textSize="21sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="일부터" android:textColor="@color/w_text" android:textSize="17sp" />
             </LinearLayout>
             <TextView android:id="@+id/p_tip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:text="월급날에 맞춰도 좋아요" android:textColor="@color/w_main" android:textSize="13sp" />
@@ -36,6 +38,7 @@
             </LinearLayout>
             <TextView android:id="@+id/p_wrange" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="11dp" android:gravity="center" android:textColor="@color/w_main" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
-        <Button android:id="@+id/p_save" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="14dp" android:background="@drawable/w_btn" android:text="저장" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>
+<Button android:id="@+id/p_save" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginStart="18dp" android:layout_marginTop="10dp" android:layout_marginEnd="18dp" android:layout_marginBottom="14dp" android:background="@drawable/w_btn" android:text="저장" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+</LinearLayout>
