@@ -34,14 +34,15 @@ import SwiftUI
             dishes.append(Dish(id: ids[i], name: names[i], image: img))
         }
         // ── 그림
-        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = [], width: CGFloat = 364) throws {
+        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = [], width: CGFloat = 364, glass: Bool = false, w: Int? = nil) throws {
             var b = WidgetBox.read(); b.tab = tab
             if many { b.items += (1...14).map { WItem(i: "m\($0)", n: "재료 \($0)", d: false) } }
             if empty { b = WBox(); b.tab = tab }
+            if let w { b.days = [WidgetBox.today(): w]; b.costs = [WCost(i: "q", d: WidgetBox.today(), n: "장보기", w: w)] }
             for i in bought where i < b.items.count { b.items[i].d = true }
             let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#FBF4EA")
-            let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: width, height: large ? 382 : 170)
-                .background(Skin(paper, phoneDark: dark, themeBase: "#FBF4EA").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
+            let v = MemoBoard(e: e, large: large, phoneDark: dark, glass: glass).frame(width: width, height: large ? 382 : 170)
+                .background(glass ? Color(hex: 0x4F6F80) : Skin(paper, phoneDark: dark, themeBase: "#FBF4EA").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
                 .environment(\.colorScheme, dark ? .dark : .light)
             // 그래픽 장치가 없는 맥(인텔)에서도 되게 — ImageRenderer 는 Metal 이 없으면 죽는다
             let h = NSHostingView(rootView: v); h.frame = NSRect(origin: .zero, size: h.fittingSize); h.layoutSubtreeIfNeeded()
@@ -51,6 +52,8 @@ import SwiftUI
             try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
         }
         for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
+        for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("G-" + n, tab: i, large: true, paper: i == 0 ? .snow : .kraft, glass: true) }
+        try shot("G-M", tab: 0, large: false, bought: [0], glass: true); try shot("W-M", tab: 1, large: false, width: 292, w: 12_345_600); try shot("W-L", tab: 1, large: true, width: 292, w: 12_345_600); try shot("E-doneL", tab: 0, large: true, bought: [0, 1, 2, 3])
         try shot("E-L", tab: 0, large: true, empty: true); try shot("E-M", tab: 0, large: false, empty: true, width: 292); try shot("E-done", tab: 0, large: false, bought: [0, 1, 2, 3], width: 292)
         try shot("N-M", tab: 0, large: false, many: true, bought: [0], width: 292); try shot("N-L", tab: 0, large: true, many: true, bought: [0], width: 292); try shot("N-money", tab: 1, large: true, width: 292); try shot("N-M329", tab: 0, large: false, many: true, bought: [0], width: 329)
         try shot("B-some", tab: 0, large: true, bought: [1]); try shot("B-M-some", tab: 0, large: false, many: true, bought: [0]); try shot("B-M-page", tab: 0, large: false, many: true, bought: [0, 1, 2, 3]); try shot("B-L-page", tab: 0, large: true, many: true, bought: Set(0..<9))

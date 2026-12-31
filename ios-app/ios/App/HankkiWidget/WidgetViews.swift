@@ -57,11 +57,24 @@ extension Color {
     init(css: String, or: UInt32) { self.init(hex: UInt32(css.replacingOccurrences(of: "#", with: ""), radix: 16) ?? or) }
 }
 
+/// 그림 — 홈 화면을 「색조」·「투명」으로 꾸미면 아이폰이 그림을 하얀 덩어리로 칠한다 → 무채색으로라도 모양이 남게
+extension Image {
+    @ViewBuilder func calm() -> some View {
+        #if os(iOS)
+        if #available(iOS 18.0, *) { resizable().widgetAccentedRenderingMode(.desaturated) } else { resizable() }
+        #else
+        resizable()
+        #endif
+    }
+}
+
 struct Skin {
     var night: Bool, base: Color, text: Color, off: Color, main: Color, desk: Color
-    let accent = Color(hex: 0x85776A)
+    var accent = Color(hex: 0x85776A), glass = false
 
-    init(_ p: Paper, phoneDark: Bool, themeBase: String) {
+    /// glass = 홈 화면 「색조」·「투명」. 아이폰이 모든 색을 흰색으로 바꾸고 «비침»만 남긴다(developer.apple.com 「Optimizing your widget for accented rendering mode」 · 2026-12-31 열람)
+    /// → 종이와 단추를 비치게 해야 글자가 보인다
+    init(_ p: Paper, phoneDark: Bool, themeBase: String, glass: Bool = false) {
         night = p == .dark || (phoneDark && (p == .grid || p == .white))
         switch p {
         case .grid: base = Color(hex: 0xFDFCF9)
@@ -80,16 +93,27 @@ struct Skin {
         off = Color(hex: night ? 0x9C938A : p == .kraft ? 0x8C7B66 : 0x9A9189)
         main = Color(hex: night ? 0xD8CCBD : 0x6F6256)
         desk = Color(hex: night ? 0x1B1A19 : 0xDDD5CA)
+        if glass {
+            self.glass = true; night = true
+            base = .white.opacity(0.10); text = .white; main = .white.opacity(0.85); off = .white.opacity(0.62); accent = .white.opacity(0.28)
+        }
     }
 
-    func tab(_ k: Int) -> Color { Color(hex: (night ? [0x454B42, 0x4F4341, 0x404952] : [0xE6EBE0, 0xF3E5E0, 0xE2E9EF])[k]) }
+    /// 단추 바탕(아래 그늘 ＋ 윗면)과 단추 글자
+    @ViewBuilder func pill(_ face: UInt32, _ edge: UInt32) -> some View {
+        if glass { Capsule().fill(.white.opacity(0.18)) } else { Capsule().fill(Color(hex: edge)).offset(y: 2); Capsule().fill(Color(hex: face)) }
+    }
+    var ink: Color { glass ? .white : Color(hex: 0x5A443A) }
+
+    func tab(_ k: Int) -> Color { glass ? .white.opacity(0.05) : Color(hex: (night ? [0x454B42, 0x4F4341, 0x404952] : [0xE6EBE0, 0xF3E5E0, 0xE2E9EF])[k]) }
 }
 
 struct MemoBoard: View {
     var e: MemoEntry
     var large: Bool
     var phoneDark: Bool
-    private var skin: Skin { Skin(e.paper, phoneDark: phoneDark, themeBase: e.themeBase) }
+    var glass = false
+    private var skin: Skin { Skin(e.paper, phoneDark: phoneDark, themeBase: e.themeBase, glass: glass) }
     private var tab: Int { min(2, max(0, e.box.tab)) }
     private func pt(_ n: CGFloat) -> Font { .system(size: n * e.size.scale) }
     private func go(_ place: String) -> URL { URL(string: "hankki://widget?go=" + (place.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""))! }
@@ -105,12 +129,16 @@ struct MemoBoard: View {
                 .frame(height: 44, alignment: .bottom)
                 sheet
             }
-            Link(destination: go("home")) {
-                Image("peng").resizable().scaledToFit().frame(height: 52)
+            Link(destination: here) {
+                Image("peng").calm().scaledToFit().frame(height: 52)
             }
             .padding(.trailing, 18).padding(.top, 2)
         }
+        .widgetURL(here)   // 빈 곳을 눌러도 보던 것이 열린다
     }
+
+    /// 펭펭이나 빈 곳을 누르면 — 보던 인덱스의 앱 화면(갤럭시와 같다)
+    private var here: URL { go(["shop", "money", "home"][tab]) }
 
     private func tabView(_ k: Int) -> some View {
         let on = k == tab
@@ -123,7 +151,7 @@ struct MemoBoard: View {
                     UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
                         .fill(on ? skin.base : skin.tab(k))
                         .overlay {
-                            if !on { LinearGradient(colors: [.clear, Color(hex: 0x5A4632).opacity(0.10)], startPoint: .center, endPoint: .bottom).clipShape(UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)) }
+                            if !on && !glass { LinearGradient(colors: [.clear, Color(hex: 0x5A4632).opacity(0.10)], startPoint: .center, endPoint: .bottom).clipShape(UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)) }
                         }
                 }
         }
@@ -146,7 +174,9 @@ struct MemoBoard: View {
     private var paper: some View {
         ZStack(alignment: .bottom) {
             skin.base
-            if e.paper == .grid {
+            if glass {
+                EmptyView()
+            } else if e.paper == .grid {
                 Canvas { c, s in
                     var p = Path()
                     for x in stride(from: CGFloat(14), to: s.width, by: 16) { p.move(to: CGPoint(x: x, y: 0)); p.addLine(to: CGPoint(x: x, y: s.height)) }
@@ -199,7 +229,7 @@ struct MemoBoard: View {
 
     private var shop: some View {
         // 산 것도 «제자리»에서 줄만 긋는다(창업자 2026-12-31 「줄만 가게 보여지면 안돼?」)
-        rows(e.box.items, height: 32, empty: "살 것이 없어요\n앱에서 요리를 골라 담아 보세요", done: { $0.d ?? false }) { x in
+        rows(e.box.items, height: 32, empty: "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요", done: { $0.d ?? false }) { x in
             let done = x.d ?? false
             Button(intent: CheckIntent(x.i)) {
                 HStack(spacing: 11) {
@@ -255,7 +285,7 @@ struct MemoBoard: View {
     private func won(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) + "원" }
 
     private var costs: some View {
-        rows(e.box.costs, height: 32, empty: "배달이나 장본 돈을\n적어 보세요") { x in
+        rows(e.box.costs, height: 32, empty: "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요") { x in
             Link(destination: go("money")) {
                 HStack(spacing: 13) {
                     Text("\(Int(x.d.dropFirst(5).prefix(2)) ?? 0)/\(Int(x.d.suffix(2)) ?? 0)").font(pt(14)).foregroundStyle(skin.off).lineLimit(1).frame(width: 40 * e.size.scale, alignment: .trailing)
@@ -277,7 +307,7 @@ struct MemoBoard: View {
                     let t = e.weekTitle.components(separatedBy: ", ")   // 「이번 주 재료, 꼬막」 → 굵은 제목과 색 이름표
                     HStack(spacing: 8) {
                         Text(t[0]).font(pt(15).weight(.bold)).foregroundStyle(skin.text)
-                        if t.count > 1 { Text(t[1]).font(pt(13).weight(.bold)).foregroundStyle(Color(hex: 0x5A443A)).padding(.horizontal, 9).padding(.vertical, 2).background(Color(hex: 0xF0D5CB), in: Capsule()) }
+                        if t.count > 1 { Text(t[1]).font(pt(13).weight(.bold)).foregroundStyle(skin.ink).padding(.horizontal, 9).padding(.vertical, 2).background(glass ? .white.opacity(0.18) : Color(hex: 0xF0D5CB), in: Capsule()) }
                     }
                     .lineLimit(1).frame(height: 24)
                     let h = max(40, (g.size.height - 28) / CGFloat(e.dishes.count > 2 ? 2 : 1) - 4)
@@ -294,7 +324,7 @@ struct MemoBoard: View {
     private func dish(_ d: Dish, height: CGFloat) -> some View {
         Link(destination: go("recipe:" + d.id)) {
             VStack(spacing: 2) {
-                Group { if let i = d.image { Image(decorative: i, scale: 1).resizable() } else { Image("gom").resizable() } }
+                Group { if let i = d.image { Image(decorative: i, scale: 1).calm() } else { Image("gom").calm() } }
                     .scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
                 Text(d.name).font(.system(size: large ? 13 : 10.5, weight: .semibold)).foregroundStyle(skin.text).lineLimit(1).minimumScaleFactor(0.75)
             }
@@ -305,13 +335,13 @@ struct MemoBoard: View {
     // MARK: 아랫줄
     // 옅은 단추 — 「수정하기에도 버튼처럼 만들어줘」(창업자 2026-12-31 · 갤럭시와 같은 모양)
     private func soft(_ t: String) -> some View {
-        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: footH - 2)
-            .background { Capsule().fill(Color(hex: 0xCDBFAF)).offset(y: 2); Capsule().fill(Color(hex: 0xEFE7DC)) }
+        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(skin.ink).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: footH - 2)
+            .background { skin.pill(0xEFE7DC, 0xCDBFAF) }
     }
     private func plus(_ word: Bool) -> some View {
         Link(destination: go(tab == 0 ? "add" : "cost")) {
             Text(word ? "＋ 추가" : "＋").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: footH - 2)
-                .background { Capsule().fill(Color(hex: 0x685C51)).offset(y: 2); Capsule().fill(skin.accent) }
+                .background { skin.pill(0x85776A, 0x685C51) }
         }
     }
     // 장보기 아랫줄 — 좁은 폰이면 숫자(2/18)를 먼저 빼고, 그래도 모자라면 「추가」 글자를 뺀다. 「사러가기」 글자는 늘 남는다
@@ -320,18 +350,21 @@ struct MemoBoard: View {
             plus(word)
             // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
             Link(destination: go("mall")) {
-                HStack(spacing: 4) { Image(systemName: "cart.fill").font(.system(size: 12, weight: .bold)); Text("사러가기").font(.system(size: 14, weight: .bold)) }
-                    .foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: footH - 2)
-                    .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
+                HStack(spacing: 4) { Image("bag").calm().scaledToFit().frame(width: 19, height: 21); Text("사러가기").font(.system(size: 14, weight: .bold)) }
+                    .foregroundStyle(skin.ink).lineLimit(1).fixedSize().padding(.leading, 9).padding(.trailing, 12).frame(height: footH - 2)
+                    .background { skin.pill(0xF0D5CB, 0xD9B3A6) }
             }
             // 연필 = 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다). 갤럭시와 같은 자리 (창업자 2026-12-31 「연필로 바꿔서 142 구워」)
             Link(destination: go("shop")) {
-                Image("pencil").resizable().scaledToFit().frame(width: 19, height: 19).frame(width: 44, height: footH - 2)
-                    .background { Capsule().fill(Color(hex: 0xCDBFAF)).offset(y: 2); Capsule().fill(Color(hex: 0xEFE7DC)) }
+                Image("pencil").calm().scaledToFit().frame(width: 19, height: 19).frame(width: 44, height: footH - 2)
+                    .background { skin.pill(0xEFE7DC, 0xCDBFAF) }
             }.accessibilityLabel("장보기 수정하기")
             Spacer(minLength: 0)
             let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
-            if count && all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off).lineLimit(1).fixedSize() }
+            if count && all > 0 {
+                if got == all { Link(destination: go("cost")) { Text("얼마 썼어요?").font(.system(size: 14, weight: .bold)).foregroundStyle(skin.main).lineLimit(1).fixedSize() } }   // 다 샀다 → 쓴 돈 적기로 잇는다(갤럭시와 같다)
+                else { Text("\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off).lineLimit(1).fixedSize() }
+            }
         }
     }
 
@@ -353,10 +386,10 @@ struct MemoBoard: View {
                 Group {
                     plus(true)
                     Link(destination: go("money")) {
-                        if large { soft("가계부 보기") } else { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).padding(.leading, 4) }
+                        if large { soft("가계부 보기") } else { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 4) }
                     }
                     Spacer(minLength: 0)
-                    if !large { Link(destination: go("span")) { Image("pencil").resizable().scaledToFit().frame(width: 22, height: 22).frame(width: 34, height: footH) } }
+                    if !large { Link(destination: go("span")) { Image("pencil").calm().scaledToFit().frame(width: 22, height: 22).frame(width: 34, height: footH) } }
                 }
             }
         }

@@ -43,8 +43,9 @@ struct MemoView: View {
     var e: MemoEntry
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetRenderingMode) private var mode
     var body: some View {
-        MemoBoard(e: e, large: family == .systemLarge, phoneDark: scheme == .dark)
+        MemoBoard(e: e, large: family == .systemLarge, phoneDark: scheme == .dark, glass: mode != .fullColor)
             .containerBackground(for: .widget) { Skin(e.paper, phoneDark: scheme == .dark, themeBase: e.themeBase).desk }
     }
 }
