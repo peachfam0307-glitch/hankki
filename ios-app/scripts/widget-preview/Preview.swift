@@ -34,13 +34,13 @@ import SwiftUI
             dishes.append(Dish(id: ids[i], name: names[i], image: img))
         }
         // ── 그림
-        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = []) throws {
+        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = [], width: CGFloat = 364) throws {
             var b = WidgetBox.read(); b.tab = tab
             if many { b.items += (1...14).map { WItem(i: "m\($0)", n: "재료 \($0)", d: false) } }
             if empty { b = WBox(); b.tab = tab }
             for i in bought where i < b.items.count { b.items[i].d = true }
             let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#FBF4EA")
-            let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: 364, height: large ? 382 : 170)
+            let v = MemoBoard(e: e, large: large, phoneDark: dark).frame(width: width, height: large ? 382 : 170)
                 .background(Skin(paper, phoneDark: dark, themeBase: "#FBF4EA").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
                 .environment(\.colorScheme, dark ? .dark : .light)
             // 그래픽 장치가 없는 맥(인텔)에서도 되게 — ImageRenderer 는 Metal 이 없으면 죽는다
@@ -51,6 +51,7 @@ import SwiftUI
             try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent(name + ".png"))
         }
         for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
+        try shot("N-M", tab: 0, large: false, many: true, bought: [0], width: 292); try shot("N-L", tab: 0, large: true, many: true, bought: [0], width: 292); try shot("N-money", tab: 1, large: true, width: 292); try shot("N-M329", tab: 0, large: false, many: true, bought: [0], width: 329)
         try shot("B-some", tab: 0, large: true, bought: [1]); try shot("B-M-some", tab: 0, large: false, many: true, bought: [0]); try shot("B-M-page", tab: 0, large: false, many: true, bought: [0, 1, 2, 3]); try shot("B-L-page", tab: 0, large: true, many: true, bought: Set(0..<9))
         try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)
         try shot("L-xl", tab: 0, large: true, size: .xlarge); try shot("L-empty", tab: 0, large: true, empty: true); try shot("M-empty", tab: 2, large: false, empty: true); try shot("L-money-empty", tab: 1, large: true, empty: true); try shot("M-money-empty", tab: 1, large: false, empty: true)

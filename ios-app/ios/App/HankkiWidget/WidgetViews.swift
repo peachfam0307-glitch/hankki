@@ -303,8 +303,17 @@ struct MemoBoard: View {
     }
 
     // MARK: 아랫줄
+    // 옅은 단추 — 「수정하기에도 버튼처럼 만들어줘」(창업자 2026-12-31 · 갤럭시와 같은 모양). 좁은 폰에서는 양옆만 줄인다
+    private func soft(_ t: String) -> some View {
+        ViewThatFits(in: .horizontal) { softIn(t, 12); softIn(t, 7) }
+    }
+    private func softIn(_ t: String, _ side: CGFloat) -> some View {
+        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x5A443A)).lineLimit(1).fixedSize().padding(.horizontal, side).frame(height: footH - 2)
+            .background { Capsule().fill(Color(hex: 0xCDBFAF)).offset(y: 2); Capsule().fill(Color(hex: 0xEFE7DC)) }
+    }
+
     private var foot: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             if tab == 2 {
                 Link(destination: go("gather")) {
                     HStack(spacing: 7) {
@@ -328,12 +337,14 @@ struct MemoBoard: View {
                                 .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
                         }
                     }
-                    Link(destination: go("gather")) { Text("요리 담기").font(.system(size: 14, weight: .bold)).foregroundStyle(skin.main).lineLimit(1).fixedSize() }
+                    Link(destination: go("gather")) { soft("요리 담기") }
                     Spacer(minLength: 0)
                     let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
                     if all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off) }
                 } else {
-                    Link(destination: go("money")) { Text(large ? "가계부 보기" : month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
+                    Link(destination: go("money")) {
+                        if large { soft("가계부 보기") } else { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).padding(.leading, 4) }
+                    }
                     Spacer(minLength: 0)
                     if !large { Link(destination: go("span")) { Image("pencil").resizable().scaledToFit().frame(width: 22, height: 22).frame(width: 34, height: footH) } }
                 }
