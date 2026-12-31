@@ -5157,5 +5157,6 @@ html, body { overscroll-behavior: none; }
 .wg-dots i { width: 7px; height: 7px; border-radius: 9px; background: var(--sand); opacity: 0.55; transition: width 0.2s; }
 .wg-dots i[data-on='true'] { width: 20px; background: var(--brown); opacity: 1; }
 .wg-go { width: 100%; }
-.wg-no { width: 100%; padding: 12px; border: none; background: none; color: var(--text-sub); font-size: 15.5px; font-weight: 700; }
+.wg-end { display: flex; justify-content: space-between; }
+.wg-no { width: auto; padding: 12px; border: none; background: none; color: var(--text-sub); font-size: 15.5px; font-weight: 700; }
 @media (max-height: 640px) { .wg-art { height: 262px; } .wg-pic { height: 232px; } .wg-art ol { top: 14px; } .wg-art li { padding: 9px 12px; margin-bottom: 7px; } }

@@ -45,7 +45,9 @@ await g.evaluate(() => { const e = document.querySelector('.wg-row'); e.scrollTo
 본다('손으로 밀어도 점과 단추가 따라온다', (await g.locator('.wg-dots i').nth(2).getAttribute('data-on')) === 'true' && (await g.locator('.wg-go').innerText()) === '다음')
 본다('가로로 안 넘친다', await g.evaluate(() => { const e = document.querySelector('.sheet.wg'); return e.scrollWidth <= e.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth }))
 await g.goBack(); await g.waitForTimeout(400); 본다('뒤로 가기로 닫힌다', !(await 있다(g)))
-await g.reload(); await g.waitForTimeout(1500); 본다('한 번 보면 다시 안 뜬다', !(await 있다(g)))
+await g.reload(); await g.waitForTimeout(1500); 본다('그냥 닫으면 그날은 다시 안 뜬다', !(await 있다(g)))
+await g.evaluate((k) => localStorage.setItem(k, '2026-01-01'), COACH.widget); await g.evaluate((h) => { location.hash = h }, 껍데기(0)); await g.reload(); await g.waitForTimeout(1500); 본다('다른 날에는 다시 뜬다', await 있다(g))
+await g.getByText('더 이상 보지 않기').click(); await g.waitForTimeout(300); 본다('「더 이상 보지 않기」 = 영영', !(await 있다(g)) && (await g.evaluate((k) => localStorage.getItem(k), COACH.widget)) === '1')
 await g.locator('.nav-item').filter({ hasText: '장보기' }).first().click(); await g.waitForTimeout(600)
 await g.locator('[data-widget-guide]').scrollIntoViewIfNeeded(); await 찍(g, '장보기'); await g.locator('[data-widget-guide]').click(); await g.waitForTimeout(400)
 본다('장보기에서 다시 볼 수 있다', await 있다(g))
@@ -60,6 +62,6 @@ const [문, 새, 옛, 작] = await Promise.all([연다(사과(18), '', { 부품:
 const 아이폰갈래 = /아이폰위젯/.test(readFileSync(new URL('../src/widget.js', import.meta.url), 'utf8'))
 if (아이폰갈래) 본다('아이폰(17부터)에는 뜬다', await 있다(새)); else console.log('  – 아이폰 칸은 아이폰 갈래에서 잰다'); 본다('iOS 16 에는 안 뜬다', !(await 있다(옛)) && (await 옛.locator('.nav-item').count()) > 0); 본다('로그인 전 아이폰은 로그인 문이 먼저', !(await 있다(문)) && (await 문.getByText('화면을 그리다').count()) === 0)
 if (await 있다(새)) { for (let i = 0; i < 4; i++) { await 새.locator('.wg-go').click(); await 새.waitForTimeout(600) } 본다('아이폰 마지막 장 = 편집 · 위젯 추가 · 알겠어요', /「편집」[\s\S]*「위젯 추가」/.test(await 새.locator('.wg-one').last().innerText()) && (await 새.locator('.wg-go').innerText()) === '알겠어요'); await 찍(새, '아이폰5'); await 새.locator('.wg-go').click(); await 새.waitForTimeout(300); 본다('「알겠어요」로 닫힌다', !(await 있다(새))) }
-본다('작은 폰(360×600)에서도 단추까지 다 보인다', await 작.evaluate(() => { const r = document.querySelector('.wg-no').getBoundingClientRect(); return r.bottom <= innerHeight + 1 })); await 찍(작, '작은폰')
+본다('작은 폰(360×600)에서도 단추까지 다 보인다', await 작.evaluate(() => { const r = document.querySelector('.wg-end').getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight + 1 })); await 찍(작, '작은폰')
 본다('화면 오류 0', 오류.length === 0, 오류.slice(0, 2).join(' | '))
 await b.close(); srv.close(); console.log(실패 ? `⛔ ${실패}칸 실패` : `✅ ${통과}칸 전부 통과`); process.exit(실패 ? 1 : 0)

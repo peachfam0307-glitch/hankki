@@ -368,7 +368,7 @@ export default function ShopScreen({ mode = 'shop' }) {
 
         {/* 📱 안내를 그냥 닫은 사람이 다시 보는 길 (WidgetGuide · 2026-12-31) */}
         {위젯안내되나() && <button className="press" data-widget-guide="1" style={{ display: 'block', margin: '14px auto 0', padding: '10px 16px', border: 'none', background: 'none', color: 'var(--brown)', fontSize: 16, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 4 }} onClick={() => set위젯판(true)}>한끼 위젯 알아보기</button>}
-        {위젯판 && <WidgetGuide onClose={() => { 위젯안내봤다(); set위젯판(false) }} onPin={() => { 위젯에보내기(store, true); 위젯안내봤다(); set위젯판(false) }} />}
+        {위젯판 && <WidgetGuide onClose={(영영) => { 위젯안내봤다(영영); set위젯판(false) }} onPin={() => { 위젯에보내기(store, true); 위젯안내봤다(true); set위젯판(false) }} />}
 
         {shopForm && <ShopEdit shop={shopForm} onClose={() => setShopForm(null)} />}
         </div>
