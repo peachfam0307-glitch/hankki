@@ -325,7 +325,11 @@ struct MemoBoard: View {
                         .background { Capsule().fill(Color(hex: 0xD9B3A6)).offset(y: 2); Capsule().fill(Color(hex: 0xF0D5CB)) }
                 }
             }
-            Link(destination: go("gather")) { soft("요리 담기") }
+            // 연필 = 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다). 갤럭시와 같은 자리 (창업자 2026-12-31 「연필로 바꿔서 142 구워」)
+            Link(destination: go("shop")) {
+                Image("pencil").resizable().scaledToFit().frame(width: 19, height: 19).frame(width: 44, height: footH - 2)
+                    .background { Capsule().fill(Color(hex: 0xCDBFAF)).offset(y: 2); Capsule().fill(Color(hex: 0xEFE7DC)) }
+            }.accessibilityLabel("장보기 수정하기")
             Spacer(minLength: 0)
             let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
             if count && all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off).lineLimit(1).fixedSize() }
