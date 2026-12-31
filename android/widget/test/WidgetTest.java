@@ -94,6 +94,19 @@ public class WidgetTest {
         assertEquals(0, WidgetStore.ops(c).length());
     }
 
+    @Test public void 산_것은_제자리에서_줄만_그어진다() throws Exception {
+        open("{\"v\":1,\"items\":[{\"i\":\"a\",\"n\":\"대파\"},{\"i\":\"b\",\"n\":\"두부\",\"d\":true},{\"i\":\"c\",\"n\":\"우유\"}],\"ack\":[]}");
+        ShoppingRows.Rows f = new ShoppingRows.Rows(c, 7);
+        f.onDataSetChanged();
+        String[] want = {"대파", "두부", "우유"};
+        assertEquals(3, f.getCount());
+        for (int i = 0; i < 3; i++) {
+            android.widget.TextView t = f.getViewAt(i).apply(c, new FrameLayout(c)).findViewById(R.id.r_name);
+            assertEquals(want[i], t.getText().toString());
+            assertEquals(i == 1, (t.getPaintFlags() & android.graphics.Paint.STRIKE_THRU_TEXT_FLAG) != 0);
+        }
+    }
+
     @Test public void 이어지지_않은_길에_넘겼다고_하지_않는다() {
         assertFalse(WidgetLink.send(c));
     }
