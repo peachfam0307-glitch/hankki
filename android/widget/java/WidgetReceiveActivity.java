@@ -20,9 +20,17 @@ public class WidgetReceiveActivity extends Activity {
             if (d != null && d.length() < 40000 && WidgetStore.receive(this, d)) {
                 ShoppingWidget.refresh(this);
                 if ("1".equals(u.getQueryParameter("pin"))) pin();
+                if ("1".equals(u.getQueryParameter("s"))) again();
             }
         } catch (RuntimeException ignored) { /* 이상한 주소는 버린다 */ }
         finish();
+    }
+
+    /** 길이 끊긴 동안 위젯에서 한 일이 남아 있으면 앱에 다시 넘긴다 — 같은 창의 «# 뒤만» 바뀌어 쓰던 화면은 그대로다(창업자 2026-12-31 「부라타치즈없앻는데 그대로야」) */
+    private void again() {
+        if (WidgetStore.ops(this).length() == 0) return;
+        if (WidgetLink.alive()) { WidgetLink.send(this); return; }
+        startActivity(new Intent(this, LauncherActivity.class).setAction(Intent.ACTION_VIEW).setData(ShoppingWidget.address("")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     /** 「바탕화면에 붙이기」 — 폰이 물어보고 유저가 고른다. */
