@@ -111,6 +111,58 @@ public class WidgetTest {
         assertFalse(WidgetLink.send(c));
     }
 
+    /** 창업자 2026-12-31 「수정하기에도 버튼처럼 만들어줘」 — 단추가 넓어져도 어느 폭 · 글자 크기에서든 안 잘린다 */
+    @Test public void 아래_단추가_어느_폭에서도_안_잘린다() throws Exception {
+        open(list("[]"));
+        StringBuilder bad = new StringBuilder();
+        for (int size = 0; size < 3; size++) for (int tab = 0; tab < 2; tab++) for (int q = 186; q <= 420; q += 6) {
+            WidgetStore.look(c, 21, 0, 100, size);
+            WidgetStore.tab(c, 21, tab);
+            WidgetLook.forTest = new int[]{q, 340};
+            View o = ShoppingWidget.views(c, 21).apply(c, new FrameLayout(c));
+            o.measure(View.MeasureSpec.makeMeasureSpec(q * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(340 * 3, View.MeasureSpec.EXACTLY));
+            ViewGroup f = o.findViewById(R.id.w_foot);
+            int got = f.getMeasuredWidth(), need = 0;
+            for (int i = 0; i < f.getChildCount(); i++) {
+                View k = f.getChildAt(i);
+                if (k.getVisibility() == View.GONE || k.getId() == R.id.w_gap) continue;
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) k.getLayoutParams();
+                k.measure(p.width > 0 ? View.MeasureSpec.makeMeasureSpec(p.width, View.MeasureSpec.EXACTLY) : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(46 * 3, View.MeasureSpec.AT_MOST));
+                need += k.getMeasuredWidth() + p.getMarginStart();
+            }
+            if (tab == 0 && q >= 270 && (o.findViewById(R.id.w_shop).getVisibility() != View.VISIBLE || o.findViewById(R.id.w_shop_t).getVisibility() != View.VISIBLE)) bad.append("\n사러가기 글자가 없다 ").append(size).append(" ").append(q);
+            if (size != 1 && (q == 270 || q == 306 || q == 330 || q == 342 || q == 390)) shoot(filled(21), q, 300, "foot" + tab + size + "-" + q);
+            if (need > got) bad.append("\n글자 ").append(size).append(tab == 0 ? " 장보기 " : " 가계부 ").append(q).append("dp: ").append((need - got) / 3).append("dp 모자람");
+        }
+        WidgetLook.forTest = null;
+        assertEquals("", bad.toString());
+    }
+
+    /** 앱 안 「한끼 위젯」 안내 그림 = 진짜 위젯. 위젯 모양이 바뀌면 build/widget-guide-*.png 를 640x744 webp 로 줄여 hankki/src/assets/ui/widget 에 넣는다 */
+    @Test public void 앱_안내_그림() throws Exception {
+        String[] all = {"귤", "두부", "콩나물", "우유", "계란"};
+        WidgetLook.forTest = new int[]{344, 400};
+        for (int from = 0; from < 2; from++) {
+            StringBuilder b = new StringBuilder();
+            for (int i = from; i < 5; i++) b.append(i > from ? "," : "").append("{\"i\":\"" + i + "\",\"n\":\"" + all[i] + "\"}");
+            open("{\"v\":1,\"items\":[" + b + "]}");
+            WidgetStore.tab(c, 7, 0);
+            shoot(filled(7), 344, 400, from == 0 ? "guide-both" : "guide-buy");
+        }
+        int[] won = {18000, 9000, 32400, 27000}, ago = {0, 1, 3, 8};
+        String[] name = {"치킨", "김밥", "장보기", "짜장면"};
+        StringBuilder d = new StringBuilder(), k = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            String day = ShoppingWidget.day(-ago[i]);
+            d.append(i > 0 ? "," : "").append("\"" + day + "\":" + won[i]);
+            k.append(i > 0 ? "," : "").append("{\"i\":\"g" + i + "\",\"d\":\"" + day + "\",\"n\":\"" + name[i] + "\",\"w\":" + won[i] + "}");
+        }
+        open("{\"v\":1,\"items\":[],\"days\":{" + d + "},\"costs\":[" + k + "]}");
+        WidgetStore.tab(c, 7, 1);
+        shoot(filled(7), 344, 400, "guide-money");
+        WidgetLook.forTest = null;
+    }
+
     @Test public void 꾸미기_창이_화면보다_길면_밀린다() throws Exception {
         android.app.Activity a = Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get();
         View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);

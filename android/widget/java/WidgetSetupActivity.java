@@ -33,6 +33,7 @@ public class WidgetSetupActivity extends Activity {
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
         LinearLayout box = findViewById(R.id.s_papers), row = null;
         int[] order = {WidgetLook.GRID, WidgetLook.WHITE, 5, 6, 7, 8, WidgetLook.KRAFT, WidgetLook.DARK, WidgetLook.THEME, WidgetLook.SNOW};
+        float cell0 = Math.max(40, (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density - 40) / 5 - 10);
         for (int i = 0; i < papers.length; i++) {
             if (i % 5 == 0) { row = new LinearLayout(this); box.addView(row, new LinearLayout.LayoutParams(-1, -2)); }
             final int k = order[i];
@@ -40,8 +41,8 @@ public class WidgetSetupActivity extends Activity {
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             papers[k] = new ImageView(this);
-            papers[k].setScaleType(ImageView.ScaleType.CENTER_CROP);
-            papers[k].setImageBitmap(new WidgetLook(this, new int[]{120, 100}, k, 100, 0).paper(false));
+            papers[k].setScaleType(ImageView.ScaleType.FIT_XY);   // 칸 모양 그대로 그린다 — 잘라 넣었더니 위아래가 싹둑 잘려 보였다(창업자 캡처 2026-12-31)
+            papers[k].setImageBitmap(new WidgetLook(this, new int[]{120, Math.round(120 * 46f / cell0)}, k, 100, 0).paper(false));
             cell.addView(papers[k], new LinearLayout.LayoutParams(-1, dp(50)));
             TextView t = new TextView(this);
             t.setText(WidgetLook.NAMES[k]);
@@ -87,7 +88,7 @@ public class WidgetSetupActivity extends Activity {
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17 * l.scale);
             ((ImageView) findViewById(boxes[i])).setImageResource(l.night(dark) ? i == 0 ? R.drawable.w_box_off_night : R.drawable.w_box_on_night : i == 0 ? R.drawable.w_box_off : R.drawable.w_box_on);
         }
-        for (int i = 0; i < papers.length; i++) { papers[i].setPadding(dp(3), dp(3), dp(3), dp(3)); papers[i].setBackgroundResource(i == color ? R.drawable.w_pick : R.drawable.w_pick_off); }
+        for (int i = 0; i < papers.length; i++) { papers[i].setPadding(dp(2), dp(2), dp(2), dp(2)); papers[i].setBackgroundResource(i == color ? R.drawable.w_pick : R.drawable.w_swatch); }   // 옅은 테두리 — 하양이 안 보였다
         Button[] s = {findViewById(R.id.s_s0), findViewById(R.id.s_s1), findViewById(R.id.s_s2)};
         for (int i = 0; i < 3; i++) s[i].setSelected(i == size);
         ((TextView) findViewById(R.id.s_pct)).setText(alpha == 100 ? "안 비침" : (100 - alpha) + "% 비침");
