@@ -35,13 +35,13 @@ import { 앱안인가 } from './nativeAuth'                       // 🍎 아이
 import { 로그인해뒀나, 사람지켜보기 } from './cloud'
 import TidyWaiting from './components/TidyWaiting'
 import { askOpenBackup, needsCloudGate, askOpenCloud, 클라우드보임, 자동받기켤까, shouldAskReview, shouldAskReviewNow, myRecipeCount, 문머리글 } from './nudges'
-import ReviewAskSheet from './components/ReviewAskSheet'
 import HomeScreen from './screens/HomeScreen'
 // 📏📏 [창업자 2026-11-10 「설계를 다시해봐 이런일안생기게」] 홈 말고는 «열 때» 받는다 — docs/앱본체-크기벽-설계-2026-11-10.md
 //   ⛔ 뿌리 = 화면 15개가 본체 한 덩어리 → 11/10 본체 99.3%(2MiB 한도)에서 크리스마스 판이 빌드를 못 했다.
 //   ✅ 서비스워커가 조각도 미리 받는다(globPatterns js) → 깔린 폰·오프라인은 전과 같다 · 아이폰은 앱 안 파일이라 바로 열린다.
 //   ⛔ 새 화면을 여기 «정적 import» 로 넣지 말 것 — check-precache 가 본체 80% 에서 막는다.
 import { 조각 } from './조각.jsx'
+const ReviewAskSheet = 조각(() => import('./components/ReviewAskSheet'), null)
 const SearchScreen = 조각(() => import('./screens/SearchScreen'))
 const MyRecipesScreen = 조각(() => import('./screens/MyRecipesScreen'))
 const ShopScreen = 조각(() => import('./screens/ShopScreen'))
