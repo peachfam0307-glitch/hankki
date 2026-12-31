@@ -79,10 +79,9 @@ export const 위젯주소 = (s, 붙이기 = false, 다시 = false) =>
 let 문 = null, 마지막 = null
 // ── 길이 끊겼나 (29판부터) — 폰은 뒤에서 쉬는 껍데기를 재운다. 그러면 글문에 넣은 글이 «말없이» 사라진다(창업자 2026-12-31 「부라타치즈없앻는데 그대로야」 → 껐다 켜면 됨).
 //   글을 넣으면 껍데기가 「들었다(pong)」고 대답한다. 0.9초 안에 대답이 없으면 끊긴 것 → 다음에 화면을 누를 때 주소(intent)로 맞춘다.
-//   ⛔ 28판까지는 대답할 줄 모른다 → 한 번이라도 대답한 껍데기에서만 따진다.
+//   ⛔ 「한 번이라도 대답한 껍데기에서만」 따지지 않는다 — 처음부터 말이 없는 길을 「보냈다」로 쳐서 영영 안 맞았다(2026-12-31). 대답 못 하는 28판까지는 시험판으로만 나갔다.
 let 끊김 = false, 밀림 = false, 시계 = 0
-const 대답하나 = () => { try { return sessionStorage.getItem(칸 + ':pong') === '1' } catch { return false } }
-const 대답기다림 = (바꿈) => { if (!대답하나()) return; clearTimeout(시계); 시계 = setTimeout(() => { 끊김 = true; 밀림 = true; if (바꿈) 곧넘기기() }, 900) }
+const 대답기다림 = (바꿈) => { clearTimeout(시계); 시계 = setTimeout(() => { 끊김 = true; 밀림 = true; if (바꿈) 곧넘기기() }, 900) }
 // ── 문이 «아예» 없나 — 앱이 새 판으로 바뀌며 스스로 새로고침하면 문이 사라지고, 껍데기가 다시 못 여는 폰이 있다(크롬 150 · 창업자 2026-12-31 「갤은 위젯이랑 연동 안되는 것 같아」).
 //   켜고 8초가 지나도 문이 없으면 끊긴 것과 같이 친다 → 누를 때 주소로 맞춘다. ⛔ 껍데기가 «알려 준» 갤럭시에서만(아이폰·브라우저에서 intent 를 부르면 안 된다)
 const 켠때 = Date.now(); let 넘긴때 = 0, 곧 = 0
@@ -95,11 +94,14 @@ const 넘기기 = () => {
 //   크롬은 누른 뒤 5초쯤까지 다른 앱을 부르게 해 준다(userActivation) → 그 안에 한 번. 여러 개를 이어 바꿔도 3초에 한 번만.
 const 곧넘기기 = () => { clearTimeout(곧); 곧 = setTimeout(() => { if (navigator.userActivation?.isActive) 넘기기() }, Math.max(700, 3000 - (Date.now() - 넘긴때))) }
 const 문없나 = () => { try { return !문 && Date.now() - 켠때 > 8000 && sessionStorage.getItem(칸) === '1' && sessionStorage.getItem(칸 + ':w') !== '0' } catch { return false } }
+// 늦게라도 대답이 왔다 = 길은 살아 있다. 그 사이 바뀐 것이 있으면 이 길로 다시 보낸다
+let 넣은글 = ''
+const 늦은대답 = () => { 끊김 = false; 밀림 = false; if (문 && 마지막 && JSON.stringify(위젯글(마지막)) !== 넣은글) 저절로보내기(마지막) }
 const 미룬일 = []   // 앱이 다 켜지기 전에 온 위젯의 일
 if (typeof window !== 'undefined') {
   const 문열기 = (p) => {
     문 = p; 끊김 = false; 밀림 = false
-    p.onmessage = (m) => { clearTimeout(시계); 끊김 = false; try { const o = JSON.parse(m.data); if (o.pong) sessionStorage.setItem(칸 + ':pong', '1'); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
+    p.onmessage = (m) => { clearTimeout(시계); if (끊김 || 밀림) 늦은대답(); try { const o = JSON.parse(m.data); if (!o.ops) return; const 일 = 일고르기(o.ops); if (일받기) 일받기(일); else 미룬일.push(...일) } catch { /* 모르는 글은 버린다(껍데기의 첫 인사 포함) */ } }
     if (마지막) 저절로보내기(마지막)
   }
   // ⛔⛔ 크롬은 문을 건네는 첫 글을 «빈 글»로 보낸다(PostMessageHandler.java 227줄 `new MessagePayload("")` · 2026-12-31 열람).
@@ -140,8 +142,9 @@ export function 저절로보내기(s) {
   if (마지막 && s.widgetAck !== 마지막.widgetAck && 보낸지문() === 지문(마지막)) 보냈다(s)
   마지막 = s
   if (!문) { if (문없나()) { 밀림 = true; 보냈다(s); 곧넘기기() } return false }
-  if (끊김) { 밀림 = true; 보냈다(s); 곧넘기기(); return false }
-  try { 문.postMessage(JSON.stringify(위젯글(s))); 대답기다림(true); 보냈다(s); return true } catch { 문 = null; return false }
+  // 끊긴 것 같아도 한 번 넣어 본다 — 살아났으면 대답이 와서(늦은대답) 앱을 안 부르고 끝난다
+  if (끊김) { 밀림 = true; try { 문.postMessage(넣은글 = JSON.stringify(위젯글(s))) } catch { /* 닫힌 문 */ } 보냈다(s); 곧넘기기(); return false }
+  try { 문.postMessage(넣은글 = JSON.stringify(위젯글(s))); 대답기다림(true); 보냈다(s); return true } catch { 문 = null; return false }
 }
 /** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
 export function 위젯에보내기(s, 붙이기 = false) {

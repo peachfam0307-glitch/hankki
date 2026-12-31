@@ -80,6 +80,23 @@ public class WidgetTest {
         for (int i = 0; i < 2; i++) assertEquals(i == 1, (((android.widget.TextView) l.getChildAt(i).findViewById(R.id.er_name)).getPaintFlags() & android.graphics.Paint.STRIKE_THRU_TEXT_FLAG) != 0);
     }
 
+    @Test public void 나중에_앱에서_정한_날짜가_이긴다() throws Exception {
+        String f = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":%d,\"ws\":%d,\"ack\":[]}";
+        open(String.format(f, 1, 1));
+        assertTrue(WidgetStore.start(c, 13, 0));
+        open(String.format(f, 1, 1));   // 앱이 아직 모른다 → 위젯에서 정한 것이 남는다
+        assertEquals(13, WidgetStore.monthStart(c));
+        assertEquals(1, WidgetStore.ops(c).length());
+        open(String.format(f, 25, 1));   // 그 뒤에 앱에서 새로 정했다 → 앱 것
+        assertEquals(25, WidgetStore.monthStart(c));
+        assertEquals(1, WidgetStore.weekStart(c));
+        assertEquals(0, WidgetStore.ops(c).length());
+    }
+
+    @Test public void 이어지지_않은_길에_넘겼다고_하지_않는다() {
+        assertFalse(WidgetLink.send(c));
+    }
+
     @Test public void 꾸미기_창이_화면보다_길면_밀린다() throws Exception {
         android.app.Activity a = Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get();
         View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);

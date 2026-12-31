@@ -107,9 +107,13 @@ final class WidgetStore {
             int ms = o.optInt("ms", 1), ws = o.optInt("ws", 1);
             s.ms = ms >= 1 && ms <= 28 ? ms : 1;
             s.ws = ws >= 0 && ws <= 6 ? ws : 1;
-            prefs(c).edit().putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
+            // 위젯에서 정한 것이 앱에 못 간 채 남아 있어도, 그 뒤에 «앱에서» 새로 정했으면 앱 것이 맞다(나중에 정한 쪽) — 안 그러면 위젯이 옛 날짜를 도로 덮는다(창업자 2026-12-31 「위젯은 안바뀌었어」)
+            String said = s.ms + "/" + s.ws, before = prefs(c).getString("appspan", null);
+            boolean appNewer = before != null && !before.equals(said);
+            prefs(c).edit().putString("appspan", said).putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
             JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
             // 아직 앱이 못 받은 «위젯에서 한 일»은 새 목록 위에 다시 얹는다 — 안 그러면 방금 한 체크가 풀려 보인다
+            if (appNewer) for (int i = ops.length() - 1; i >= 0; i--) if ("start".equals(ops.getJSONObject(i).optString("t"))) ops.remove(i);
             for (int i = 0; i < ops.length(); i++) s.apply(ops.getJSONObject(i));
             s.save(c, ops);
             return true;
