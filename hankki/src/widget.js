@@ -82,10 +82,18 @@ let 문 = null, 마지막 = null
 //   ⛔ 28판까지는 대답할 줄 모른다 → 한 번이라도 대답한 껍데기에서만 따진다.
 let 끊김 = false, 밀림 = false, 시계 = 0
 const 대답하나 = () => { try { return sessionStorage.getItem(칸 + ':pong') === '1' } catch { return false } }
-const 대답기다림 = () => { if (!대답하나()) return; clearTimeout(시계); 시계 = setTimeout(() => { 끊김 = true; 밀림 = true }, 900) }
+const 대답기다림 = (바꿈) => { if (!대답하나()) return; clearTimeout(시계); 시계 = setTimeout(() => { 끊김 = true; 밀림 = true; if (바꿈) 곧넘기기() }, 900) }
 // ── 문이 «아예» 없나 — 앱이 새 판으로 바뀌며 스스로 새로고침하면 문이 사라지고, 껍데기가 다시 못 여는 폰이 있다(크롬 150 · 창업자 2026-12-31 「갤은 위젯이랑 연동 안되는 것 같아」).
 //   켜고 8초가 지나도 문이 없으면 끊긴 것과 같이 친다 → 누를 때 주소로 맞춘다. ⛔ 껍데기가 «알려 준» 갤럭시에서만(아이폰·브라우저에서 intent 를 부르면 안 된다)
-const 켠때 = Date.now(); let 넘긴때 = 0
+const 켠때 = Date.now(); let 넘긴때 = 0, 곧 = 0
+const 넘기기 = () => {
+  if (!밀림 || !마지막 || document.visibilityState !== 'visible' || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return
+  밀림 = false; 넘긴때 = Date.now()
+  try { location.href = 위젯주소(마지막, false, true); 보냈다(마지막) } catch { /* 다음 누름에 */ }
+}
+// 끊긴 채 앱에서 «바꾸면» 다음 누름을 기다리지 않는다 — 저장하고 바로 바탕화면으로 나가면 위젯이 옛것이었다(창업자 2026-12-31 「3번은 위젯->앱 앱->위젯 다 안돼」).
+//   크롬은 누른 뒤 5초쯤까지 다른 앱을 부르게 해 준다(userActivation) → 그 안에 한 번. 여러 개를 이어 바꿔도 3초에 한 번만.
+const 곧넘기기 = () => { clearTimeout(곧); 곧 = setTimeout(() => { if (navigator.userActivation?.isActive) 넘기기() }, Math.max(700, 3000 - (Date.now() - 넘긴때))) }
 const 문없나 = () => { try { return !문 && Date.now() - 켠때 > 8000 && sessionStorage.getItem(칸) === '1' && sessionStorage.getItem(칸 + ':w') !== '0' } catch { return false } }
 const 미룬일 = []   // 앱이 다 켜지기 전에 온 위젯의 일
 if (typeof window !== 'undefined') {
@@ -104,7 +112,7 @@ if (typeof window !== 'undefined') {
   // 앱으로 돌아왔다 → 길이 살아 있나 물어본다
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || Date.now() - 넘긴때 < 3000) return /* 방금 주소로 맞추느라 나갔다 온 것 */; if (문없나()) { 밀림 = true; return } if (!문) return; try { 문.postMessage('{"ping":1}'); 대답기다림() } catch { /* 닫힌 문 */ } })
   // 끊겨 있으면 화면을 한 번 누를 때 맞춘다(크롬은 누른 순간에만 다른 앱을 부르게 해 준다). 글을 적는 중이거나 그 누름으로 화면을 떠났으면 다음 누름에
-  document.addEventListener('click', () => { if (밀림) setTimeout(() => { if (!밀림 || !마지막 || document.visibilityState !== 'visible' || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; 밀림 = false; 넘긴때 = Date.now(); try { location.href = 위젯주소(마지막, false, true); 보냈다(마지막) } catch { /* 다음 누름에 */ } }, 350) }, true)
+  document.addEventListener('click', () => { if (밀림) setTimeout(넘기기, 350) }, true)
   setTimeout(() => { if (문없나() && 마지막) 밀림 = true }, 8200)
   if (window.__hkPort && 위젯있나()) 문열기(window.__hkPort)   // 이 파일보다 먼저 온 문(index.html 이 받아 둔 것)
 }
@@ -131,9 +139,9 @@ export function 저절로보내기(s) {
   // 위젯에서 «한 일»을 받아 바뀐 것이면 메모에는 이미 그렇게 적혀 있다 — 다르다고 하지 않는다
   if (마지막 && s.widgetAck !== 마지막.widgetAck && 보낸지문() === 지문(마지막)) 보냈다(s)
   마지막 = s
-  if (!문) { if (문없나()) { 밀림 = true; 보냈다(s) } return false }
-  if (끊김) { 밀림 = true; 보냈다(s); return false }
-  try { 문.postMessage(JSON.stringify(위젯글(s))); 대답기다림(); 보냈다(s); return true } catch { 문 = null; return false }
+  if (!문) { if (문없나()) { 밀림 = true; 보냈다(s); 곧넘기기() } return false }
+  if (끊김) { 밀림 = true; 보냈다(s); 곧넘기기(); return false }
+  try { 문.postMessage(JSON.stringify(위젯글(s))); 대답기다림(true); 보냈다(s); return true } catch { 문 = null; return false }
 }
 /** 담기 단추처럼 «누른 그 자리»에서 부른다(기다렸다 부르면 크롬이 막는다). 화면이 넘어가는 길로 보냈으면 true */
 export function 위젯에보내기(s, 붙이기 = false) {
