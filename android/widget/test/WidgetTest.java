@@ -130,6 +130,8 @@ public class WidgetTest {
                 k.measure(p.width > 0 ? View.MeasureSpec.makeMeasureSpec(p.width, View.MeasureSpec.EXACTLY) : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(46 * 3, View.MeasureSpec.AT_MOST));
                 need += k.getMeasuredWidth() + p.getMarginStart();
             }
+            if (tab == 0 && q >= 270 && (o.findViewById(R.id.w_shop).getVisibility() != View.VISIBLE || o.findViewById(R.id.w_shop_t).getVisibility() != View.VISIBLE)) bad.append("\n사러가기 글자가 없다 ").append(size).append(" ").append(q);
+            if (size != 1 && tab == 0 && (q == 270 || q == 306 || q == 330 || q == 342 || q == 390)) shoot(filled(21), q, 300, "foot" + size + "-" + q);
             if (need > got) bad.append("\n글자 ").append(size).append(tab == 0 ? " 장보기 " : " 가계부 ").append(q).append("dp: ").append((need - got) / 3).append("dp 모자람");
         }
         WidgetLook.forTest = null;

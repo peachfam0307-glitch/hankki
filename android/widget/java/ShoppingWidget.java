@@ -87,22 +87,26 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     static final int PAD = 34;   // 종이 좌우 여백(dp)
 
-    /** 아랫줄 단추 — 글자 너비를 «재서» 들어가는 것 가운데 제일 넉넉한 짝을 고른다. {적기, 사러가기(null 없음 · "" 그림만), 얼마 썼어요, 수정} */
+    /**
+     * 아랫줄 단추 — 글자 너비를 «재서» 들어가는 것 가운데 제일 넉넉한 짝을 고른다. {적기, 사러가기, 얼마 썼어요, 수정, 장바구니 그림, 글자 배율}
+     * ⛔ 「사러가기」 글자는 빼지 않는다 — 「장바구니 저렇게 하면 뭔지 몰라. 사러가기로 하는게 맞아」(창업자 2026-12-31). 모자라면 글자를 조금 줄이고, 적기 · 수정하기 · 그림 차례로 줄인다
+     */
     static String[] foot(Context c, int room, float scale, int kind) {
-        String a = "＋ 적기", p = "＋", s = "사러가기", f = "얼마 썼어요?", e = "수정하기", m = "수정";
-        String[][] all = kind == 1 ? new String[][]{{a, null, null, "가계부 보기"}, {p, null, null, "가계부 보기"}, {p, null, null, "가계부"}, {p, null, null, "보기"}}
-                : kind == 2 ? new String[][]{{a, null, f, e}, {a, null, f, m}, {p, null, f, m}, {a, null, null, e}, {p, null, null, e}, {p, null, null, m}}
-                : new String[][]{{a, s, null, e}, {a, s, null, m}, {a, "", null, e}, {a, "", null, m}, {p, "", null, m}, {p, null, null, m}};
+        String a = "＋ 적기", p = "＋", s = "사러가기", f = "얼마 썼어요?", e = "수정하기", m = "수정", g = "그림";
+        String[][] all = kind == 1 ? new String[][]{{a, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부", null, "1"}, {p, null, null, "보기", null, ".7"}}
+                : kind == 2 ? new String[][]{{a, null, f, e, null, "1"}, {a, null, f, m, null, "1"}, {p, null, f, m, null, "1"}, {a, null, null, e, null, "1"}, {p, null, null, e, null, "1"}, {p, null, null, m, null, ".7"}}
+                : new String[][]{{a, s, null, e, g, ".93"}, {a, s, null, m, g, ".88"}, {p, s, null, m, g, ".85"}, {p, s, null, m, null, ".6"}, {p, null, null, m, null, ".7"}};   // 끝 = 글자를 어디까지 줄여도 되나
         android.graphics.Paint q = new android.graphics.Paint();
         q.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         q.setTextSize(16 * scale * c.getResources().getConfiguration().fontScale);
         for (String[] k : all) {
-            float need = 38 + 29 + q.measureText(k[0]) + 34 + q.measureText(k[3]) + 6;   // 톱니 · 적기 · 수정 · 숨 쉴 틈
-            if (k[1] != null) need += 55 + (k[1].isEmpty() ? 0 : 5 + q.measureText(k[1]));
-            if (k[2] != null) need += 14 + q.measureText(k[2]);
-            if (need <= room) return k;
+            float box = 38 + 29 + 34 + 8, text = q.measureText(k[0]) + q.measureText(k[3]);   // 톱니 · 적기 · 수정 · 숨 쉴 틈
+            if (k[1] != null) { box += k[4] == null ? 36 : 60; text += q.measureText(k[1]); }
+            if (k[2] != null) { box += 14; text += q.measureText(k[2]); }
+            float z = Math.min(1, (room - box) / text);
+            if (z >= Float.parseFloat(k[5]) || k == all[all.length - 1]) return new String[]{k[0], k[1], k[2], k[3], k[4], String.valueOf(Math.max(.5f, z))};
         }
-        return all[all.length - 1];
+        return all[0];
     }
 
     static RemoteViews views(Context c, int id) {
@@ -147,13 +151,13 @@ public class ShoppingWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_sums, open(c, 11, new Intent(c, WidgetSpanActivity.class)));
 
         boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
-        float foot = w < 200 ? 1 : look.scale;   // 아주 좁은 위젯은 아랫줄만 보통 글자로 — 안 그러면 「수정」이 잘린다
+        String[] fit = foot(c, w - PAD, look.scale, money ? 1 : all ? 2 : 0);
+        float foot = look.scale * Float.parseFloat(fit[5]);
         for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) v.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 16 * foot);
         look.size(v, R.id.w_search_t, 15);
         look.size(v, R.id.w_empty, w < 250 ? 13 : 15);
         look.ink(v, R.id.w_empty, WidgetLook.OFF);
         for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
-        String[] fit = foot(c, w - PAD, foot, money ? 1 : all ? 2 : 0);
         v.setTextViewText(R.id.w_write, fit[0]);
         v.setTextViewText(R.id.w_edit, fit[3]);
         v.setTextViewText(R.id.w_find, "얼마 썼어요?");
@@ -164,8 +168,8 @@ public class ShoppingWidget extends AppWidgetProvider {
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
         show(v, R.id.w_shop, page == 0 && !flat && fit[1] != null);
-        show(v, R.id.w_shop_t, fit[1] != null && !fit[1].isEmpty());   // 좁으면 그림만
-        look.size(v, R.id.w_shop_t, 16);
+        show(v, R.id.w_shop_i, fit[4] != null);
+        v.setTextViewTextSize(R.id.w_shop_t, android.util.TypedValue.COMPLEX_UNIT_SP, 16 * foot);
         v.setOnClickPendingIntent(R.id.w_shop, open(c, 10, new Intent(c, WidgetMallActivity.class)));
         show(v, R.id.w_find, page == 0 && fit[2] != null);
 
