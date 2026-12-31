@@ -2073,10 +2073,10 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 /* 📅 한눈에 셋 ＋ 기간 정하기 창 (창업자 2026-12-31 「시안대로 만들어줘」) */
 .fc-top { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 13px; margin-top: 14px; text-align: center; }
 .fc-tiles { display: flex; gap: 7px; }
-.fc-tiles button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 2px; border-radius: 14px; background: var(--cream); color: var(--text); white-space: nowrap; }
+.fc-tiles button { container-type: inline-size; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 2px; border-radius: 14px; background: var(--cream); color: var(--text); white-space: nowrap; }
 .fc-tiles span { font-size: 14px; font-weight: 600; }
 .fc-tiles b { font-size: 18px; font-weight: 800; letter-spacing: -.6px; }
-.fc-tiles small { font-size: 12.5px; color: var(--text-sub); }
+.fc-tiles small { font-size: min(12.5px, 13.5cqi); color: var(--text-sub); }
 .fc-tiles button.on { background: var(--brown); }
 .fc-tiles button.on * { color: #fff; }
 .fc-set { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 10px; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: none; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.3px; }

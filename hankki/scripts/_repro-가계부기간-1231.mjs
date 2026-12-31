@@ -68,8 +68,10 @@ await 찍(p, '6-다른날짜'); await p.getByText('이번 주로 돌아가기').
 await p.context().close()
 
 p = await 열기({ foodCost: 줄.map((x) => ({ ...x, won: 9999999 })), foodBudget: { w: 200000, m: 400000, start: 12, wstart: 3 } }, { 폭: 320, 높이: 640, 위젯: true })
-const 넘침 = await p.evaluate(() => [...document.querySelectorAll('.fc-tiles button > *, .fc-set span')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + .5).map((e) => e.textContent))
-본다('제일 좁은 폰에서 큰돈도 칸을 안 넘는다', 넘침.length === 0, 넘침.join())
+const 넘친것 = () => p.evaluate(() => [...document.querySelectorAll('.fc-tiles button > *, .fc-set span')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + .5).map((e) => e.textContent))
+let 넘침 = await 넘친것(); 본다('제일 좁은 폰에서 큰돈도 칸을 안 넘는다', 넘침.length === 0, 넘침.join())
+const 넓은글꼴 = await p.addStyleTag({ content: '.fc-tiles * { font-family: "DejaVu Sans", Arial, sans-serif !important }' }); 넘침 = await 넘친것()
+본다('넓은 글꼴로 떠도 안 넘는다(배포 서버가 그랬다)', 넘침.length === 0, 넘침.join()); await 넓은글꼴.evaluate((e) => e.remove())
 await 찍(p, '7-좁은폰')
 await p.locator('.fc-set').click(); await p.waitForTimeout(400)
 본다('위젯이 있으면 똑같이 바뀐다고 말한다', (await p.locator('.fc-span').innerText()).includes('앱과 위젯이 똑같이 바뀌어요'))
