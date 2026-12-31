@@ -31,5 +31,13 @@ await ㄱ.p.waitForTimeout(3200); await ㄱ.돌아옴(); await ㄱ.톡()
 본다('바탕화면에 다녀오면 위젯에서 한 일을 받으러 간다', ㄱ.주소.length === 앞 + 1)
 await ㄱ.p.evaluate(() => { location.hash = '#wshell=1&n=z&w=1&wops=' + encodeURIComponent(JSON.stringify([{ t: 'start', ms: 12, ws: 3, k: 's1' }])) }); await ㄱ.p.waitForTimeout(900)
 본다('그때 위젯이 넘긴 시작일(12일·수요일)이 들어온다', await ㄱ.p.evaluate(() => { const f = JSON.parse(localStorage.getItem('hankki:v1')).foodBudget || {}; return f.start === 12 && f.wstart === 3 }))
+// 저장하고 «더 안 누르고» 바로 바탕화면으로 나가는 사람
+await ㄱ.p.waitForTimeout(3200); const 뒤 = ㄱ.주소.length
+await ㄱ.p.locator('.nav-item').filter({ hasText: '냉장고' }).first().click(); await ㄱ.p.getByText('가계부', { exact: true }).first().click(); await ㄱ.p.waitForTimeout(500)
+const 적힘 = await ㄱ.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('hankki:v1')); return (s.foodCost || []).length })
+if (!적힘) { await ㄱ.p.getByText('외식·배달 적기').first().click(); await ㄱ.p.locator('.fc-key', { hasText: /^9$/ }).first().click(); await ㄱ.p.locator('.fc-key', { hasText: /^000$/ }).first().click(); await ㄱ.p.locator('.fc-save').first().click(); await ㄱ.p.waitForTimeout(4200) }
+const 저장전 = ㄱ.주소.length; await ㄱ.p.locator('.fc-set').click(); await ㄱ.p.getByText('1일부터', { exact: true }).click(); await ㄱ.p.getByText('일요일부터').click(); await ㄱ.p.waitForTimeout(3200); const 누르기전 = ㄱ.주소.length
+await ㄱ.p.locator('.fc-save').click(); await ㄱ.p.waitForTimeout(3800)
+본다('저장만 하고 더 안 눌러도 새 날짜가 위젯으로 간다', ㄱ.주소.slice(누르기전).some((u) => /"ms":1,"ws":0/.test(u)), `${뒤} → ${저장전} → ${누르기전} → ${ㄱ.주소.length}`)
 본다('브라우저에서는 절대 안 부른다', ㄴ.주소.length === 0); 본다('위젯을 안 붙인 앱에서도 안 부른다', ㄷ.주소.length === 0)
 await b.close(); srv.close(); console.log(실패 ? `⛔ ${실패}칸 실패` : '✅ 전부 통과'); process.exit(실패 ? 1 : 0)
