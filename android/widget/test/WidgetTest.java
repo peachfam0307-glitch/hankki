@@ -80,6 +80,16 @@ public class WidgetTest {
         for (int i = 0; i < 2; i++) assertEquals(i == 1, (((android.widget.TextView) l.getChildAt(i).findViewById(R.id.er_name)).getPaintFlags() & android.graphics.Paint.STRIKE_THRU_TEXT_FLAG) != 0);
     }
 
+    @Test public void 꾸미기_창이_화면보다_길면_밀린다() throws Exception {
+        android.app.Activity a = Robolectric.buildActivity(WidgetSetupActivity.class, new Intent().putExtra("appWidgetId", 8)).setup().get();
+        View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+        r.measure(View.MeasureSpec.makeMeasureSpec(344 * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(480 * 3, View.MeasureSpec.AT_MOST));
+        r.layout(0, 0, r.getMeasuredWidth(), r.getMeasuredHeight());
+        View l = a.findViewById(R.id.s_scroll), t = a.findViewById(R.id.s_link), d = a.findViewById(R.id.s_done);
+        assertTrue("밀 것이 있다", ((ViewGroup) l).getChildAt(0).getHeight() > l.getHeight() && l.getHeight() > 0);
+        assertTrue("연결 글과 단추가 보인다", t.getHeight() > 0 && t.getTop() >= l.getBottom() && d.getTop() >= t.getBottom() && d.getHeight() >= 50 * 3 && d.getBottom() <= r.getMeasuredHeight());
+    }
+
     @Test public void 키보드가_떠도_저장이_보인다() throws Exception {
         open("{\"v\":1,\"items\":[],\"days\":{},\"ms\":13,\"ws\":3,\"ack\":[]}");
         WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
