@@ -186,7 +186,7 @@ struct MemoBoard: View {
     // MARK: 가계부
     private var money: some View {
         VStack(spacing: 10) {
-            if !e.box.costs.isEmpty && large { sums }
+            if large { sums }   // 비어 있어도 보인다 — 숨기면 시작일 연필까지 사라진다(창업자 2026-12-31 「가계부의 연필이 없어」)
             costs
         }
     }
@@ -292,8 +292,9 @@ struct MemoBoard: View {
                     let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
                     if all > 0 { Text(got == all ? "다 샀어요" : "\(got)/\(all)").font(.system(size: 13)).foregroundStyle(skin.off) }
                 } else {
-                    Link(destination: go("money")) { Text(large && !e.box.costs.isEmpty ? "가계부 보기" : month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
+                    Link(destination: go("money")) { Text(large ? "가계부 보기" : month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1) }
                     Spacer(minLength: 0)
+                    if !large { Link(destination: go("span")) { Image(systemName: "pencil").font(.system(size: 15, weight: .semibold)).foregroundStyle(skin.main).frame(width: 34, height: footH) } }
                 }
             }
         }

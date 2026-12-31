@@ -50,7 +50,7 @@ import SwiftUI
         }
         for (i, n) in ["shop", "money", "cook"].enumerated() { try shot("L-" + n, tab: i, large: true); try shot("M-" + n, tab: i, large: false) }
         try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)
-        try shot("L-xl", tab: 0, large: true, size: .xlarge); try shot("L-empty", tab: 0, large: true, empty: true); try shot("M-empty", tab: 2, large: false, empty: true)
+        try shot("L-xl", tab: 0, large: true, size: .xlarge); try shot("L-empty", tab: 0, large: true, empty: true); try shot("M-empty", tab: 2, large: false, empty: true); try shot("L-money-empty", tab: 1, large: true, empty: true); try shot("M-money-empty", tab: 1, large: false, empty: true)
         for p in [Paper.white, .oat, .sage, .rose, .mist, .kraft, .dark, .theme] { try shot("P-" + p.rawValue, tab: 0, large: true, paper: p) }
         try shot("L-phonedark", tab: 1, large: true, dark: true)
         print("✅ 다 그렸다")
