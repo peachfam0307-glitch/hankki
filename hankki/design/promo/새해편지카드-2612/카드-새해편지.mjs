@@ -68,7 +68,7 @@ const 카드들 = [
     스트레스 받으면 쓰던 돈, <small>(시발비용)</small>
     지금은 한끼에 다 투자하고 있어요 ㅋㅋ
     <b>한끼가 저에게는 참 소중합니다.</b>`),
-  `<div class="card last"><div class="txt">${줄(`언젠가 소액이라도 수익이 나는 그날까지
+  `<div class="card last"><div class="txt">${줄(`언젠가 소액이라도 수익이 나는 그날을 꿈꾸며
     열심히 해 볼게요.
     한끼 많이 사랑해 주세요!`)}</div><h1>새해 복<br>많이 받으세요!</h1><div class="all"><img src="${친('뾰미')}" style="height:268px"><img src="${친('카롱')}" style="height:302px"><img src="${친('꼬르곰')}" style="height:333px"><img src="${친('펭펭')}" style="height:240px"><img src="${친('꼬비')}" style="height:115px"></div><div class="pill">App Store · Google Play 「한끼 레시피북」</div></div>`,
 ]
