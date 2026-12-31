@@ -166,7 +166,7 @@ export default function FoodCostView() {
             return (
               <button key={v} className={`press ${잣대 === v ? 'on' : ''}`} aria-pressed={잣대 === v} onClick={() => set잣대(v)}>
                 <span>{g.이름}</span>
-                <b style={글.length > 7 ? { fontSize: 글.length > 9 ? 12 : 13.5 } : undefined}>{글}원</b>
+                <b style={{ fontSize: `min(18px, calc(96cqi / ${(글.split("").reduce((s, c) => s + (c === "," ? 0.35 : 0.66), 1.05)).toFixed(2)}))` }}>{글}원</b>{/* 칸 너비에 맞춰 줄어든다 — 글꼴이 넓어도 안 넘친다(2026-12-31 배포 서버 글꼴에서 넘쳤다) */}
                 <small>{v === 'day' ? 달일(g.부터) : `${날보기(g.부터)} ~ ${날보기(g.까지)}`}</small>
               </button>
             )
