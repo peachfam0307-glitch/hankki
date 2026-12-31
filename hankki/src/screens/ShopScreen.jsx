@@ -37,6 +37,7 @@ import FoodIconPicker from '../components/FoodIconPicker'
 import GatherSheet from '../components/GatherSheet'
 import { 모으기열쇠 } from '../gather'
 import { 위젯할일, 위젯에보내기, 고르기펼까 } from '../widget'
+import { 가게그림 } from '../mallPics'
 import PantryView from '../components/PantryView'
 import TabTips from '../components/TabTips'
 import TabTalk from '../components/TabTalk'
@@ -396,8 +397,8 @@ export default function ShopScreen({ mode = 'shop' }) {
                 ) : s.iconType === 'icon' ? (
                   <>
                     {/* 🛍 [2026-08-23 창업자] *"쇼핑몰 바로가기 크기키우기"* — 칩(88×96)에 맞춰 같이 키운다 */}
-                    <div className="emoji-tile" style={{ width: 64, height: 64 }}>
-                      <FoodIcon name={s.icon || 'bag'} size={40} />
+                    <div className="emoji-tile" style={{ width: 64, height: 64, ...(가게그림(s) ? { background: 가게그림(s).bg, borderRadius: 17 } : {}) }}>
+                      {가게그림(s) ? <img src={가게그림(s).src} alt="" draggable={false} style={{ width: 56, height: 54, objectFit: 'contain' }} /> : <FoodIcon name={s.icon || 'bag'} size={40} />}
                     </div>
                     <span className="nm">{s.name}</span>
                   </>
