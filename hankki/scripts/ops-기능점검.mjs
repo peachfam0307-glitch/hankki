@@ -98,9 +98,11 @@ async function 레시피열기() {
   ['일기 쓰기 + 일꾸', async () => {
     await p.goto(주소, { waitUntil: 'domcontentloaded' }); await p.locator('.bottom-nav .nav-item').first().waitFor({ timeout: 초(30) })
     await 탭('일기')
-    await 누름('오늘 일기 쓰기')
+    // 📅 매달 1일엔 보기 일기가 «오늘» 칸에 놓여 단추가 「오늘 일기 보기」다(src/data/sampleDiary.js) — 2027-01-01 헛경보
+    await 누름(/^오늘 일기 (쓰기|보기)$/)
     await p.locator('textarea:visible, [contenteditable=true]:visible').first().fill('점검')
     await 누름('꾸미기 열기')
+    await 누름(/^속지$/)   // 이미 꾸민 일기(보기 일기)는 「일꾸」 칸부터 열린다
     await p.getByRole('button', { name: /^속지 / }).nth(1).click({ timeout: 초(10) }); await p.waitForTimeout(600)
     await 누름('저장')
   }],
