@@ -219,7 +219,7 @@ public class WidgetTest {
     }
 
     @Test public void 사러가기는_정해_둔_가게로만_간다() {
-        assertEquals("한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.", ((android.widget.TextView) mall().findViewById(R.id.l_note)).getText().toString());
+        assertEquals("광고", ((android.widget.TextView) mall().findViewById(R.id.l_note)).getText().toString());
         assertEquals(WidgetMallActivity.COUPANG, goMall(0));
         for (int i = 1; i < 6; i++) assertEquals(WidgetMallActivity.MALLS[i][2], goMall(i));   // 앱이 없으면 인터넷 창
         android.content.ComponentName app = new android.content.ComponentName("com.gaeasoft.oasis", "x.Main");
@@ -364,7 +364,7 @@ public class WidgetTest {
         WidgetMallActivity a = mall();
         a.findViewById(R.id.l_pick).performClick();
         tile(a, R.id.l_grid, 0).performClick();   // 쿠팡을 뺀다
-        assertEquals(View.GONE, a.findViewById(R.id.l_note).getVisibility());   // 쿠팡이 없으면 수수료 문장도 없다
+        assertEquals(View.GONE, a.findViewById(R.id.l_note).getVisibility());   // 쿠팡이 없으면 「광고」도 없다
         tile(a, R.id.l_more, 1).performClick();   // 뺀 쿠팡 다음 = 자연드림
         assertEquals("[\"kurly\",\"emart\",\"lotte\",\"naver\",\"oasis\",\"icoop\"]", WidgetStore.malls(c).toString());
         window(a, 0, "mall-edit");
