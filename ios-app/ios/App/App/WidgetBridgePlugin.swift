@@ -33,5 +33,11 @@ public class HankkiWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    @objc func take(_ call: CAPPluginCall) { line.async { call.resolve(["ops": WidgetBox.opsJSON()]) } }
+    /// n = 홈 화면에 붙여 둔 한끼 위젯 수(애플 WidgetCenter.getCurrentConfigurations). 못 알아내면 안 보낸다
+    @objc func take(_ call: CAPPluginCall) {
+        WidgetCenter.shared.getCurrentConfigurations { r in
+            let n = (try? r.get())?.filter { $0.kind == "HankkiMemo" }.count
+            self.line.async { call.resolve(n.map { ["ops": WidgetBox.opsJSON(), "n": $0] } ?? ["ops": WidgetBox.opsJSON()]) }
+        }
+    }
 }

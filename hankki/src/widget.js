@@ -8,6 +8,7 @@
 //   💰 목록은 폰 안에서만 오간다 — 서버 0.
 import { todayKST, daysAheadKST } from './today.js'
 import { 창업자폰 } from './utils.js'
+import { 위젯붙임셈 } from './stats.js'
 
 const 꾸러미 = 'io.github.peachfam0307_glitch.twa'
 const 칸 = 'hankki:wshell'
@@ -49,7 +50,7 @@ const 아이폰일 = (r) => { try { const 일 = 일고르기(JSON.parse((r && r.
 /** 앱이 켜질 때 한 번(App.jsx) — 위젯의 링크로 열린 것과, 위젯에서 체크한 것을 받는다 */
 export function 아이폰위젯켜기() {
   const p = 아이폰위젯(); if (!p) return
-  const 받기 = () => p.take().then(아이폰일).catch(() => {})
+  const 받기 = () => p.take().then((r) => { 위젯붙임셈(r?.n); 아이폰일(r) }).catch(() => {})
   받기()
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') 받기() })
   p.addListener('widgetOpen', (e) => { 갈곳 = String((e && e.go) || ''); if (갈곳 && 옮기기) 옮기기() })

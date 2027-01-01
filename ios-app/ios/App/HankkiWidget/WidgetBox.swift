@@ -19,6 +19,7 @@ struct WBox: Codable {
     var bw: Int?
     var bm: Int?
     var ops: [WOp] = []
+    var uses: [WOp]?   // 얼마나 쓰나 — 누른 것의 이름과 쓴 날만(글자·금액 없음). 옛 저장칸에는 없다
     var tab = 0
 }
 
@@ -65,6 +66,7 @@ enum WidgetBox {
         b.ms = num("ms"); b.ws = num("ws"); b.bw = num("bw"); b.bm = num("bm")
         let ack = Set((o["ack"] as? [String]) ?? [])
         b.ops.removeAll { ack.contains($0.k) }
+        b.uses?.removeAll { ack.contains($0.k) }
         for op in b.ops { if let at = b.items.firstIndex(where: { $0.i == op.i }) { b.items[at].d = op.d } }
         return write(b)
     }
@@ -76,13 +78,24 @@ enum WidgetBox {
         b.items[at].d = done
         b.ops.removeAll { $0.i == id }   // 껐다 켰다 해도 마지막 것만
         b.ops.append(WOp(k: UUID().uuidString, t: "check", i: id, d: done))
+        mark(&b, nil)
         write(b)
     }
 
-    static func turn(_ tab: Int) { var b = read(); b.tab = tab; write(b) }
+    /// 누를 때마다 한 줄 + «쓴 날»은 하루 한 줄(앱을 안 연 날도 세려고). 갤럭시 WidgetStore.used 와 같다
+    private static func mark(_ b: inout WBox, _ what: String?) {
+        var u = b.uses ?? []
+        let day = "day" + today()
+        if !u.contains(where: { $0.k == day }) { u.append(WOp(k: day, t: "use", i: "day", d: false)) }
+        if let what { u.append(WOp(k: UUID().uuidString, t: "use", i: what, d: false)) }
+        b.uses = Array(u.suffix(60))
+    }
+
+    static func turn(_ tab: Int) { var b = read(); b.tab = tab; mark(&b, ["turn_shop", "turn_money", "turn_week"][min(2, max(0, tab))]); write(b) }
 
     static func opsJSON() -> String {
-        guard let d = try? JSONEncoder().encode(read().ops) else { return "[]" }
+        let b = read()
+        guard let d = try? JSONEncoder().encode(b.ops + (b.uses ?? [])) else { return "[]" }
         return String(decoding: d, as: UTF8.self)
     }
 
