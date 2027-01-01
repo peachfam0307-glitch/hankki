@@ -68,7 +68,7 @@ const 폰그림=(R,t)=>{const q=(s)=>R.querySelector(s),A=(s)=>R.querySelectorAl
  const 켜진=앱.filter(x=>x[1]&&x[0]<=t).pop();A('[data-a]').forEach(e=>e.style.opacity=켜진&&e.dataset.a===켜진[1]?1:0)
  ap.style.opacity=av>0?Math.min(1,av*3):0;ap.style.borderRadius=(44)+'px';ap.style.transformOrigin=t<12?'65px 500px':'143px 416px';ap.style.transform='scale('+(0.16+0.84*av)+')'
  const pw=q('.위 .표'),pa=q('.앱안 .표');pw.style.opacity=0;pa.style.opacity=0
- 표위.forEach(([a,b,y])=>{if(t>=a&&t<b){const o=이즈((t-a)/0.15)*(1-이즈((t-b+0.2)/0.2));pw.style.opacity=o*0.6;pw.style.top=(y<0?155:y-46)+'px';pw.style.height=y<0?'38px':'40px'}})
+ 표위.forEach(([a,b,y])=>{if(t>=a&&t<b){const o=이즈((t-a)/0.15)*(1-이즈((t-b+0.2)/0.2));pw.style.opacity=o*0.6;pw.style.top=(y<0?199:y-46)+'px';pw.style.height=y<0?'38px':'40px'}})
  표앱.forEach(([a,b,y])=>{if(t>=a&&t<b){pa.style.opacity=이즈((t-a)/0.15)*(1-이즈((t-b+0.2)/0.2))*0.55;pa.style.top=(y-32-27)+'px'}})
  const h=q('.손');h.style.opacity=0;톡.forEach(([a,x,y])=>{const u=t-a;if(u<-0.3||u>0.22)return;h.style.opacity=u<0?이즈((u+0.3)/0.15):1-이즈(u/0.22);h.style.left=(x+(u<0?(-u)*70:0))+'px';h.style.top=(y+(u<0?(-u)*110:0))+'px';h.style.transform='scale('+(u<0?1.15:0.88)+')';const r=h.querySelector('u');r.style.opacity=u>=0?1-u/0.22:0;r.style.transform='scale('+(1+Math.max(0,u)*7)+')'})}
 // 첫 문장(창업자 2026-12-31 「폰 메모장, 카톡에, 종이에 적지. 이제는 그러지마세요?」) — 뒤 장면은 모두 «앞»초 뒤로 민다 · 📮 10:38 「사실 이거 다 나예요」 · 「그래서 만들었어요. 한끼 위젯」
@@ -93,7 +93,7 @@ window.render=(TT)=>{const T=TT-열기초,t=T<3.8?T-1.85:T<4.54?T-0.85:T<5.35?3.
  터짐(4.42,540,560,90,680,T);터짐(18.65,540,900,34,520);터짐(끝초+.1,220,1000,60,520);터짐(끝초+.25,860,1000,60,520);터짐(끝초+1.2,540,760,50,560)
  if(t<4.4||끝)for(let i=0;i<20;i++){const x=(i*223)%1080,y=(i*317)%1100,o=Math.abs(Math.sin(T*2.6+i));c.globalAlpha=o*0.8;c.fillStyle='#ffe9a8';c.save();c.translate(x,y);const r=5+(i%4)*3;c.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4,m=q%2?r*0.3:r*1.6;c.lineTo(Math.cos(a)*m,Math.sin(a)*m)}c.fill();c.restore()}
 }</script></body></html>`
-const 판 = join(작업, '판.html'); writeFileSync(판, html); const b = await chromium.launch()
+const 판 = join(작업, '판.html'); writeFileSync(판, html); const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 const 열기 = async () => { const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } }); pg.on('pageerror', (e) => { console.error('⛔', e.message); process.exitCode = 1 }); pg.on('requestfailed', (r) => { console.error('⛔ 그림', decodeURI(r.url())); process.exitCode = 1 }); await pg.goto('file://' + 판, { waitUntil: 'load' }); await pg.evaluate(async () => { window.render(1); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) }); return pg }
 // 🖼 표지만 (창업자 2026-12-31 「커버화면에 한끼위젯도 넣어줘」) — 영상 첫 장면에는 안 넣고 표지에만 천 위에 이름을 얹는다 · COVER=1 node 릴스-위젯.mjs
 if (process.env.COVER) { const pg = await 열기(); await pg.evaluate(() => { window.render(0.5); const d = document.createElement('div'); d.innerHTML = '한끼<br>위젯'; d.style.cssText = "position:absolute;left:452px;width:500px;top:800px;text-align:center;z-index:50;font:700 208px/1.14 'Gowun Batang';letter-spacing:-.05em;color:#6b1f2e;text-shadow:0 0 34px #fff6df,0 0 14px #fff6df,0 2px 0 #fff"; document.body.append(d) }); await pg.screenshot({ path: join(여기, '위젯릴스-한끼가일냈어요-표지.png') }); await b.close(); process.exit() }
