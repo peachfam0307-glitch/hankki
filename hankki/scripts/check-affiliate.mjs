@@ -86,7 +86,7 @@ const 자리 = [
   ['src/screens/RecipeDetailScreen.jsx', 'openUrl(productLink(p))'],
 ]
 const 늦은곳 = 자리.filter(([p, 단추]) => {
-  const t = stripComments(read(p)); const n = t.indexOf('이에 따른 일정액의 수수료를 제공받습니다'); const b = t.indexOf(단추)
+  const t = stripComments(read(p)); const n = t.search(/이에 따른 일정액의 수수료를 제공받습니다|>광고<\/span>/); const b = t.indexOf(단추)
   return n < 0 || b < 0 || n > b
 })
 if (늦은곳.length) {
