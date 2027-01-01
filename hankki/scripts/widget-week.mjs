@@ -39,7 +39,7 @@ export function 날들(오늘 = todayKST()) {
   const 줄 = [...WEEKLY].sort((a, b) => (a.from < b.from ? -1 : 1)), r = {}, days = []
   const 때 = (d) => new Date(d + 'T12:00:00+09:00'), 요일 = 때(오늘).getUTCDay()
   const 월 = daysAheadKST(-((요일 + 6) % 7), 때(오늘))
-  for (let n = 0; n < 35; n++) {
+  for (let n = 0; n < 70; n++) {   // 열 주 — 배포를 오래 쉬어도 위젯이 안 멈춘다
     if (![0, 2, 4].includes(n % 7)) continue
     const from = daysAheadKST(n, 때(월)), 열린 = allBasicRecipes.filter((x) => !x.from || x.from <= from)
     const 자리 = 줄.filter((w) => w.from <= from).length - 1, 재료 = (w) => (w ? w.ids.map((id) => 열린.find((x) => x.id === id)).filter(Boolean).slice(0, 4) : [])
@@ -62,5 +62,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(DIST, 'widget/week.json'), JSON.stringify({ v: 1, weeks, themes, ...칸들 }))
   console.log(`📱 widget/week.json — ${weeks.length}주치(${weeks.map((w) => w.title).join(' · ')}) · 테마 ${themes.length}`)
   const 빈 = weeks.flatMap((w) => w.items.filter((x) => !x.img).map((x) => x.t))
+  // ⛔ 보름 안에 보일 그림이 하나라도 없으면 «배포를 멈춘다» — 「앞으로는 배포할때 위젯도 넣어서배포해」(창업자 2027-01-01)
+  const 보름 = daysAheadKST(14), 없는 = (d) => d.s.flatMap(([, 것]) => 것).filter((id) => { const g = 칸들.r[id][1]; return !g || !existsSync(join(DIST, g)) })
+  const 급한 = new Set(칸들.days.filter((d) => d.from <= 보름).flatMap(없는)), 나중 = new Set(칸들.days.filter((d) => d.from > 보름).flatMap(없는))
+  for (const id of 나중) if (!급한.has(id)) console.log(`   ⏳ 나중에 뜰 편인데 아직 그림이 없다: ${칸들.r[id][0]} (${칸들.days.find((d) => 없는(d).includes(id)).from})`)
+  if (급한.size || 칸들.days.length < 25) { console.error('⛔ 위젯에 꼬르곰만 나온다 — 그림 없는 편:', [...급한].map((id) => 칸들.r[id][0]).join(', ')); process.exit(1) }
   if (빈.length) console.log('   ⚠️ 그림 없는 편(위젯엔 꼬르곰이 대신 나온다):', 빈.join(', '))
 }

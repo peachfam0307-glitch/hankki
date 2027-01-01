@@ -46,12 +46,12 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); week(c); }
 
-    /** 이번 주 레시피와 이달의 종이가 오래됐으면 받아 온다 */
+    /** 이번 주 레시피와 이달의 종이가 오래됐거나 그림이 빠졌으면 받아 온다 */
     private void week(Context c) {
-        if (!WeekData.old(c)) return;
+        if (!WeekData.need(c)) return;
         PendingResult wait = goAsync();
-        Context app = c.getApplicationContext();
-        new Thread(() -> { try { WeekData.fetch(app, () -> refresh(app)); refresh(app); } catch (RuntimeException ignored) { } finally { if (wait != null) wait.finish(); } }).start();
+        Runnable end = () -> { if (wait != null) wait.finish(); };
+        if (!WeekData.go(c, end)) end.run();
     }
 
     /** 지금 펴 둔 장 — 납작하고 좁으면 레시피 장은 자리가 없어서 장보기로 */
@@ -250,6 +250,8 @@ public class ShoppingWidget extends AppWidgetProvider {
     }
 
     private static String text(Calendar k) { return String.format(Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DATE)); }
+
+    static String plus(String day, int n) { Calendar k = at(day); k.add(Calendar.DATE, n); return text(k); }
 
     static String weekFrom(String day, int start) {
         Calendar k = at(day);

@@ -35,7 +35,7 @@ public class WidgetTest {
     private Context c;
     private String today, ym;
 
-    @Before public void setUp() { c = RuntimeEnvironment.getApplication(); today = ShoppingWidget.today(); ym = today.substring(0, 7); }
+    @Before public void setUp() { WeekData.site = "http://127.0.0.1:1/"; c = RuntimeEnvironment.getApplication(); today = ShoppingWidget.today(); ym = today.substring(0, 7); }
 
     private String list(String ack) {
         return "{\"v\":1,\"ack\":" + ack + ",\"days\":{\"" + ym + "-02\":43500,\"" + ym + "-01\":187200},\"items\":[{\"i\":\"a\",\"n\":\"돼지고기 앞다리살\"},{\"i\":\"b\",\"n\":\"대파\"},{\"i\":\"c\",\"n\":\"애호박\"},{\"i\":\"d\",\"n\":\"감자\",\"d\":true}],"
@@ -351,7 +351,7 @@ public class WidgetTest {
         assertTrue(WidgetStore.items(c).getJSONObject(1).getBoolean("d"));
         assertTrue(WidgetStore.add(c, " 우유 "));
         assertTrue(WidgetStore.cost(c, "out", 18000, "치킨", today));
-        assertEquals("치킨", WidgetStore.costs(c).getJSONObject(0).getString("n"));
+        assertEquals("치킨", WidgetStore.costs(c).getJSONObject(today.endsWith("-01") ? 1 : 0).getString("n"));   // 매달 1일엔 예시의 「2일」이 더 늦은 날이라 위에 온다
         assertEquals(248700, monthSum());
         JSONArray ops = WidgetStore.ops(c);
         assertEquals(3, ops.length());
@@ -436,6 +436,63 @@ public class WidgetTest {
         assertEquals("꼬막", WeekData.now(c, "2027-01-03").getString("title"));
         assertEquals("매생이", WeekData.now(c, "2027-01-04").getString("title"));
         assertNull(WeekData.now(c, "2026-12-27"));
+    }
+
+    /** 작은 가짜 사이트 — broken 에 든 것은 못 준다. 달라고 한 주소를 asked 에 적는다 */
+    private java.net.ServerSocket site(java.util.Map<String, byte[]> files, java.util.Set<String> broken, java.util.List<String> asked) throws Exception {
+        java.net.ServerSocket s = new java.net.ServerSocket(0);
+        new Thread(() -> {
+            while (!s.isClosed()) try (java.net.Socket k = s.accept()) {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(k.getInputStream()));
+                String p = r.readLine().split(" ")[1].substring(1);
+                while (!r.readLine().isEmpty()) { }
+                asked.add(p);
+                byte[] b = broken.contains(p) ? null : files.get(p);
+                k.getOutputStream().write(((b == null ? "HTTP/1.1 503 X\r\nContent-Length: 0" : "HTTP/1.1 200 OK\r\nContent-Length: " + b.length) + "\r\nConnection: close\r\n\r\n").getBytes());
+                if (b != null) k.getOutputStream().write(b);
+                k.getOutputStream().flush();
+            } catch (Exception ignored) { }
+        }).start();
+        WeekData.site = "http://127.0.0.1:" + s.getLocalPort() + "/";
+        return s;
+    }
+
+    /** 2027-01-01 창업자 「가끔 이렇게보여」 — 날이 바뀌어 새 레시피가 뜨면 네 칸이 다 꼬르곰이었다 */
+    @Test public void 새_레시피_그림은_바뀌기_전에_받아_두고_빠지면_다시_받는다() throws Exception {
+        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+        Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, png);
+        JSONObject r = new JSONObject();
+        java.util.Map<String, byte[]> files = new java.util.HashMap<>();
+        for (String k : new String[]{"a", "b", "z"}) { r.put(k, new JSONArray().put(k).put("ev/" + k + ".webp")); files.put("ev/" + k + ".webp", png.toByteArray()); }
+        JSONArray days = new JSONArray();
+        String[] id = {"a", "b", "z"};
+        int[] when = {0, 3, 9};
+        for (int i = 0; i < 3; i++) days.put(new JSONObject().put("from", ShoppingWidget.plus(today, when[i])).put("s", new JSONArray().put(new JSONArray().put("이번 주 레시피").put(new JSONArray().put(id[i])))));
+        files.put("widget/week.json", new JSONObject().put("v", 1).put("weeks", new JSONArray()).put("days", days).put("r", r).toString().getBytes("UTF-8"));
+        java.util.Set<String> broken = java.util.Collections.synchronizedSet(new java.util.HashSet<>(java.util.Collections.singleton("ev/b.webp")));
+        java.util.List<String> asked = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        android.content.SharedPreferences p = c.getSharedPreferences("hankki_week", 0);
+        try (java.net.ServerSocket s = site(files, broken, asked)) {
+            assertTrue(WeekData.need(c));
+            WeekData.fetch(c, () -> { });
+            assertTrue("오늘 것", WeekData.file(c, "ev/a.webp").exists());
+            assertFalse("사흘 뒤 것 — 이번엔 못 받음", WeekData.file(c, "ev/b.webp").exists());
+            assertFalse("아흐레 뒤 것은 아직", asked.contains("ev/z.webp"));
+            p.edit().putLong("try", System.currentTimeMillis()).commit();
+            assertFalse("10분 안에는 또 안 묻는다", WeekData.need(c));
+            p.edit().putLong("try", System.currentTimeMillis() - 11 * 60000L).commit();
+            assertFalse(WeekData.old(c));
+            assertTrue("하루가 안 지나도 빠진 그림이 있으면 간다", WeekData.need(c));
+            broken.clear(); asked.clear();
+            java.util.concurrent.CountDownLatch end = new java.util.concurrent.CountDownLatch(1);
+            assertTrue(WeekData.go(c, end::countDown));
+            assertFalse("같이 두 번 가지 않는다", WeekData.go(c, () -> { }));
+            assertTrue(end.await(20, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue("사흘 뒤 것도 미리 있다", WeekData.file(c, "ev/b.webp").exists());
+            assertEquals("빠진 것만 다시 받는다", java.util.Collections.singletonList("ev/b.webp"), asked);
+            p.edit().putLong("try", 0).commit();
+            assertFalse("다 있으면 안 간다", WeekData.need(c));
+        }
     }
 
     @Test public void 지난_주_그림은_지우고_이번_주_것은_남긴다() throws Exception {

@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.LinkedHashSet;
 
 /**
  * 이번 주 레시피와 이달의 테마 그림 — 우리 사이트의 파일 하나(widget/week.json)를 받아 폰에 둔다. 유저 자료는 안 나간다.
@@ -73,25 +74,60 @@ final class WeekData {
 
     static File file(Context c, String path) { return path.isEmpty() ? null : new File(new File(c.getFilesDir(), "widget"), path.replaceAll("[^A-Za-z0-9._-]", "_")); }
 
+    static String site = ShoppingWidget.HOME;   // 시험에서만 바꾼다
+    private static final long AGAIN = 10 * 60000L;
+
+    /**
+     * 받으러 갈 때 = 하루가 지났거나, 보여줄 그림이 폰에 없거나(10분에 한 번까지).
+     *  2027-01-01 사고 — 하루 한 번 «그날 것»만 받아서, 날이 바뀌어 새 레시피가 뜨면 네 칸이 다 꼬르곰이었다(창업자 「가끔 이렇게보여」)
+     */
+    static boolean need(Context c) {
+        if (Math.abs(System.currentTimeMillis() - prefs(c).getLong("try", 0)) < AGAIN) return false;
+        if (old(c)) return true;
+        for (String p : wanted(c, ShoppingWidget.today())) if (!file(c, p).exists()) return true;
+        return false;
+    }
+
+    /** 오늘 그림 먼저, 그다음 사흘 치 — 레시피는 월·수·금에 바뀌어서 사흘이면 다음 것이 꼭 든다 */
+    static LinkedHashSet<String> wanted(Context c, String today) {
+        LinkedHashSet<String> out = new LinkedHashSet<>();
+        for (int n = 0; n <= 3; n++) {
+            String day = ShoppingWidget.plus(today, n);
+            JSONObject t = latest(all(c).optJSONArray("themes"), day);
+            if (t != null && !t.optString("img1").isEmpty()) { out.add(t.optString("img")); out.add(t.optString("img1")); }
+            JSONArray all = sections(c, day);
+            for (int i = 0; i < all.length(); i++) {
+                JSONArray it = all.optJSONArray(i).optJSONArray(1);
+                for (int k = 0; k < it.length(); k++) out.add(it.optJSONObject(k).optString("img"));
+            }
+        }
+        out.remove("");
+        return out;
+    }
+
     static boolean old(Context c) { return Math.abs(System.currentTimeMillis() - prefs(c).getLong("at", 0)) > EVERY; }
+
+    /** 모자란 것이 있으면 뒤에서 받으러 간다. 없으면 아무 일도 안 한다 */
+    static synchronized boolean go(Context c, Runnable end) {
+        if (!need(c)) return false;
+        prefs(c).edit().putLong("try", System.currentTimeMillis()).commit();
+        Context app = c.getApplicationContext();
+        new Thread(() -> { try { fetch(app, () -> ShoppingWidget.refresh(app)); ShoppingWidget.refresh(app); } catch (RuntimeException ignored) { } finally { end.run(); } }).start();
+        return true;
+    }
 
     /** 받아 온다(화면 밖에서 부를 것). 하나라도 실패하면 가진 것을 그대로 쓴다. */
     static void fetch(Context c, Runnable shown) {
-        try {
-            JSONObject o = new JSONObject(new String(get(ShoppingWidget.HOME + "widget/week.json", 200000), "UTF-8"));
-            if (o.optInt("v") != 1 || o.optJSONArray("weeks") == null) return;
-            prefs(c).edit().putString("week", o.toString()).putLong("at", System.currentTimeMillis()).commit();
-        } catch (IOException | JSONException e) { return; }
-        shown.run();   // 글부터 보이고 그림은 받는 대로
-        String today = ShoppingWidget.today();
-        JSONObject t = theme(c);
-        if (t != null) for (String k : new String[]{"img", "img1"}) image(c, t.optString(k));
-        JSONArray all = sections(c, today);
-        for (int i = 0; i < all.length(); i++) {
-            JSONArray it = all.optJSONArray(i).optJSONArray(1);
-            for (int k = 0; k < it.length(); k++) image(c, it.optJSONObject(k).optString("img"));
-            shown.run();   // 한 덩이 받을 때마다 보인다
+        if (old(c)) {
+            try {
+                JSONObject o = new JSONObject(new String(get(site + "widget/week.json", 200000), "UTF-8"));
+                if (o.optInt("v") != 1 || o.optJSONArray("weeks") == null) return;
+                prefs(c).edit().putString("week", o.toString()).putLong("at", System.currentTimeMillis()).commit();
+            } catch (IOException | JSONException e) { return; }
+            shown.run();   // 글부터 보이고 그림은 받는 대로
         }
+        int got = 0;
+        for (String p : wanted(c, ShoppingWidget.today())) if (image(c, p) && ++got % 4 == 0) shown.run();   // 네 장 받을 때마다 보인다
         sweep(c);
     }
 
@@ -102,17 +138,17 @@ final class WeekData {
         for (int i = 0; have != null && i < have.length; i++) if (!all.contains(have[i].getName())) have[i].delete();
     }
 
-    private static void image(Context c, String path) {
+    private static boolean image(Context c, String path) {
         File f = file(c, path);
-        if (f == null || f.exists()) return;
+        if (f == null || f.exists()) return false;
         try {
-            byte[] b = get(ShoppingWidget.HOME + path, 1500000);
-            if (BitmapFactory.decodeByteArray(b, 0, b.length) == null) return;
+            byte[] b = get(site + path, 1500000);
+            if (BitmapFactory.decodeByteArray(b, 0, b.length) == null) return false;
             f.getParentFile().mkdirs();
             File tmp = new File(f.getPath() + ".tmp");
             try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(b); }
-            tmp.renameTo(f);
-        } catch (IOException ignored) { }
+            return tmp.renameTo(f);
+        } catch (IOException ignored) { return false; }
     }
 
     private static byte[] get(String url, int max) throws IOException {

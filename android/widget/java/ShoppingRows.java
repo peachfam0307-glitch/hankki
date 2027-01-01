@@ -37,6 +37,7 @@ public class ShoppingRows extends RemoteViewsService {
             money = page == 1;
             cook = page == 2;
             if (cook) {
+                WeekData.go(c, () -> { });   // 그릴 때마다 빠진 그림이 있나 본다
                 rows = new JSONArray();
                 JSONArray all = WeekData.sections(c, ShoppingWidget.today());
                 for (int i = 0; i < all.length(); i++) week(all.optJSONArray(i).optString(0), all.optJSONArray(i).optJSONArray(1));
