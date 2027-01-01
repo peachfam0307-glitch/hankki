@@ -1236,6 +1236,12 @@ export default function RecipeDetailScreen({ id }) {
               {/* 🔽 여는 알약의 ＋ 와 «짝»이 되는 − (같은 크기·같은 색이라 한 쌍으로 읽힌다) */}
               <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 999, background: 'var(--brown)', color: '#fff', fontSize: 19, fontWeight: 700, lineHeight: 1, flex: '0 0 auto' }}>−</span>
             </button>
+            {/* 🛒 수익 링크가 든 편에서만 · 단추보다 위(쿠팡 표시 가이드 · 창업자 2027-01-01 「문구 자리 다듬기」) */}
+            {shownPicks.some((p) => /link\.coupang\.com/.test(productLink(p) || '')) && (
+              <div className="t-sub" data-testid="partner-note" style={{ fontSize: 14, marginTop: -4, marginBottom: 10, lineHeight: 1.45 }}>
+                한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+              </div>
+            )}
             {shownPicks.map((p) => (
               <div key={p.name} style={{ display: 'flex', alignItems: 'center', gap: 15, padding: '13px 0', borderTop: '1px solid rgba(0,0,0,.05)' }}>
                 {curIcon(p.icon) && <img src={curIcon(p.icon)} alt="" draggable={false} style={{ width: 42, height: 42, objectFit: 'contain', flex: '0 0 auto' }} />}

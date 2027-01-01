@@ -197,6 +197,9 @@ export default function ShopScreen({ mode = 'shop' }) {
            ⭐ 폰(1열)에선 **지금 순서를 그대로 지킨다** — 담은 게 있으면 리스트가 위로 온다
               (긴 큐레이션에 리스트가 묻힌다는 옛 피드백). CSS `order` 로만 바꾸고 DOM 은 안 건드린다. */
         <>
+        <div className="t-sub" data-testid="partner-note" style={{ fontSize: 14, marginTop: 10, lineHeight: 1.45 }}>
+          한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </div>
         <div className={`shop-pair${shoppingList.length > 0 ? ' has-items' : ''}`}>
         <div className="shop-cur" data-coach="curation"><Curation /></div>
 
@@ -809,9 +812,8 @@ function Curation() {
                 그건 사실이라 안 애매하다. ⛔옛 문장을 되살리지는 말 것.
           ⭐ 이제 이 줄이 «유일한» 고지라 글자를 키웠다(13 → 14px · opacity 0.75 → 0.9) —
              쿠팡이 *"상단에 눈에 띄게"* 를 요구한다. ⛔더 흐리게 만들지 말 것. */}
-      <div className="t-sub" style={{ fontSize: 14, marginTop: 0, marginBottom: 12, lineHeight: 1.45, opacity: 0.9 }}>
-        한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-      </div>
+      {/* 📍 [2027-01-01 창업자 「문구 자리 다듬기」] 문구는 여기서 «장보기 화면 맨 위»로 올라갔다 —
+          쿠팡 표시 가이드(공지 160) = 링크보다 위. 리스트의 「사러가기」가 이 자리보다 위에 있어서 늦었다. ⛔여기 또 적지 않는다(중복). */}
 
       {open && (
         <>

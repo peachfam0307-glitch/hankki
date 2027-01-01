@@ -79,6 +79,20 @@ if (!hits.length) {
 //    2026-09-08 에 이 파일 위 §되살릴 문구·아래 설명 주석이 실제로 그 낱말을 다 갖고 있었다.
 const shopUi = stripComments(read('src/screens/ShopScreen.jsx'))
 const hasNotice = NOTICE.every((w) => shopUi.includes(w))
+// 📍 [2027-01-01] 쿠팡 표시 가이드 = 문구가 링크 «위» — 수익 링크가 눌리는 화면 셋 다, 단추 코드보다 앞에 있어야 한다
+const 자리 = [
+  ['src/screens/ShopScreen.jsx', 'className={`shop-pair'],
+  ['src/screens/FoodCostView.jsx', 'className="fc-shops-row"'],
+  ['src/screens/RecipeDetailScreen.jsx', 'openUrl(productLink(p))'],
+]
+const 늦은곳 = 자리.filter(([p, 단추]) => {
+  const t = stripComments(read(p)); const n = t.indexOf('이에 따른 일정액의 수수료를 제공받습니다'); const b = t.indexOf(단추)
+  return n < 0 || b < 0 || n > b
+})
+if (늦은곳.length) {
+  console.log(`\n  ✗ ⛔ 수수료 문구가 없거나 쿠팡 단추보다 아래다 — ${늦은곳.map((x) => x[0]).join(' · ')}\n`)
+  process.exit(1)
+}
 const 걸린조건부 = 조건부.filter((re) => re.test(shopUi))
 
 console.log(`  🔗 제휴 링크 ${hits.length}건 — ${hits.slice(0, 5).join(' · ')}`)
