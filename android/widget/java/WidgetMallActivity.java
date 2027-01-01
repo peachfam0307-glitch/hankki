@@ -108,6 +108,7 @@ public class WidgetMallActivity extends Activity {
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     private void go(int k) {
+        WidgetStore.used(this, "mall_" + MALLS[k][0]);
         if (k == 0 && !WidgetStore.mine(this)) start(web(COUPANG));   // 쿠팡은 수익 링크로 — 창업자 폰만 보통으로 연다
         else {
             Intent app = MALLS[k][3].isEmpty() ? null : getPackageManager().getLaunchIntentForPackage(MALLS[k][3]);

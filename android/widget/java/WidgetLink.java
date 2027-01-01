@@ -119,8 +119,8 @@ final class WidgetLink extends CustomTabsCallback {
 
     /** 위젯에서 한 일을 이 길로 넘긴다. 넣지 못했으면 false */
     private boolean hand(Context c) {
-        if (WidgetStore.ops(c).length() == 0) return true;
-        try { return post(new JSONObject().put("ops", WidgetStore.ops(c)).toString()); } catch (JSONException e) { return false; }
+        if (WidgetStore.outbox(c).length() == 0) return true;
+        try { return post(new JSONObject().put("ops", WidgetStore.outbox(c)).toString()); } catch (JSONException e) { return false; }
     }
 
     /** 위젯에서 한 일을 넘긴다 — 이어져 있지 않거나 넣지 못했으면 false (끊긴 길은 그 자리에서 다시 잇는다) */

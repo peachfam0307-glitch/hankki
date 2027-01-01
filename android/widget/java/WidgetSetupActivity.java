@@ -68,6 +68,7 @@ public class WidgetSetupActivity extends Activity {
         for (int i = 0; i < 3; i++) { final int k = i; findViewById(sizes[i]).setOnClickListener(v -> { size = k; show(); }); }
         findViewById(R.id.s_done).setOnClickListener(v -> {
             WidgetStore.look(this, id, color, alpha, size);
+            WidgetStore.used(this, "look");
             setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
             ShoppingWidget.refresh(this);
             finish();

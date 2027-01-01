@@ -740,6 +740,44 @@ export function 기본레시피표시(id, 종 = 'fav_on') {
 // 🔒 규칙 ④ — 가게 «이름»은 절대 안 보낸다(store.jsx addCostShop 의 name 은 유저가 친 글자다). 금액·메모·날짜도 안 보낸다.
 //    ⛔ 보내기() 가 아니라 행동보내기() — 위 「행동은 못 보내면 버린다」 그대로(2026-09-12 사고).
 const 기본가게아이디 = /^cs_[a-z]+$/
+// 📱 [2027-01-01 · 창업자 「위젯을 사용할때도 얼마나 유저들이 위젯썼는지 우리가 모니터링 가능해?」 → 「꼼꼼하게 다 볼수있는지」] 바탕화면 위젯
+//   ⭐ 세는 법(창업자 2027-01-01 「횟수는 카운트하자」 · 「하루에 얼마나 쓰는지」 · 「어떤걸 제일 많이 사용하는지」) = GA4 「사용자」 = 몇 명 · 「조회수」 = 몇 번
+//    · 누를 때마다 = wg_open_<곳> 위젯을 눌러 앱에 왔다 · wg_do_<일> 위젯 안에서 한 일(체크·적기·쓴 돈·인덱스 넘기기·사러가기 가게·꾸미기)
+//    · 하루 한 번   = wg_used 위젯을 쓴 날(위의 아무거나 · 앱을 안 연 날도 · 조회수 = 사람 × 날) · wg_have/wg_none 붙여 둔 폰인가 · wg_new/wg_off 새로 붙였다/뗐다
+//   🔒 적은 글자·금액·레시피 번호는 안 보낸다(recipe:<번호> → recipe). 껍데기도 이름만 적어 둔다(t:'use').
+//   ⛔ «보기만» 한 사람 · 위젯을 붙이고 앱을 다시 안 켠 사람은 안 잡힌다.
+const 위젯말 = /^[a-z][a-z0-9_]{2,24}$/
+export function 위젯셈(말) { const m = String(말).split(':')[0]; if (위젯말.test(m)) { 지난화면 = null; 행동보내기('wg_' + m) } }
+/** 그 날 한 번만 */
+export function 위젯날셈(말, 날 = todayKST()) {
+  try {
+    const 열쇠 = 말 + 날, 했다 = JSON.parse(localStorage.getItem('hankki:wg') || '[]')
+    if (했다.includes(열쇠)) return
+    localStorage.setItem('hankki:wg', JSON.stringify([...했다, 열쇠].slice(-90)))
+    위젯셈(말)
+  } catch { /* ⛔ 통계가 죽어도 앱은 그대로 돈다 */ }
+}
+/** 위젯에서 한 일 묶음 — 같은 일이 두 번 와도(k) 한 번만 센다. 새 껍데기는 «쓴 날»을 따로 적어 보내므로(use·day) 오늘 쓴 것으로 치지 않는다 */
+const 센일 = new Set()
+export function 위젯한일셈(ops, 받은 = []) {
+  const 새 = ops.some((o) => o.t === 'use')
+  for (const o of ops) {
+    if (센일.has(o.k) || 받은.includes(o.k)) continue
+    센일.add(o.k)
+    if (o.t === 'use' && o.i === 'day') { 위젯날셈('used', o.k.slice(-10)); continue }
+    위젯셈('do_' + (o.t === 'use' ? o.i : o.t)); if (!새) 위젯날셈('used')
+  }
+}
+/** 붙여 둔 수 — 모르는 껍데기('' · undefined)면 아무것도 안 한다 */
+export function 위젯붙임셈(수) {
+  try {
+    if (수 === '' || 수 == null) return
+    const 지금 = +수 > 0 ? 'have' : 'none', 앞 = localStorage.getItem('hankki:wgon')
+    위젯날셈(지금)
+    if (앞 && 앞 !== 지금) 위젯셈(지금 === 'have' ? 'new' : 'off')
+    localStorage.setItem('hankki:wgon', 지금)
+  } catch { /* noop */ }
+}
 export function 식비열림() { 지난화면 = null; 행동보내기('foodcost_open') }
 export function 식비적음(방식) { 지난화면 = null; 행동보내기(`foodcost_added_${방식 === 'shop' ? 'shop' : 'direct'}`) }
 export function 식비예산정함() { 지난화면 = null; 행동보내기('foodcost_budget_set') }
@@ -805,7 +843,7 @@ function 보내기(이름) {
 //    🔢 왜 20 인가 = 앱을 켜고 gtag 가 붙기까지(최대 3초) 일어나는 일을 세어 보면
 //       첫 화면 1 ＋ 소개 최대 3 ＋ 로그인 최대 4 ＋ 첫 탭 이동 2 ＝ **10 안쪽**이다. 그 두 배를 둔다.
 // ⛔ **「버렸다」를 조용히 넘기지 않는다** — 넘쳐서 버린 수를 세어 두면 나중에 상한이 모자란 걸 안다.
-const 대기상한 = 20
+const 대기상한 = 200   // 2027-01-01 20 → 40 : 위젯에서 며칠 한 일이 켜자마자 한꺼번에 온다
 let 대기줄 = []
 let 넘쳐버린수 = 0
 function 담아둔다(이름) {

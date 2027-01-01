@@ -15,7 +15,7 @@ import { 만회값 } from './retidy'   // 🧺 선반에서 받은 답을 얹는
 //    ⛔ `src/linkReader.js` 파일은 «안 지웠다» — 되살릴 때 그대로 쓴다(v11.19 와 같은 방식).
 import { guessCategory, fitImage, imageSize } from './utils'
 // 🖼 「뭘 많이 썼나」를 재는 자리 — 나가는 건 «화면 이름 하나»뿐이다(자물쇠는 `src/stats.js`).
-import { 화면봄, 레시피저장, 꾸민게쌓였나, 읽어냄, 못읽음, 알림으로들어옴 } from './stats'
+import { 화면봄, 레시피저장, 꾸민게쌓였나, 읽어냄, 못읽음, 알림으로들어옴, 위젯셈, 위젯날셈 } from './stats'
 import { 위젯이연곳, 위젯이옮기기 } from './widget'
 import pengCart from './assets/ui/wave/pn_shoplist.png'
 // 🍱 [2026-08-28] 공유로 담으면 아이콘이 빈 접시로 굳던 것 — 뿌리·막이 설명은 `shareIcon.js` 주석에.
@@ -194,6 +194,7 @@ export default function App() {
     const 가기 = () => {
       const 곳 = 위젯이연곳()
       if (!곳) return
+      위젯셈('open_' + 곳); 위젯날셈('used')
       window.dispatchEvent(new CustomEvent('hankki:go', { detail: 곳 }))
       if (stackRef.current.length || modalLayers.current.length) popAll()   // 켜 둔 채 위젯을 또 눌렀으면 열린 화면부터 정리
       if (곳 === 'money') { try { sessionStorage.setItem('hankki:shopView', 'cost') } catch { /* noop */ } setTab('fridge') }

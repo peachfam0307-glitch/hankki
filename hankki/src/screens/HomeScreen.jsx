@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { COACH } from '../coach'
 import { todayKST } from '../today'
 import { nextUpList } from '../nextUp'
-import OneLineSheet from '../components/OneLineSheet'
+import { 조각 } from '../조각.jsx'
 import { useStore } from '../store'
 import { useNav } from '../App'
 import Icon from '../components/Icon'
@@ -71,6 +71,7 @@ import SeasonDecor from '../components/SeasonDecor.jsx'
 import { 홈컷, 줄장식 } from '../data/seasonDecor.js'
 import { useSeasonCuts } from '../season/useSeasonCuts.js'
 import { 정렬값 } from '../data/seed'
+const OneLineSheet = 조각(() => import('../components/OneLineSheet'), null)   // 📏 누를 때만 뜨는 창 — 본체에서 뗐다(2027-01-01)
 
 // 🗓🍳 「이번 주」 박스 — 제철 줄과 우리집레시피 줄이 «똑같이» 생겼다.
 //   ⛔ 마크업을 두 번 적지 않는다 — 그러면 한쪽만 고치는 사고가 난다(2026-08-11 신설).

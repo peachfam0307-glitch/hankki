@@ -31,6 +31,30 @@ final class WidgetStore {
     static synchronized JSONArray costs(Context c) { return read(c, "costs"); }
     static synchronized JSONArray ops(Context c) { return read(c, "ops"); }
 
+    /**
+     * 위젯을 얼마나 쓰나 — «무엇을 눌렀나» 이름만 적어 뒀다가 앱이 열릴 때 넘긴다(웹 stats.js 위젯한일셈). 적은 글자·금액은 없다.
+     *  누를 때마다 한 줄 + «쓴 날»은 하루 한 줄(앱을 안 연 날도 세려고). 60줄이 넘으면 옛것부터 버린다.
+     */
+    static synchronized void used(Context c, String what) {
+        try {
+            JSONArray u = read(c, "uses");
+            String day = "day" + ShoppingWidget.today();
+            boolean had = false;
+            for (int i = 0; i < u.length(); i++) if (day.equals(u.getJSONObject(i).optString("k"))) had = true;
+            if (!had) u.put(new JSONObject().put("k", day).put("t", "use").put("i", "day"));
+            if (!what.isEmpty()) u.put(new JSONObject().put("k", shortId()).put("t", "use").put("i", what));
+            while (u.length() > 60) u.remove(0);
+            prefs(c).edit().putString("uses", u.toString()).apply();
+        } catch (JSONException ignored) { }
+    }
+
+    /** 앱에 넘길 것 전부 = 쓴 기록 + 위젯에서 한 일 */
+    static synchronized JSONArray outbox(Context c) {
+        JSONArray a = read(c, "ops"), u = read(c, "uses");
+        for (int i = 0; i < u.length(); i++) a.put(u.opt(i));
+        return a;
+    }
+
     private static JSONObject days(Context c) { try { return new JSONObject(prefs(c).getString("days", "{}")); } catch (JSONException e) { return new JSONObject(); } }
 
     /** 그 날부터 그 날까지 쓴 돈(두 날 다 넣는다) */
@@ -111,6 +135,7 @@ final class WidgetStore {
             long said = o.optLong("sa");   // 앱에서 날짜를 정한 시각
             prefs(c).edit().putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
             JSONArray ops = drop(read(c, "ops"), o.optJSONArray("ack"));
+            prefs(c).edit().putString("uses", drop(read(c, "uses"), o.optJSONArray("ack")).toString()).apply();
             // 아직 앱이 못 받은 «위젯에서 한 일»은 새 목록 위에 다시 얹는다 — 안 그러면 방금 한 체크가 풀려 보인다
             for (int i = ops.length() - 1; i >= 0; i--) if ("start".equals(ops.getJSONObject(i).optString("t")) && ops.getJSONObject(i).optLong("at") < said) ops.remove(i);
             for (int i = 0; i < ops.length(); i++) s.apply(ops.getJSONObject(i));
@@ -175,6 +200,7 @@ final class WidgetStore {
             s.ws = weekStart(c);
             s.apply(op);
             if (!s.save(c, ops)) return false;
+            used(c, "");
             WidgetLink.send(c);   // 한끼가 켜져 있으면 바로 알려 준다
             return true;
         } catch (JSONException e) {
@@ -263,7 +289,7 @@ final class WidgetStore {
      */
     static Uri url(Context c, Uri uri) {
         if (uri == null || !"peachfam0307-glitch.github.io".equals(uri.getHost())) return uri;
-        JSONArray ops = ops(c), sent = new JSONArray();
+        JSONArray ops = outbox(c), sent = new JSONArray();
         while (ops.toString().length() > 60000) ops.remove(ops.length() - 1);   // 앞에서부터 들어가는 만큼만. 나머지는 다음에
         for (int i = 0; i < ops.length(); i++) sent.put(ops.optJSONObject(i).optString("k"));
         prefs(c).edit().putString("sent", sent.toString()).apply();

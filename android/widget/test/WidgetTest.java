@@ -520,6 +520,34 @@ public class WidgetTest {
         assertEquals("우유&두부 #1", new JSONArray(f.getQueryParameter("wops")).getJSONObject(0).getString("n"));
     }
 
+    /** 얼마나 쓰나 — 누를 때마다 한 줄 · 쓴 날은 하루 한 줄 · 앱이 받았다면 비운다 · 글자와 금액은 없다 */
+    @Test public void 쓴_횟수가_쌓여서_앱으로_간다() throws Exception {
+        open(list("[]"));
+        for (int i = 0; i < 3; i++) new ShoppingWidget().onReceive(c, new Intent(ShoppingWidget.TAB).putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 1).putExtra("tab", 1));
+        WidgetStore.used(c, "mall_coupang");
+        WidgetStore.add(c, "비밀재료");
+        JSONArray u = new JSONArray(c.getSharedPreferences("hankki_widget", 0).getString("uses", "[]"));
+        int day = 0, mall = 0, turn = 0;
+        JSONArray ack = new JSONArray();
+        for (int i = 0; i < u.length(); i++) {
+            JSONObject o = u.getJSONObject(i);
+            ack.put(o.getString("k"));
+            if (o.getString("i").equals("day")) { day++; assertEquals("day" + today, o.getString("k")); }
+            if (o.getString("i").equals("mall_coupang")) mall++;
+            if (o.getString("i").startsWith("turn_")) turn++;
+            assertEquals(3, o.length());
+        }
+        assertEquals(1, day); assertEquals(1, mall); assertEquals(3, turn);
+        assertFalse(u.toString().contains("비밀재료"));
+        assertEquals(1, WidgetStore.ops(c).length());   // 진짜 한 일과 섞이지 않는다
+        Uri f = Uri.parse("x://x?" + WidgetStore.url(c, Uri.parse(ShoppingWidget.HOME)).getEncodedFragment());
+        assertEquals(6, new JSONArray(f.getQueryParameter("wops")).length());
+        open(list(ack.toString()));
+        assertEquals("[]", c.getSharedPreferences("hankki_widget", 0).getString("uses", ""));
+        for (int i = 0; i < 90; i++) WidgetStore.used(c, "look");
+        assertEquals(60, new JSONArray(c.getSharedPreferences("hankki_widget", 0).getString("uses", "[]")).length());
+    }
+
     @Test public void 앱이_받아_간_것은_가득_차면_비운다() throws Exception {
         for (int i = 0; i < WidgetStore.MAX_OPS; i++) assertTrue(WidgetStore.add(c, "재료" + i));
         assertFalse(WidgetStore.add(c, "막힘"));

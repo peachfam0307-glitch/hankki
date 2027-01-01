@@ -34,6 +34,7 @@ public class ShoppingWidget extends AppWidgetProvider {
             refresh(c);
         } else if (TAB.equals(in.getAction())) {
             WidgetStore.tab(c, in.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0), in.getIntExtra(WHICH, 0));
+            WidgetStore.used(c, new String[]{"turn_shop", "turn_money", "turn_week"}[in.getIntExtra(WHICH, 0) % 3]);
             refresh(c);
             if (in.getIntExtra(WHICH, 0) == 2) week(c);
         } else if (DAY.equals(in.getAction())) {   // 날이 바뀌었다 — 「오늘」 합계와 이번 주 레시피
