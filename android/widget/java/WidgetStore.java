@@ -48,6 +48,15 @@ final class WidgetStore {
         } catch (JSONException ignored) { }
     }
 
+    /** 켜다 멈춰서 저절로 다시 부른 일을 적어 둔다 — 위젯을 쓴 날로는 안 친다 */
+    static synchronized void note(Context c, String what) {
+        try {
+            JSONArray u = read(c, "uses").put(new JSONObject().put("k", shortId()).put("t", "use").put("i", what));
+            while (u.length() > 60) u.remove(0);
+            prefs(c).edit().putString("uses", u.toString()).apply();
+        } catch (JSONException ignored) { }
+    }
+
     /** 앱에 넘길 것 전부 = 쓴 기록 + 위젯에서 한 일 */
     static synchronized JSONArray outbox(Context c) {
         JSONArray a = read(c, "ops"), u = read(c, "uses");

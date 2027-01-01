@@ -252,6 +252,67 @@ public class WidgetTest {
         assertEquals("한끼 앱과 연결됐어요", WidgetStore.linkText(c));
     }
 
+    private static void sec(int s) { org.robolectric.shadows.ShadowLooper.idleMainLooper(s, java.util.concurrent.TimeUnit.SECONDS); }
+
+    /** 크롬이 깔려 있지만 불러도 대답을 안 하는 폰 */
+    private void silentChrome() {
+        org.robolectric.shadows.ShadowPackageManager pm = org.robolectric.Shadows.shadowOf(c.getPackageManager());
+        android.content.pm.PackageInfo p = new android.content.pm.PackageInfo();
+        p.packageName = "com.android.chrome"; p.versionName = "150.0"; p.versionCode = 700000000;
+        p.applicationInfo = new android.content.pm.ApplicationInfo(); p.applicationInfo.packageName = p.packageName; p.applicationInfo.enabled = true;
+        pm.installPackage(p);
+        android.content.ComponentName main = new android.content.ComponentName(p.packageName, "Main"), svc = new android.content.ComponentName(p.packageName, "Tabs");
+        pm.addActivityIfNotPresent(main);
+        android.content.IntentFilter web = new android.content.IntentFilter(Intent.ACTION_VIEW);
+        web.addCategory(Intent.CATEGORY_BROWSABLE); web.addCategory(Intent.CATEGORY_DEFAULT); web.addDataScheme("http"); web.addDataScheme("https");
+        pm.addIntentFilterForActivity(main, web);
+        pm.addServiceIfNotPresent(svc);
+        android.content.IntentFilter tabs = new android.content.IntentFilter("android.support.customtabs.action.CustomTabsService");
+        tabs.addCategory("androidx.browser.trusted.category.TrustedWebActivities");
+        pm.addIntentFilterForService(svc, tabs);
+        try {   // 진짜 첫 화면과 똑같은 설정으로, 부름만 먹통인 것을 등록한다
+            android.content.pm.ActivityInfo i = c.getPackageManager().getActivityInfo(new android.content.ComponentName(c, LauncherActivity.class), android.content.pm.PackageManager.GET_META_DATA);
+            android.content.pm.ActivityInfo m = new android.content.pm.ActivityInfo(i); m.name = Mute.class.getName(); m.metaData = i.metaData;
+            pm.addOrUpdateActivity(m);
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { throw new AssertionError(e); }
+    }
+
+    /** 크롬을 부르면 「알았다」만 하고 끝내 이어 주지 않는 첫 화면 */
+    public static class Mute extends LauncherActivity {
+        int asked;
+        @Override public boolean bindService(Intent in, android.content.ServiceConnection s, int flags) { asked++; return true; }
+        @Override public void unbindService(android.content.ServiceConnection s) { }
+    }
+
+    @Test public void 크롬이_대답을_안_해도_꼬르곰_화면에_서_있지_않는다() throws Exception {
+        silentChrome();
+        assertEquals("com.android.chrome", com.google.androidbrowserhelper.trusted.TwaProviderPicker.pickProvider(c.getPackageManager()).provider);
+        org.robolectric.android.controller.ActivityController<Mute> a = Robolectric.buildActivity(Mute.class, new Intent(Intent.ACTION_VIEW, Uri.parse("https://peachfam0307-glitch.github.io/hankki/?go=money")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).setup();
+        sec(3);
+        assertFalse("아직 기다리는 중", a.get().isFinishing());
+        sec(12);
+        assertEquals("처음 한 번 + 다시 두 번", 3, a.get().asked);
+        assertTrue("크롬 창으로 넘어갔다", a.get().isFinishing());
+        Intent in = org.robolectric.Shadows.shadowOf(a.get()).getNextStartedActivity();
+        assertEquals("com.android.chrome", in.getPackage());
+        assertTrue(in.getDataString(), in.getDataString().startsWith("https://peachfam0307-glitch.github.io/hankki/") && in.getDataString().contains("money"));
+        String box = WidgetStore.outbox(c).toString();
+        assertEquals(3, box.split("stuck_retry", -1).length);
+        assertEquals(2, box.split("stuck_plain", -1).length);
+        assertFalse("위젯을 쓴 날로 안 친다", box.contains("day" + today));
+    }
+
+    @Test public void 안_보이는_동안은_안_세고_넘어갔으면_멈춘다() {
+        android.app.Activity a = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        int[] n = {0, 0};
+        boolean[] seen = {false};
+        WidgetLink.guard(a, () -> seen[0], () -> n[0]++, () -> n[1]++);
+        sec(30); assertEquals(0, n[0]);
+        seen[0] = true; sec(5); assertEquals(1, n[0]);
+        a.finish(); sec(30);
+        assertEquals(1, n[0]); assertEquals(0, n[1]);
+    }
+
     @Test public void 끊긴_동안_한_일은_앱이_물어보면_다시_넘긴다() throws Exception {
         String j = list("[]");
         open(j);
