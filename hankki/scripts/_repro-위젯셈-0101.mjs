@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { SEED_COACH_SEEN } from '../src/coach.js'
+import { todayKST, yesterdayKST } from '../src/today.js'
 const DIST = join(new URL('..', import.meta.url).pathname, 'dist')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
 const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/hankki/, ''); if (p === '/' || !p) p = '/index.html'
@@ -35,7 +36,7 @@ const 셈 = async (p) => { const n = {}; for (const t of await 글들(p)) { if (
   const m = decodeURIComponent(t).match(/wg_[a-z0-9_]+/); if (m) n[m[0]] = (n[m[0]] || 0) + 1 } return n }
 const 같나 = (a, x) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(x).sort())
 const 비밀 = /비밀|54321|kkomak/
-const 오늘 = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), 어제 = new Date(Date.now() - 15 * 3600e3).toISOString().slice(0, 10)
+const 오늘 = todayKST(), 어제 = yesterdayKST()
 
 { // 🤖 갤럭시
   const c = await 폰('Mozilla/5.0 (Linux; Android 16; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36')
