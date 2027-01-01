@@ -392,6 +392,10 @@ function 적기시트({ 갈래, 고칠것, 닫기, store, nav }) {
           {가게들.length > 0 && (
             <div className="fc-shops">
               <div className="fc-shops-k">가서 보고 올까요?</div>
+              {/* 🛒 수익 링크가 있는 갈래에서만 · 단추보다 위(쿠팡 표시 가이드 · 창업자 2027-01-01 「문구 자리 다듬기」) */}
+              {가게들.some((s) => /link\.coupang\.com/.test(s.url || '')) && (
+                <div className="fc-shops-k" data-testid="partner-note" style={{ lineHeight: 1.4 }}>한끼는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+              )}
               <div className="fc-shops-row">
                 {가게들.map((s) => (
                   <button key={s.id} className="press fc-shop" onClick={() => { set메모(s.name); store.usedCostShop(s.id); 식비가게열림(s.id); openExternal(s.url) }}
