@@ -1,11 +1,11 @@
-"""위젯 봄 종이 — 핑크 언덕에 엎드린 아기 토끼 (창업자 2027-01-02 「아기토끼+핑크할까」 · 「새로운 디자인+새로운 그림해도 돼」 · 「꽃병은 빼고」)
+"""위젯 봄 종이 — 핑크 언덕에 엎드린 아기 토끼 (창업자 2027-01-02 「아기토끼+핑크할까」 · 「새로운 디자인+새로운 그림해도 돼」 · 「꽃병은 빼고」 · 「크림톤 많고 흰색에 핑크 두방울 … 뉴트럴이나 뮤트톤」 → 「3번으로 하자」)
 python3 위젯-봄종이-그리기.py <낼 폴더>  → widget-spring.webp(장보기) · widget-spring1.webp(가계부) · widget-spring2.webp(레시피) — 글자가 오른쪽까지 차는 두 칸은 더 연하게. 바탕은 투명 — 종이색 BASE 는 위젯이 칠한다"""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as N
 D = os.path.dirname(os.path.abspath(__file__)) + '/../../docs/stickers/위젯봄종이-아기토끼-270102/낱개/'
-W, H, BASE = 1032, 690, '#FDF9F8'
+W, H, BASE = 1032, 690, '#FAF6EF'
 
 def 벗(n):   # 흰 테두리와 회색 칼선을 바깥에서부터 걷어 낸다
     a = np.array(Image.open(D + n + '.png').convert('RGBA')); a = np.pad(a, ((4, 4), (4, 4), (0, 0)))
@@ -23,8 +23,8 @@ def 놓(o, 컷, w, x, 바닥, a=1.0, 뒤=False):
     o.alpha_composite(i, (x, 바닥 - i.height))
 
 def 판(k):
-    b = Image.new('RGBA', (W * 2, H * 2), (253, 249, 248, 0)); d = ImageDraw.Draw(b)
-    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#FAF1EF'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F7EAE7')
+    b = Image.new('RGBA', (W * 2, H * 2), (250, 246, 239, 0)); d = ImageDraw.Draw(b)
+    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#FFFDFA'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F0E1DA')
     o = b.resize((W, H), Image.LANCZOS)
     # 장보기 = 턱 괸 토끼 · 가계부 = 자는 토끼 · 레시피 = 꽃 든 토끼 (창업자 「토끼 각각 다르게」)
     놓(o, 벗(('btk01', 'btk02', 'btk03')[k]), (198, 190, 104)[k], W - (228, 222, 142)[k], H - (132, 132, 142)[k], (.9, .5, .6)[k])

@@ -769,7 +769,7 @@ public class WidgetTest {
             put(new java.io.File(pub, path), path);
             it.put(new JSONObject().put("id", "basic-kkomak-" + im[i]).put("t", nm[i]).put("img", path));
         }
-        JSONObject t = new JSONObject().put("from", "2026-01-01").put("img", "widget/a.webp").put("img1", "widget/b.webp").put("base", "#FDF9F8");
+        JSONObject t = new JSONObject().put("from", "2026-01-01").put("img", "widget/a.webp").put("img1", "widget/b.webp").put("base", "#FAF6EF");
         JSONObject w = new JSONObject().put("v", 1).put("themes", new JSONArray().put(t)).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it)));
         java.io.File dir = new java.io.File(pub, "../design/가게줄시안-2701/봄종이");
         put(new java.io.File(dir, "widget-spring.webp"), "widget/a.webp"); put(new java.io.File(dir, "widget-spring1.webp"), "widget/b.webp");
