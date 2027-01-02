@@ -17,7 +17,8 @@ import android.widget.Toast;
 public class WidgetSpanActivity extends Activity {
     private static final int[] WEEK = {R.id.p_w0, R.id.p_w1, R.id.p_w2, R.id.p_w3, R.id.p_w4, R.id.p_w5, R.id.p_w6};
     private int day, week;
-    private boolean ownDay, ownWeek, ownSpan;   // ownSpan = 앱에서 날짜로 정한 기간을 그대로 둔다
+    private boolean ownDay, ownWeek, ownSpan;   // ownSpan = 「1월 2일부터 13일까지 30만원」처럼 날짜와 금액으로 정한다(창업자 2027-01-02)
+    private String from, to;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -31,6 +32,22 @@ public class WidgetSpanActivity extends Activity {
         ownDay = day != 1;
         ownSpan = WidgetStore.own(this) > 0;
         ownWeek = week > 1 && !ownSpan;
+        String now = ShoppingWidget.today();
+        from = ownSpan ? ShoppingWidget.spanFrom(this, now) : now;
+        to = ShoppingWidget.plus(from, (ownSpan ? WidgetStore.own(this) : 14) - 1);
+        EditText won = findViewById(R.id.p_won);
+        if (ownSpan && WidgetStore.budget(this, "w") > 0) won.setText(ShoppingWidget.won(WidgetStore.budget(this, "w")));
+        won.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
+            @Override public void onTextChanged(CharSequence s, int a, int c, int d) { }
+            @Override public void afterTextChanged(Editable s) {
+                String nice = money() > 0 ? ShoppingWidget.won(money()) : "";
+                if (!nice.equals(s.toString())) { won.setText(nice); won.setSelection(nice.length()); } else show();
+            }
+        });
+        won.setOnFocusChangeListener((v, yes) -> { if (yes) v.post(this::reveal); });
+        findViewById(R.id.p_from).setOnClickListener(v -> pick(from, null, now, d -> { int n = count() - 1; from = d; to = ShoppingWidget.plus(d, n); }));
+        findViewById(R.id.p_to).setOnClickListener(v -> pick(to, from, ShoppingWidget.plus(from, 59), d -> to = d));
         EditText num = findViewById(R.id.p_num);
         if (ownDay) num.setText(String.valueOf(day));
         num.addTextChangedListener(new TextWatcher() {
@@ -40,17 +57,18 @@ public class WidgetSpanActivity extends Activity {
         });
         // 키보드가 뜨면 창이 줄어든다 → 숫자와 기간이 보이는 자리로
         num.setOnFocusChangeListener((v, yes) -> show());
-        findViewById(R.id.p_scroll).addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { if (num.hasFocus() && bt - t != ob - ot) v.post(this::reveal); });
+        findViewById(R.id.p_scroll).addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { if ((num.hasFocus() || won.hasFocus()) && bt - t != ob - ot) v.post(this::reveal); });
         tap(R.id.p_m1, () -> ownDay = false);
         tap(R.id.p_md, () -> ownDay = true);
         tap(R.id.p_mon, () -> { ownWeek = ownSpan = false; week = 1; });
         tap(R.id.p_sun, () -> { ownWeek = ownSpan = false; week = 0; });
-        tap(R.id.p_wd, () -> ownWeek = true);
+        tap(R.id.p_wd, () -> { ownWeek = true; ownSpan = false; });
+        tap(R.id.p_rg, () -> { ownSpan = true; ownWeek = false; });
         for (int i = 0; i < 7; i++) { final int k = i; tap(WEEK[i], () -> { ownSpan = false; week = k; }); }
         findViewById(R.id.p_save).setOnClickListener(v -> {
             if (!good()) return;
-            boolean same = day == WidgetStore.monthStart(this) && week == WidgetStore.weekStart(this) && ownSpan == WidgetStore.own(this) > 0;
-            if (!same && !WidgetStore.start(this, day, week, !ownSpan)) Toast.makeText(this, "한끼 앱을 한 번 열어 주세요", Toast.LENGTH_SHORT).show();
+            boolean same = day == WidgetStore.monthStart(this) && week == WidgetStore.weekStart(this) && (ownSpan ? count() == WidgetStore.own(this) && from.equals(ShoppingWidget.spanFrom(this, ShoppingWidget.today())) && money() == WidgetStore.budget(this, "w") : WidgetStore.own(this) == 0);
+            if (!same && !(ownSpan ? WidgetStore.start(this, day, week, from, count(), money()) : WidgetStore.start(this, day, week, true))) Toast.makeText(this, "한끼 앱을 한 번 열어 주세요", Toast.LENGTH_SHORT).show();
             ShoppingWidget.refresh(this);
             finish();
         });
@@ -58,28 +76,43 @@ public class WidgetSpanActivity extends Activity {
     }
 
     private void reveal() {
-        View r = findViewById(R.id.p_range);
+        View r = findViewById(findViewById(R.id.p_won).hasFocus() ? R.id.p_wrange : R.id.p_range);
         r.requestRectangleOnScreen(new android.graphics.Rect(0, 0, r.getWidth(), r.getHeight() + Math.round(14 * getResources().getDisplayMetrics().density)), true);
     }
 
     private void tap(int id, Runnable go) { findViewById(id).setOnClickListener(v -> { go.run(); show(); }); }
-    private boolean good() { return day >= 1 && day <= 28; }   // 29 · 30 · 31 은 2월에 없다
+    private boolean goodDay() { return day >= 1 && day <= 28; }   // 29 · 30 · 31 은 2월에 없다
+    private boolean good() { return goodDay() && (!ownSpan || money() >= 10000); }   // 만 원부터 — 앱과 같다
+    private int count() { int n = 1; for (String d = from; d.compareTo(to) < 0; d = ShoppingWidget.plus(d, 1)) n++; return n; }
+    private long money() { String n = ((EditText) findViewById(R.id.p_won)).getText().toString().replaceAll("[^0-9]", ""); return n.isEmpty() ? 0 : Long.parseLong(n); }
+
+    private void pick(String at, String min, String max, java.util.function.Consumer<String> go) {
+        android.app.DatePickerDialog p = new android.app.DatePickerDialog(this, (w, y, m, d) -> { go.accept(String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m + 1, d)); show(); },
+                Integer.parseInt(at.substring(0, 4)), Integer.parseInt(at.substring(5, 7)) - 1, Integer.parseInt(at.substring(8)));
+        if (min != null) p.getDatePicker().setMinDate(ShoppingWidget.at(min).getTimeInMillis());
+        p.getDatePicker().setMaxDate(ShoppingWidget.at(max).getTimeInMillis());
+        p.show();
+    }
 
     private void show() {
-        String typed = ((EditText) findViewById(R.id.p_num)).getText().toString(), t = ShoppingWidget.today(), w = ownSpan ? ShoppingWidget.spanFrom(this, t) : ShoppingWidget.weekFrom(t, week), z = ShoppingWidget.plus(w, (ownSpan ? WidgetStore.own(this) : 7) - 1);
+        String typed = ((EditText) findViewById(R.id.p_num)).getText().toString(), t = ShoppingWidget.today(), w = ShoppingWidget.weekFrom(t, week);
         day = !ownDay ? 1 : typed.isEmpty() ? 0 : Integer.parseInt(typed);
-        String m = good() ? ShoppingWidget.monthFrom(t, day) : "";
+        String m = goodDay() ? ShoppingWidget.monthFrom(t, day) : "";
         on(R.id.p_m1, !ownDay);
         on(R.id.p_md, ownDay);
         on(R.id.p_mon, !ownSpan && !ownWeek && week == 1);
         on(R.id.p_sun, !ownSpan && !ownWeek && week == 0);
         on(R.id.p_wd, ownWeek);
+        on(R.id.p_rg, ownSpan);
+        findViewById(R.id.p_own).setVisibility(ownSpan ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(R.id.p_from)).setText(md(from));
+        ((TextView) findViewById(R.id.p_to)).setText(md(to));
         for (int i = 0; i < 7; i++) on(WEEK[i], !ownSpan && i == week);
         findViewById(R.id.p_numrow).setVisibility(ownDay ? View.VISIBLE : View.GONE);
         findViewById(R.id.p_tip).setVisibility(ownDay && !findViewById(R.id.p_num).hasFocus() ? View.VISIBLE : View.GONE);
         findViewById(R.id.p_days).setVisibility(ownWeek ? View.VISIBLE : View.GONE);
-        ((TextView) findViewById(R.id.p_range)).setText(good() ? md(m) + " ~ " + md(ShoppingWidget.last(m, 0)) : typed.isEmpty() ? "며칠부터 셀지 숫자를 적어 주세요" : "1부터 28까지 적을 수 있어요");
-        ((TextView) findViewById(R.id.p_wrange)).setText(md(w) + " ~ " + md(z));
+        ((TextView) findViewById(R.id.p_range)).setText(goodDay() ? md(m) + " ~ " + md(ShoppingWidget.last(m, 0)) : typed.isEmpty() ? "며칠부터 셀지 숫자를 적어 주세요" : "1부터 28까지 적을 수 있어요");
+        ((TextView) findViewById(R.id.p_wrange)).setText(!ownSpan ? md(w) + " ~ " + md(ShoppingWidget.plus(w, 6)) : money() == 0 ? "얼마 안에 쓸지 금액을 적어 주세요" : money() < 10000 ? "만 원부터 정할 수 있어요" : (count() % 7 == 0 ? count() / 7 + "주" : count() + "일") + " 동안 · 끝나면 저절로 이어져요");
         View save = findViewById(R.id.p_save);
         save.setEnabled(good());
         save.setAlpha(good() ? 1 : .4f);

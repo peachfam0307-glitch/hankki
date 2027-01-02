@@ -243,7 +243,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         for (int i = 0; i < 3; i++) { look.size(v, n[i], big); look.size(v, b[i], small); }   // 셋이 같은 크기라야 줄이 나란하다
     }
 
-    private static Calendar at(String d) {
+    static Calendar at(String d) {
         Calendar k = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
         k.clear();
         k.set(Integer.parseInt(d.substring(0, 4)), Integer.parseInt(d.substring(5, 7)) - 1, Integer.parseInt(d.substring(8)));

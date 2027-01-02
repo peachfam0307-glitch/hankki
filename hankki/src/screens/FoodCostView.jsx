@@ -574,22 +574,29 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
   const [글, set글] = useState(달 === 1 ? '' : String(달))
   const [주직접, set주직접] = useState(주 > 1 && !내기간(store.foodBudget))
   const [요일, set요일원] = useState(주)
-  const [주만짐, set주만짐] = useState(false)   // 내가 정한 기간이 있어도, 여기서 요일을 고르면 한 주로 돌아간다
-  const set요일 = (n) => { set요일원(n); set주만짐(true) }
+  // 🗓 날짜와 금액으로 — 「1월 2일부터 13일까지 30만원」(창업자 2027-01-02). 요일을 고르면 한 주로 돌아간다
+  const 있던 = 내기간(store.foodBudget), 있던첫 = 묶음첫날(오늘(), 주, store.foodBudget)
+  const [직접, set직접] = useState(있던 > 0)
+  const [첫, set첫] = useState(있던 ? 있던첫 : 오늘())
+  const [끝, set끝] = useState(있던 ? 며칠뒤(있던첫, 있던 - 1) : 며칠뒤(오늘(), 13))
+  const [원글, set원글] = useState(있던 && store.foodBudget?.w ? String(store.foodBudget.w) : '')
+  const 원 = Number(원글) || 0, 며칠 = 첫 && 끝 ? 날수(첫, 끝) : 0, 날짜되나 = 며칠 >= 1 && 며칠 <= 60
+  const set요일 = (n) => { set요일원(n); set직접(false) }
   const 날 = 달직접 ? Number(글) || 0 : 1
-  const 되나 = 날 >= 1 && 날 <= 28
-  const 달첫 = 되나 ? 달첫날(오늘(), 날) : '', 내것 = !주만짐 && 내기간(store.foodBudget), 주첫 = 내것 ? 묶음첫날(오늘(), 요일, store.foodBudget) : 주의첫날(오늘(), 요일)
+  const 달되나 = 날 >= 1 && 날 <= 28, 되나 = 달되나 && (!직접 || (날짜되나 && 원 >= 10000))
+  const 달첫 = 달되나 ? 달첫날(오늘(), 날) : '', 주첫 = 주의첫날(오늘(), 요일)
   const 저장 = () => {
     if (!되나) return
     if (날 !== 달) store.setFoodMonthStart(날)
-    const 주바꿈 = 요일 !== 주 || (주만짐 && 내기간(store.foodBudget) > 0)
-    if (주바꿈) store.setFoodWeekStart(요일)
+    const 주바꿈 = 직접 ? 며칠 !== 있던 || 첫 !== 있던첫 || 원 !== store.foodBudget?.w : 요일 !== 주 || 있던 > 0
+    if (주바꿈 && 직접) { store.setFoodBudget('w', 원, 첫, 며칠); 식비예산정함() }
+    else if (주바꿈) store.setFoodWeekStart(요일)
     if (날 !== 달 || 주바꿈) nav.showToast('가계부 기간을 바꿨어요')
     닫기()
   }
   // ⌨️ 키보드가 뜨면 창이 한 뼘만 남는다(창업자 2026-12-31 「가리는데 스크롤하면돼」) → 숫자를 누르면 통째로 고르고, 키보드가 다 올라온 뒤 숫자와 기간을 보이는 자리로. 「저장」은 늘 맨 아래에 붙어 있다
-  const 결과칸 = useRef(null), 시계들 = useRef([])
-  const 보이게 = (e) => { e.target.select(); 시계들.current = [150, 400, 800].map((t) => setTimeout(() => 결과칸.current?.scrollIntoView({ block: 'end' }), t)) }
+  const 결과칸 = useRef(null), 주결과칸 = useRef(null), 시계들 = useRef([])
+  const 보이게 = (e, 칸 = 결과칸) => { e.target.select(); 시계들.current = [150, 400, 800].map((t) => setTimeout(() => 칸.current?.scrollIntoView({ block: 'end' }), t)) }
   useEffect(() => () => 시계들.current.forEach(clearTimeout), [])
   const 알 = (켜짐, 이름, 누름) => <button type="button" className={`press ${켜짐 ? 'on' : ''}`} aria-pressed={켜짐} onClick={누름}>{이름}</button>
   return (
@@ -599,7 +606,7 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
           <h2>가계부 기간 정하기</h2>
           <p>{위젯있나() ? '여기서 정하면 앱과 위젯이 똑같이 바뀌어요' : '적어 둔 기록은 그대로 있어요'}</p>
           <section>
-            <h3>「이번 달」은 언제부터 셀까요?</h3>
+            <h3>이번 달 시작일</h3>
             <div className="fc-span-pick">
               {알(!달직접, '1일부터', () => set달직접(false))}
               {알(달직접, '날짜 정하기', () => set달직접(true))}
@@ -607,27 +614,39 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
             {달직접 && (
               <>
                 <label className="fc-span-num">매달
-                  <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" aria-label="매달 며칠부터" value={글} onFocus={보이게}
+                  <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" aria-label="매달 며칠부터" value={글} onFocus={(e) => 보이게(e)}
                     onChange={(e) => set글(e.target.value.replace(/\D/g, '').slice(0, 2))} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }} />
                   일부터</label>
                 <small>월급날에 맞춰도 좋아요</small>
               </>
             )}
-            <b className="fc-span-res" ref={결과칸}>{되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
+            <b className="fc-span-res" ref={결과칸}>{달되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
           </section>
           <section>
-            <h3>「이번 주」는 언제부터 셀까요?</h3>
+            <h3>이번 주 시작일</h3>
             <div className="fc-span-pick">
-              {알(!내것 && !주직접 && 요일 === 1, '월요일부터', () => { set주직접(false); set요일(1) })}
-              {알(!내것 && !주직접 && 요일 === 0, '일요일부터', () => { set주직접(false); set요일(0) })}
-              {알(주직접, '요일 정하기', () => set주직접(true))}
+              {알(!직접 && !주직접 && 요일 === 1, '월요일부터', () => { set주직접(false); set요일(1) })}
+              {알(!직접 && !주직접 && 요일 === 0, '일요일부터', () => { set주직접(false); set요일(0) })}
+              {알(!직접 && 주직접, '요일 정하기', () => { set주직접(true); set직접(false) })}
             </div>
-            {주직접 && (
+            {(새기능() || 있던 > 0) && <div className="fc-span-pick one">{알(직접, '기간과 금액 정하기', () => set직접(true))}</div>}
+            {직접 && (
+              <div className="fc-span-own">
+                <div className="fc-range">
+                  <input type="date" aria-label="언제부터" value={첫} max={오늘()} onChange={(e) => set첫(e.target.value)} />
+                  <span>~</span>
+                  <input type="date" aria-label="언제까지" value={끝} min={첫} onChange={(e) => set끝(e.target.value)} />
+                </div>
+                <label><input type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" aria-label="금액" placeholder="얼마 안에 쓸까요?" value={원 ? 돈(원) : ''} onFocus={(e) => 보이게(e, 주결과칸)}
+                  onChange={(e) => set원글(e.target.value.replace(/\D/g, '').slice(0, 8))} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }} />원</label>
+              </div>
+            )}
+            {!직접 && 주직접 && (
               <div className="fc-span-days">
                 {[1, 2, 3, 4, 5, 6, 0].map((n) => <button key={n} type="button" className={`press ${요일 === n ? 'on' : ''}`} aria-label={`${요일글[n]}요일`} aria-pressed={요일 === n} onClick={() => set요일(n)}>{요일글[n]}</button>)}
               </div>
             )}
-            <b className="fc-span-res">{달일(주첫)} {요일보기(주첫)} ~ {달일(며칠뒤(주첫, (내것 || 7) - 1))} {요일보기(며칠뒤(주첫, (내것 || 7) - 1))}</b>
+            <b className="fc-span-res" ref={주결과칸}>{!직접 ? `${달일(주첫)} ${요일보기(주첫)} ~ ${달일(며칠뒤(주첫, 6))} ${요일보기(며칠뒤(주첫, 6))}` : !날짜되나 ? '하루부터 60일까지 정할 수 있어요' : !원 ? '얼마 안에 쓸지 금액을 적어 주세요' : 원 < 10000 ? '만 원부터 정할 수 있어요' : `${며칠 % 7 ? `${며칠}일` : `${며칠 / 7}주`} 동안 · 끝나면 저절로 이어져요`}</b>
           </section>
           <div className="fc-span-foot"><button className="press fc-save" disabled={!되나} onClick={저장}>저장</button></div>
         </div>

@@ -232,6 +232,46 @@ public class WidgetTest {
         assertEquals(0, WidgetStore.own(c));
     }
 
+    /** 창업자 2027-01-02 「1.2일부터 13일까지 30만원만 쓰고싶다 … 위젯에서」 */
+    @Test public void 위젯에서_기간과_금액을_정한다() throws Exception {
+        String j = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":13,\"ws\":1,\"bw\":70000}", now = ShoppingWidget.today();
+        open(j);
+        WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        assertEquals(View.GONE, a.findViewById(R.id.p_own).getVisibility());
+        a.findViewById(R.id.p_rg).performClick();
+        View save = a.findViewById(R.id.p_save);
+        assertFalse("금액이 없으면 잠긴다", save.isEnabled());
+        android.widget.EditText won = a.findViewById(R.id.p_won);
+        won.setText("9999"); assertFalse(save.isEnabled());
+        won.setText("300000"); assertEquals("300,000", won.getText().toString()); assertTrue(save.isEnabled());
+        a.findViewById(R.id.p_to).performClick();
+        android.app.DatePickerDialog p = (android.app.DatePickerDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        String end = ShoppingWidget.plus(now, 11);
+        p.getDatePicker().updateDate(Integer.parseInt(end.substring(0, 4)), Integer.parseInt(end.substring(5, 7)) - 1, Integer.parseInt(end.substring(8)));
+        p.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertEquals("12일 동안 · 끝나면 저절로 이어져요", ((android.widget.TextView) a.findViewById(R.id.p_wrange)).getText().toString());
+        window(a, 0, "span-own");
+        View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+        won.requestFocus();
+        r.measure(View.MeasureSpec.makeMeasureSpec(384 * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(287 * 3, View.MeasureSpec.AT_MOST));
+        r.layout(0, 0, r.getMeasuredWidth(), r.getMeasuredHeight());
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue("키보드가 떠도 저장이 보인다", save.getBottom() <= r.getMeasuredHeight());
+        r.setBackgroundResource(R.drawable.w_window); shoot(r, 384, 287, "span-own-key");
+        save.performClick();
+        assertEquals(12, WidgetStore.own(c)); assertEquals(now, WidgetStore.ownFrom(c)); assertEquals(300000, WidgetStore.budget(c, "w"));
+        open(j);   // 앱이 아직 못 받았어도 그대로
+        assertEquals(12, WidgetStore.own(c)); assertEquals(300000, WidgetStore.budget(c, "w"));
+        a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();   // 이어서 달만 바꿔도 기간이 안 사라진다
+        assertEquals("300,000", ((android.widget.EditText) a.findViewById(R.id.p_won)).getText().toString());
+        a.findViewById(R.id.p_m1).performClick(); a.findViewById(R.id.p_save).performClick();
+        open(j); assertEquals(1, WidgetStore.monthStart(c)); assertEquals(12, WidgetStore.own(c)); assertEquals(300000, WidgetStore.budget(c, "w"));
+        a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        a.findViewById(R.id.p_mon).performClick(); a.findViewById(R.id.p_save).performClick();
+        assertEquals(0, WidgetStore.own(c));
+    }
+
     private View tile(WidgetMallActivity a, int box, int i) { return ((ViewGroup) ((ViewGroup) a.findViewById(box)).getChildAt(i / 3)).getChildAt(i % 3); }
     private WidgetMallActivity mall() { return Robolectric.buildActivity(WidgetMallActivity.class).setup().get(); }
 
