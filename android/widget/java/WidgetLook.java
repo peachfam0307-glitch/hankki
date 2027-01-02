@@ -40,6 +40,7 @@ final class WidgetLook {
     final Context c;
     final int color, alpha, width, height;
     final float scale;
+    int page;        // 0 장보기 · 1 가계부 · 2 레시피
     boolean faint;   // 가계부 · 레시피 장 — 글자가 오른쪽까지 차서 종이 그림을 더 연하게
     int top;   // 종이가 시작하는 자리(dp) — 그 위는 인덱스와 펭펭
 
@@ -187,7 +188,7 @@ final class WidgetLook {
     }
 
     private Bitmap theme() {
-        File f = WeekData.themeFile(c, faint);
+        File f = WeekData.themeFile(c, page);
         Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
         return b != null ? b : BitmapFactory.decodeResource(c.getResources(), faint ? R.drawable.w_theme1 : R.drawable.w_theme);
     }

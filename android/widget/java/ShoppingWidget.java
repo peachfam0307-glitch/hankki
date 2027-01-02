@@ -109,7 +109,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         int w = look.width > 0 ? look.width : 340, page = page(c, id, look);
         boolean tiny = w < 200, flat = flat(look), money = page == 1, cook = page == 2;
         look.top = flat ? 40 : 52;
-        look.faint = page != 0;
+        look.faint = page != 0; look.page = page;
         look.paper(v, R.id.w_bg);
         look.icon(v, R.id.w_add, R.drawable.w_add, R.drawable.w_add_night);
         for (int t : new int[]{R.id.w_gear, R.id.w_gear_top}) look.icon(v, t, R.drawable.w_gear, R.drawable.w_gear_night);

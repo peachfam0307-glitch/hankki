@@ -1,11 +1,11 @@
 """위젯 봄 종이 — 핑크 언덕에 엎드린 아기 토끼 (창업자 2027-01-02 「아기토끼+핑크할까」 · 「새로운 디자인+새로운 그림해도 돼」 · 「꽃병은 빼고」)
-python3 위젯-봄종이-그리기.py <낼 폴더>  → widget-spring.webp(장보기) · widget-spring1.webp(가계부 · 레시피, 더 연하게). 바탕은 투명 — 종이색 BASE 는 위젯이 칠한다"""
+python3 위젯-봄종이-그리기.py <낼 폴더>  → widget-spring.webp(장보기) · widget-spring1.webp(가계부) · widget-spring2.webp(레시피) — 글자가 오른쪽까지 차는 두 칸은 더 연하게. 바탕은 투명 — 종이색 BASE 는 위젯이 칠한다"""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as N
 D = os.path.dirname(os.path.abspath(__file__)) + '/../../docs/stickers/위젯봄종이-아기토끼-270102/낱개/'
-W, H, BASE = 1032, 690, '#FDF1F3'
+W, H, BASE = 1032, 690, '#FBF5F3'
 
 def 벗(n):   # 흰 테두리와 회색 칼선을 바깥에서부터 걷어 낸다
     a = np.array(Image.open(D + n + '.png').convert('RGBA')); a = np.pad(a, ((4, 4), (4, 4), (0, 0)))
@@ -23,13 +23,14 @@ def 놓(o, 컷, w, x, 바닥, a=1.0, 뒤=False):
     o.alpha_composite(i, (x, 바닥 - i.height))
 
 def 판(k):
-    b = Image.new('RGBA', (W * 2, H * 2), (253, 241, 243, 0)); d = ImageDraw.Draw(b)
-    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#FBE4E9'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F9D8DF')
+    b = Image.new('RGBA', (W * 2, H * 2), (251, 245, 243, 0)); d = ImageDraw.Draw(b)
+    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#F7EAE7'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F3E1DD')
     o = b.resize((W, H), Image.LANCZOS)
-    놓(o, 벗('btk01'), 300, W - 330, H - 128, (.9, .4)[k])
-    놓(o, 벗('btk04'), 92, W - 424, H - 112, (.85, .4)[k])
+    # 장보기 = 턱 괸 토끼 · 가계부 = 자는 토끼 · 레시피 = 꽃 든 토끼 (창업자 「토끼 각각 다르게」)
+    놓(o, 벗(('btk01', 'btk02', 'btk03')[k]), (235, 225, 122)[k], W - (262, 255, 160)[k], H - (132, 132, 142)[k], (.9, .5, .6)[k])
+    놓(o, 벗('btk04'), 76, W - (345, 338, 238)[k], H - (115, 115, 146)[k], (.85, .5, .55)[k])
     return o
 
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
-    for k in (0, 1): 판(k).save(f"{sys.argv[1]}/widget-spring{k or ''}.webp", quality=90, method=6)
+    for k in (0, 1, 2): 판(k).save(f"{sys.argv[1]}/widget-spring{k or ''}.webp", quality=90, method=6)

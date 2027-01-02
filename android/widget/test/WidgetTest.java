@@ -757,6 +757,42 @@ public class WidgetTest {
         assertEquals("dabc", names());
     }
 
+    /** 이달의 테마 — 장마다 다른 그림, 레시피 그림이 없으면 가계부 것을 쓴다 (창업자 2027-01-02 「토끼 각각 다르게」) */
+    @Test public void 테마장마다() throws Exception {
+        open(list("[]"));
+        WidgetStore.cost(c, "out", 18000, "치킨", today);
+        String[] im = {"muchim", "bibimbap-paik", "jjim-buchu", "minari-jeon"}, nm = {"꼬막무침", "백종원 꼬막비빔밥", "꼬막찜 부추양념장", "꼬막미나리전"};
+        JSONArray it = new JSONArray();
+        java.io.File pub = new java.io.File(System.getenv("HANKKI_PUBLIC"));
+        for (int i = 0; i < 4; i++) {
+            String path = "ev/xmas/basic-kkomak-" + im[i] + ".webp";
+            put(new java.io.File(pub, path), path);
+            it.put(new JSONObject().put("id", "basic-kkomak-" + im[i]).put("t", nm[i]).put("img", path));
+        }
+        JSONObject t = new JSONObject().put("from", "2026-01-01").put("img", "widget/a.webp").put("img1", "widget/b.webp").put("base", "#FBF5F3");
+        JSONObject w = new JSONObject().put("v", 1).put("themes", new JSONArray().put(t)).put("weeks", new JSONArray().put(new JSONObject().put("from", "2026-01-01").put("title", "꼬막").put("items", it)));
+        java.io.File dir = new java.io.File(pub, "../design/가게줄시안-2701/봄종이");
+        put(new java.io.File(dir, "widget-spring.webp"), "widget/a.webp"); put(new java.io.File(dir, "widget-spring1.webp"), "widget/b.webp");
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", w.toString()).commit();
+        assertEquals("widget_b.webp", WeekData.themeFile(c, 2).getName());
+        t.put("img2", "widget/c.webp");
+        c.getSharedPreferences("hankki_week", 0).edit().putString("week", w.toString()).commit();
+        assertTrue(WeekData.wanted(c, ShoppingWidget.today()).contains("widget/c.webp"));
+        put(new java.io.File(dir, "widget-spring2.webp"), "widget/c.webp");
+        String[] want = {"widget_a.webp", "widget_b.webp", "widget_c.webp"};
+        for (int k = 0; k < 3; k++) {
+            assertEquals(want[k], WeekData.themeFile(c, k).getName());
+            WidgetStore.look(c, 7, 4, 100, 0); WidgetStore.tab(c, 7, k);
+            shoot(filled(7), 344, 300, "spring" + k);
+        }
+        WidgetStore.tab(c, 7, 1); WidgetLook.forTest = new int[]{344, 200}; shoot(filled(7), 344, 200, "spring-flat"); WidgetLook.forTest = null;
+    }
+
+    private void put(java.io.File src, String path) throws Exception {
+        java.io.File f = WeekData.file(c, path); f.getParentFile().mkdirs();
+        java.nio.file.Files.copy(src.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
     @Test public void 그림() throws Exception {
         open(list("[]"));
         WidgetStore.cost(c, "out", 18000, "치킨", today);

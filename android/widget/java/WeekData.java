@@ -70,7 +70,8 @@ final class WeekData {
         try { return t == null ? 0xFFFBF4EA : android.graphics.Color.parseColor(t.optString("base")); } catch (IllegalArgumentException e) { return 0xFFFBF4EA; }
     }
 
-    static File themeFile(Context c, boolean faint) { JSONObject t = theme(c); File f = t == null ? null : file(c, t.optString(faint ? "img1" : "img")); return f != null && f.exists() ? f : null; }
+    /** 장마다 다른 그림 — img 장보기 · img1 가계부 · img2 레시피(없으면 img1). 창업자 2027-01-02 「장보기랑 가계부랑 레시피에 토끼 각각 다르게」 */
+    static File themeFile(Context c, int page) { JSONObject t = theme(c); File f = t == null ? null : file(c, t.optString(page == 0 ? "img" : page == 2 && !t.optString("img2").isEmpty() ? "img2" : "img1")); return f != null && f.exists() ? f : null; }
 
     static File file(Context c, String path) { return path.isEmpty() ? null : new File(new File(c.getFilesDir(), "widget"), path.replaceAll("[^A-Za-z0-9._-]", "_")); }
 
@@ -94,7 +95,7 @@ final class WeekData {
         for (int n = 0; n <= 3; n++) {
             String day = ShoppingWidget.plus(today, n);
             JSONObject t = latest(all(c).optJSONArray("themes"), day);
-            if (t != null && !t.optString("img1").isEmpty()) { out.add(t.optString("img")); out.add(t.optString("img1")); }
+            if (t != null && !t.optString("img1").isEmpty()) { out.add(t.optString("img")); out.add(t.optString("img1")); out.add(t.optString("img2")); }
             JSONArray all = sections(c, day);
             for (int i = 0; i < all.length(); i++) {
                 JSONArray it = all.optJSONArray(i).optJSONArray(1);
