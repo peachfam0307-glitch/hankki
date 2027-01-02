@@ -137,15 +137,6 @@ enum WidgetBox {
         return [Span(name: "오늘", sum: s[0], left: nil, when: "\(n[1])월 \(n[2])일"), Span(name: "이번 " + length(mine?.1 ?? 7), sum: s[1], left: left(b.bw, s[1]), when: dot(week) + " ~ " + dot(weekEnd)), Span(name: "이번 달", sum: s[2], left: left(b.bm, s[2]), when: dot(month) + " ~ " + dot(monthEnd))]
     }
 
-    /// 「매달 12일 · 매주 수요일부터」 — 앱 가계부의 그 줄과 같은 글
-    static func rule(_ b: WBox, _ day: String = today()) -> String {
-        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
-        let n = day.split(separator: "-").compactMap { Int($0) }
-        if n.count == 3, let t = c.date(from: DateComponents(year: n[0], month: n[1], day: n[2])), let (from, l) = own(b, c, t) {
-            return "매달 \(min(28, max(1, b.ms ?? 1)))일 · \(c.component(.month, from: from))월 \(c.component(.day, from: from))일부터 \(l == 7 ? "1주" : length(l))씩"
-        }
-        return "매달 \(min(28, max(1, b.ms ?? 1)))일 · 매주 \(["일", "월", "화", "수", "목", "금", "토"][min(6, max(0, b.ws ?? 1))])요일부터"
-    }
 
     static func nextMidnight(_ now: Date = Date()) -> Date {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Seoul")!

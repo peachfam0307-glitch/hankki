@@ -254,11 +254,11 @@ struct MemoBoard: View {
         }
     }
 
-    /// 큰 크기 = 오늘 · 이번 주 · 이번 달과 기간, 그 밑에 「바꾸기」. 앱 가계부 첫 화면과 같은 모양(창업자 2026-12-31). 중간 크기는 자리가 없어서 아랫줄에 이번 달만
+    /// 큰 크기 = 오늘 · 이번 주 · 이번 달과 기간, 기간은 아랫줄 「기간」 단추에서(창업자 2027-01-02). 앱 가계부 첫 화면과 같은 모양(창업자 2026-12-31). 중간 크기는 자리가 없어서 아랫줄에 이번 달만
     private var sums: some View {
         let all = WidgetBox.spans(e.box, WidgetBox.today(e.date)), most = all.map { won($0.sum).count }.max() ?? 0
         let budget = all.contains { $0.left != nil }
-        return Link(destination: go("span")) { VStack(spacing: 6) {
+        return Link(destination: go("span")) {
             HStack(spacing: 6) {
                 ForEach(all, id: \.name) { s in
                     VStack(spacing: 3) {
@@ -271,14 +271,7 @@ struct MemoBoard: View {
                     .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 }
             }
-            HStack {
-                Text(WidgetBox.rule(e.box)).foregroundStyle(skin.text)
-                Spacer(minLength: 6)
-                Text("바꾸기").fontWeight(.bold).foregroundStyle(skin.main)
-            }
-            .font(.system(size: 13)).lineLimit(1).padding(.horizontal, 13).frame(height: 34)
-            .background(skin.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
-        } }
+        }
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -332,33 +325,23 @@ struct MemoBoard: View {
         }
     }
 
-    // MARK: 아랫줄
-    // 옅은 단추 — 「수정하기에도 버튼처럼 만들어줘」(창업자 2026-12-31 · 갤럭시와 같은 모양)
-    private func soft(_ t: String) -> some View {
-        Text(t).font(.system(size: 14, weight: .bold)).foregroundStyle(skin.ink).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: footH - 2)
-            .background { skin.pill(0xEFE7DC, 0xCDBFAF) }
+    // MARK: 아랫줄 — 글자 없이 그림만(창업자 2027-01-02 「아래가 글자+그림이라 지저분」 · 「사러가기도 빼고 장바구니만」). 갤럭시와 같은 차례
+    private func key(_ to: String, _ say: String, _ img: String, _ size: CGFloat, _ top: UInt32 = 0xEFE7DC, _ low: UInt32 = 0xCDBFAF) -> some View {
+        Link(destination: go(to)) {
+            Image(img).calm().scaledToFit().frame(width: size, height: size).frame(width: 46, height: footH - 2).background { skin.pill(top, low) }
+        }.accessibilityLabel(say)
     }
-    private func plus(_ word: Bool) -> some View {
+    private var plus: some View {
         Link(destination: go(tab == 0 ? "add" : "cost")) {
-            Text(word ? "＋ 추가" : "＋").font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: footH - 2)
-                .background { skin.pill(0x85776A, 0x685C51) }
-        }
+            Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(.white).frame(width: 46, height: footH - 2).background { skin.pill(0x85776A, 0x685C51) }
+        }.accessibilityLabel(tab == 0 ? "살 것 적기" : "가계부 적기")
     }
-    // 장보기 아랫줄 — 좁은 폰이면 숫자(2/18)를 먼저 빼고, 그래도 모자라면 「추가」 글자를 뺀다. 「사러가기」 글자는 늘 남는다
-    private func shopFoot(_ word: Bool, _ count: Bool) -> some View {
+    // 장보기 아랫줄 — 좁은 폰이면 숫자(2/18)를 뺀다
+    private func shopFoot(_ count: Bool) -> some View {
         HStack(spacing: 8) {
-            plus(word)
-            // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
-            Link(destination: go("mall")) {
-                HStack(spacing: 4) { Image("bag").calm().scaledToFit().frame(width: 19, height: 21); Text("사러가기").font(.system(size: 14, weight: .bold)) }
-                    .foregroundStyle(skin.ink).lineLimit(1).fixedSize().padding(.leading, 9).padding(.trailing, 12).frame(height: footH - 2)
-                    .background { skin.pill(0xF0D5CB, 0xD9B3A6) }
-            }
-            // 연필 = 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다). 갤럭시와 같은 자리 (창업자 2026-12-31 「연필로 바꿔서 142 구워」)
-            Link(destination: go("shop")) {
-                Image("pencil").calm().scaledToFit().frame(width: 19, height: 19).frame(width: 44, height: footH - 2)
-                    .background { skin.pill(0xEFE7DC, 0xCDBFAF) }
-            }.accessibilityLabel("장보기 수정하기")
+            plus
+            key("mall", "사러가기", "bag", 22, 0xF0D5CB, 0xD9B3A6)   // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
+            key("shop", "장보기 수정하기", "pencil", 19)   // 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다)
             Spacer(minLength: 0)
             let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
             if count && all > 0 {
@@ -367,6 +350,7 @@ struct MemoBoard: View {
             }
         }
     }
+
 
     private var foot: some View {
         HStack(spacing: 8) {
@@ -381,15 +365,19 @@ struct MemoBoard: View {
                     .background(skin.accent.opacity(0.13), in: Capsule())
                 }
             } else if tab == 0 {
-                ViewThatFits(in: .horizontal) { shopFoot(true, true); shopFoot(true, false); shopFoot(false, false) }
+                ViewThatFits(in: .horizontal) { shopFoot(true); shopFoot(false) }
             } else {
                 Group {
-                    plus(true)
-                    Link(destination: go("money")) {
-                        if large { soft("가계부 보기") } else { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 4) }
+                    plus
+                    if large {
+                        key("money", "앱 가계부 열기", "app", 29)
+                        key("span", "가계부 기간 정하기", "cal", 20)
+                        Spacer(minLength: 0)
+                    } else {   // 중간 크기는 합계 칸이 없어서 이번 달을 여기에
+                        Link(destination: go("money")) { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 4) }
+                        Spacer(minLength: 0)
+                        Link(destination: go("span")) { Image("cal").calm().scaledToFit().frame(width: 21, height: 21).frame(width: 34, height: footH) }.accessibilityLabel("가계부 기간 정하기")
                     }
-                    Spacer(minLength: 0)
-                    if !large { Link(destination: go("span")) { Image("pencil").calm().scaledToFit().frame(width: 22, height: 22).frame(width: 34, height: footH) } }
                 }
             }
         }
