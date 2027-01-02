@@ -22,6 +22,7 @@ public class WidgetInputActivity extends Activity {
     private Button kind;
     private EditText won, text;
     private String editing = "";   // 고치는 중인 쓴 돈 번호
+    private String item;   // 글자를 고치는 살 것의 번호
 
     @Override
     protected void onCreate(Bundle b) {
@@ -30,6 +31,7 @@ public class WidgetInputActivity extends Activity {
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         cost = "cost".equals(getIntent().getStringExtra("mode"));
+        WidgetKeyboard.keepAbove(this);
         won = findViewById(R.id.i_won);
         text = findViewById(R.id.i_text);
         ((TextView) findViewById(R.id.i_title)).setText(cost ? "가계부 적기" : "살 것 적기");
@@ -44,6 +46,13 @@ public class WidgetInputActivity extends Activity {
         findViewById(R.id.i_cancel).setOnClickListener(v -> { if (editing.isEmpty()) finish(); else done(WidgetStore.removeCost(this, editing)); });
         fill(getIntent().getStringExtra("cost"));
         if ("shop".equals(getIntent().getStringExtra("kind"))) pick(findViewById(R.id.i_shop));
+        item = getIntent().getStringExtra("item");
+        if (item != null) {   // 적어 둔 살 것의 글자 고치기 — 메모 수정 창의 연필에서 온다
+            ((TextView) findViewById(R.id.i_title)).setText("글자 고치기");
+            ((Button) findViewById(R.id.i_save)).setText("고치기");
+            text.setText(getIntent().getStringExtra("name"));
+            text.setSelection(text.length());
+        }
         findViewById(R.id.i_save).setOnClickListener(v -> save());
         won.setOnEditorActionListener((v, a, e) -> { save(); return true; });
         text.setOnEditorActionListener((v, a, e) -> { if (cost) won.requestFocus(); else save(); return true; });
@@ -93,7 +102,10 @@ public class WidgetInputActivity extends Activity {
         String memo = text.getText().toString().trim();
         if (!cost) {
             if (memo.isEmpty()) { say("살 것을 적어 주세요"); return; }
-            done(WidgetStore.add(this, memo));
+            if (item == null) { done(WidgetStore.add(this, memo)); return; }
+            boolean ok = WidgetStore.rename(this, item, memo);
+            if (ok) setResult(RESULT_OK, new android.content.Intent().putExtra("item", item).putExtra("name", memo));
+            done(ok);
             return;
         }
         long n = 0;

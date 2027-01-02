@@ -169,6 +169,12 @@ final class WidgetStore {
         return !n.isEmpty() && push(c, "t", "add", "i", "w" + shortId(), "n", n);
     }
 
+    /** 적어 둔 살 것의 글자만 고친다(창업자 2027-01-02 「적어놓고 다시 수정하는게 없네」) */
+    static boolean rename(Context c, String id, String name) {
+        String n = clean(name, 40);
+        return !n.isEmpty() && push(c, "t", "edit", "i", id, "n", n);
+    }
+
     static boolean remove(Context c, JSONArray ids) { return ids.length() == 0 || push(c, "t", "del", "is", ids); }
 
     static boolean order(Context c, JSONArray ids) { return push(c, "t", "order", "is", ids); }
@@ -193,7 +199,7 @@ final class WidgetStore {
             // 순서를 연달아 바꾸면 마지막 것만 남긴다(한 번이 아주 길다)
             if (("order".equals(kv[1]) || "start".equals(kv[1])) && ops.length() > 0 && kv[1].equals(ops.getJSONObject(ops.length() - 1).optString("t"))) ops.remove(ops.length() - 1);
             // 같은 줄을 껐다 켰다 해도 마지막 것만
-            if ("check".equals(kv[1])) for (int i = ops.length() - 1; i >= 0; i--) { JSONObject x = ops.getJSONObject(i); if ("check".equals(x.optString("t")) && x.optString("i").equals(kv[3])) ops.remove(i); }
+            if ("check".equals(kv[1]) || "edit".equals(kv[1])) for (int i = ops.length() - 1; i >= 0; i--) { JSONObject x = ops.getJSONObject(i); if (kv[1].equals(x.optString("t")) && x.optString("i").equals(kv[3])) ops.remove(i); }
             // 가득 차면 «앱이 이미 켜져서 받아 간 것»부터 비운다 — 앱이 「받았다」를 못 알려 주는 폰에서도 안 막히게(앱은 같은 일을 두 번 안 한다)
             JSONArray seen = read(c, "seen");
             for (int i = 0; ops.length() >= MAX_OPS && i < ops.length(); ) if (has(seen, ops.getJSONObject(i).optString("k"))) ops.remove(i); else i++;
@@ -231,6 +237,9 @@ final class WidgetStore {
             } else if ("check".equals(t)) {
                 int i = at(items, id);
                 if (i >= 0) items.getJSONObject(i).put("d", op.optBoolean("d"));
+            } else if ("edit".equals(t)) {
+                int i = at(items, id);
+                if (i >= 0) items.getJSONObject(i).put("n", op.optString("n"));
             } else if ("del".equals(t)) {
                 JSONArray left = new JSONArray();
                 for (int i = 0; i < items.length(); i++) if (!has(op.getJSONArray("is"), items.getJSONObject(i).optString("i"))) left.put(items.get(i));
