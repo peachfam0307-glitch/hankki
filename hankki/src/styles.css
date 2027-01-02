@@ -2211,7 +2211,7 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 /* 💰 [2026-09-17 시제품] 담은 것 합계 상자
  — 값을 «적은 줄»만 더한 부분합이다(개수를 같이 적는다) */
 .sum-box { margin-top: 14px; background: var(--cream); border-radius: 15px; padding: 13px 15px 12px; }
-.sum-row { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; color: var(--text-sub); }
+.sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; font-size: 15px; color: var(--text-sub); }
 .sum-n { font-weight: 600; color: var(--sand); font-size: 13px; margin-left: 5px; }
 .sum-v { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
 .sum-btn { width: 100%; margin-top: 11px; padding: 11px 0; border-radius: 12px; background: var(--brown); color: #fff; font-weight: 700; font-size: 15.5px; }
@@ -5208,14 +5208,17 @@ html, body { overscroll-behavior: none; }
 
 /* 🛒 [2027-01-02] 장보기 한 줄 — ①고치는 동안은 칸을 한 줄 다 쓴다(옛: 네 글자만 보였다) ②긴 이름은 단추를 아랫줄로(옛: 360px 다섯 줄 · 320px 한 글자씩) */
 .shop-row[data-edit] > :not(.check-box):not(input) { display: none; }
-@media (max-width: 399px) {
-  .shop-row.long:not([data-edit]) { flex-wrap: wrap; justify-content: flex-end; }
+.shop-list .h-section { white-space: nowrap; }
+@media (max-width: 499px) {
+  .shop-row.long:not([data-edit]) { flex-wrap: wrap; row-gap: 2px; justify-content: flex-end; }
   .shop-row.long .shop-name { flex-basis: calc(100% - 44px) !important; }
+}
+@media (max-width: 379px) {
+  .sum-n { display: block; margin: 2px 0 0; }   /* 큰 합계와 작은 글씨가 겹쳤다 → 아랫줄로 */
 }
 @media (max-width: 349px) {
   .fc-half { padding: 13px 9px; }
   .fc-weeks { gap: 1px; }
-  .shop-list .h-section { white-space: nowrap; }
-  .shop-row:not([data-edit]) { flex-wrap: wrap; justify-content: flex-end; }
+  .shop-row:not([data-edit]) { flex-wrap: wrap; row-gap: 2px; justify-content: flex-end; }
   .shop-row .shop-name { flex-basis: calc(100% - 44px) !important; }
 }

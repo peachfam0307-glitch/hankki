@@ -252,7 +252,7 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         ) : (
           shoppingList.map((it) => (
-            <div key={it.id} className={`shop-row${it.name.length > 8 ? ' long' : ''}`} data-edit={편집?.id === it.id || undefined}>
+            <div key={it.id} className={`shop-row${it.name.length > 8 || it.won >= 1000000 ? ' long' : ''}`} data-edit={편집?.id === it.id || undefined}>
               <button className="check-box press" data-on={it.done} onClick={() => { const was = it.done; store.toggleShopItem(it.id); nav.showToast(was ? '체크를 풀었어요' : '샀어요! 냉장고에 넣어뒀어요') }}>
                 {it.done && <Icon name="check" size={15} color="#fff" stroke={2.4} />}
               </button>
