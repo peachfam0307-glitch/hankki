@@ -534,7 +534,6 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
       <div className="sheet-mask" onClick={닫기}>
         <div className="sheet fc-sheet" onClick={(e) => e.stopPropagation()}>
           <div className="fc-ask-t" style={{ marginBottom: 4 }}>{칸 === 'm' ? '이번 달 식비' : '식비'}, 얼마 안에 쓸까요?</div>
-          <div className="fc-hs" style={{ textAlign: 'left', marginBottom: 10 }}>안 정해도 돼요 · 정하면 남은 돈이 보여요</div>
           {칸 !== 'm' && (
             <>
               <div className="fc-range">
