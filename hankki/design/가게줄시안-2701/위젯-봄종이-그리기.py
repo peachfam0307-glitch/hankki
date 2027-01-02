@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as N
 D = os.path.dirname(os.path.abspath(__file__)) + '/../../docs/stickers/위젯봄종이-아기토끼-270102/낱개/'
-W, H, BASE = 1032, 690, '#FBF5F3'
+W, H, BASE = 1032, 690, '#FDF9F8'
 
 def 벗(n):   # 흰 테두리와 회색 칼선을 바깥에서부터 걷어 낸다
     a = np.array(Image.open(D + n + '.png').convert('RGBA')); a = np.pad(a, ((4, 4), (4, 4), (0, 0)))
@@ -23,12 +23,12 @@ def 놓(o, 컷, w, x, 바닥, a=1.0, 뒤=False):
     o.alpha_composite(i, (x, 바닥 - i.height))
 
 def 판(k):
-    b = Image.new('RGBA', (W * 2, H * 2), (251, 245, 243, 0)); d = ImageDraw.Draw(b)
-    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#F7EAE7'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F3E1DD')
+    b = Image.new('RGBA', (W * 2, H * 2), (253, 249, 248, 0)); d = ImageDraw.Draw(b)
+    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#FAF1EF'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F7EAE7')
     o = b.resize((W, H), Image.LANCZOS)
     # 장보기 = 턱 괸 토끼 · 가계부 = 자는 토끼 · 레시피 = 꽃 든 토끼 (창업자 「토끼 각각 다르게」)
-    놓(o, 벗(('btk01', 'btk02', 'btk03')[k]), (235, 225, 122)[k], W - (262, 255, 160)[k], H - (132, 132, 142)[k], (.9, .5, .6)[k])
-    놓(o, 벗('btk04'), 76, W - (345, 338, 238)[k], H - (115, 115, 146)[k], (.85, .5, .55)[k])
+    놓(o, 벗(('btk01', 'btk02', 'btk03')[k]), (198, 190, 104)[k], W - (228, 222, 142)[k], H - (132, 132, 142)[k], (.9, .5, .6)[k])
+    놓(o, 벗('btk04'), 64, W - (300, 294, 208)[k], H - (115, 115, 146)[k], (.85, .5, .55)[k])
     return o
 
 if __name__ == '__main__':
