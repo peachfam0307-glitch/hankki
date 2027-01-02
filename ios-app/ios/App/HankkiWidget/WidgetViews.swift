@@ -370,7 +370,7 @@ struct MemoBoard: View {
                 Group {
                     plus
                     if large {
-                        key("money", "앱 가계부 열기", "app", 29)
+                        key("money", "앱 가계부 열기", "app", 24)
                         key("span", "가계부 기간 정하기", "cal", 20)
                         Spacer(minLength: 0)
                     } else {   // 중간 크기는 합계 칸이 없어서 이번 달을 여기에

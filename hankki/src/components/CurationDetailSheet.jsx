@@ -56,7 +56,7 @@ export default function CurationDetailSheet({ it, iconSrc, title, mallLabel, can
           <div className="emoji-sheet-head">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               {iconSrc && <img src={iconSrc} alt="" draggable={false} style={{ width: 30, height: 30, objectFit: 'contain', flex: '0 0 auto' }} />}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+              <span style={{ minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all' }}>{title}</span>
             </span>
             <button className="press" onClick={onClose} style={{ color: 'var(--text-sub)', fontSize: 16, fontWeight: 600, flex: '0 0 auto' }}>닫기</button>
           </div>

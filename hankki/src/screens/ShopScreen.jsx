@@ -252,7 +252,7 @@ export default function ShopScreen({ mode = 'shop' }) {
           </div>
         ) : (
           shoppingList.map((it) => (
-            <div key={it.id} className="shop-row">
+            <div key={it.id} className={`shop-row${it.name.length > 8 ? ' long' : ''}`} data-edit={편집?.id === it.id || undefined}>
               <button className="check-box press" data-on={it.done} onClick={() => { const was = it.done; store.toggleShopItem(it.id); nav.showToast(was ? '체크를 풀었어요' : '샀어요! 냉장고에 넣어뒀어요') }}>
                 {it.done && <Icon name="check" size={15} color="#fff" stroke={2.4} />}
               </button>
@@ -283,7 +283,7 @@ export default function ShopScreen({ mode = 'shop' }) {
                 />
               ) : (
                 <button
-                  className="press"
+                  className="press shop-name"
                   onClick={() => set편집({ id: it.id, text: it.won ? `${it.name} ${it.won}` : it.name })}
                   aria-label={`${it.name} 고치기`}
                   style={{
