@@ -47,5 +47,5 @@ def 우유(k):     # 3 — 딸기우유에 동동 뜬 딸기
     f=Image.new('RGBA',(W*Z,H*Z),(0,0,0,0)); d=ImageDraw.Draw(f); 물(H-148,12,2.3,'#F9ECE6'); 
     for x,y,r in ((W-384,H-120,5),(W-60,H-112,7),(W-96,H-96,4),(W-300,H-104,6)): d.ellipse(((x-r)*Z,(y-r)*Z,(x+r)*Z,(y+r)*Z),fill='#FDF6F2')
     o.alpha_composite(f.resize((W,H),Image.LANCZOS)); return o
-for t,진 in zip('abc',(95,62,36)):
+for t,진 in zip('b',(95,)):
     for k in range(3): 체크(k,진).save(f'톤/{t}{k}.webp',quality=90,method=6)

@@ -17,8 +17,8 @@ const 뿌리 = join(dirname(fileURLToPath(import.meta.url)), '..'), DIST = join(
 //   📮 창업자 2026-12-31 「설날은 초록색이 진해서 잘 안보이고 살짝 촌스러워 보여. 우리 뽑은 양 도 한마리 넣을까」 → 「1번 양과 매화」 · 그리기 = design/가게줄시안-2612/위젯-설날종이-그리기.py
 const 그림 = { newyear: { src: 'src/assets/season/widget-newyear', base: '#FBF4EA' } }
 // 🐰 앱 설정 「테마」 칸은 안 만들고 «위젯에만» 여는 종이 — 여는 날을 여기 적는다. img2 = 레시피 장(43판·148판부터 읽는다, 옛 판은 img1)
-//   📮 창업자 2027-01-02 「아기토끼+핑크할까」 「장보기랑 가계뿌랑 레시피에 토끼 각각 다르게」 「봄 종이 넣고 둘 다 구워」 · 그리기 = design/가게줄시안-2701/위젯-봄종이-그리기.py
-const 위젯만 = [{ key: 'spring', from: '2027-03-01', src: 'src/assets/season/widget-spring', base: '#FAF6EF', 레시피: true }]
+//   📮 창업자 2027-01-02 「아기토끼+핑크할까」 「장보기랑 가계뿌랑 레시피에 토끼 각각 다르게」 「봄 종이 넣고 둘 다 구워」 → 「개나리색」 「토끼2」 · 그리기 = design/가게줄시안-2701/위젯-봄종이-그리기.py
+const 위젯만 = [{ key: 'spring', from: '2027-03-01', src: 'src/assets/season/widget-spring', base: '#FFFEF4', 레시피: true }]
 
 const 그릇들 = readdirSync(join(뿌리, 'public/ev')).sort((a, b) => (a === 'xmas' ? 1 : b === 'xmas' ? -1 : a < b ? 1 : -1))   // 크리스마스 그릇은 맨 나중에 고른다
 const 사진 = (id, from) => { const 순 = from < '2027-01-01' ? [...그릇들].reverse() : 그릇들; const k = 순.find((x) => existsSync(join(뿌리, 'public/ev', x, id + '.webp'))); return k ? `ev/${k}/${id}.webp` : 아이콘(id) }
