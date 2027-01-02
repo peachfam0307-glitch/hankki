@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'; import http from 'node:http'; impor
 const { chromium } = createRequire('/home/user/dep/hankki/')('playwright'); const D='/home/user/dep/hankki/dist'
 const T={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/json',png:'image/png',webp:'image/webp',svg:'image/svg+xml'}
 const s=http.createServer((q,r)=>{let p=D+decodeURIComponent(q.url.split('?')[0]);if(existsSync(p)&&statSync(p).isDirectory())p+='/index.html';if(!existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});r.end(readFileSync(p))}).listen(4555)
-const b=await chromium.launch(), c=await b.newContext(), p=await c.newPage(); const U='http://localhost:4555/'
+const b=await chromium.launch(process.env.SMOKE_CHROMIUM ? { executablePath: process.env.SMOKE_CHROMIUM } : {}), c=await b.newContext(), p=await c.newPage(); const U='http://localhost:4555/'
 await p.goto(U); await p.evaluate(()=>navigator.serviceWorker.ready); await p.waitForTimeout(6000); await p.reload(); await p.waitForTimeout(1500)
 console.log('일꾼이 맡았나', await p.evaluate(()=>!!navigator.serviceWorker.controller)); s.close(); s.closeAllConnections(); await c.setOffline(true)
 let 틀림 = 0
