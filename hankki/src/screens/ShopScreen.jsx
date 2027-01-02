@@ -45,7 +45,7 @@ import TabTalk from '../components/TabTalk'
 import ConfirmSheet from '../components/ConfirmSheet'
 import CurationDetailSheet from '../components/CurationDetailSheet'   // 🛒 제품 상세(원재료·알레르기) — 창업자 2026-09-17
 import { LAB_BUG_URL } from '../version'
-import { openExternal, matchKo } from '../utils'
+import { openExternal, matchKo, 새기능 } from '../utils'
 import { CURATION, curIcon, weeklyPicks, isHansalim, productLink, productMall } from '../data/curation'
 import { weeklyNow, todayKST } from '../data/weekly'
 import SeasonHeadCut from '../components/SeasonHeadCut.jsx'
@@ -295,7 +295,7 @@ export default function ShopScreen({ mode = 'shop' }) {
                 >
                   {it.name}
                   {/* ✏️ 누르면 고쳐지는 줄 모른다(창업자 2027-01-02 「적어놓고 다시 수정하는게 없네」) → 작은 연필 */}
-                  <Icon name="pen" size={16} color="var(--text-sub)" style={{ marginLeft: 8, verticalAlign: -2, display: 'inline-block' }} />
+                  {새기능() && <Icon name="pen" size={16} color="var(--text-sub)" style={{ marginLeft: 8, verticalAlign: -2, display: 'inline-block' }} />}
                 </button>
               )}
               {/* 💰💰 [2026-09-17 시제품 · 창업자 «품목별로 금액 적으면 아래 총합이 뜨게»]

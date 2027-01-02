@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { SEED_COACH_SEEN } from '../src/coach.js'
+import { 같은날열림 } from '../src/utils.js'
 const OUT = process.argv[2], DIST = join(new URL('..', import.meta.url).pathname, 'dist')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' }
 const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/hankki/, ''); if (p === '/' || !p) p = '/index.html'
@@ -14,11 +15,12 @@ const srv = createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')
 await new Promise((r) => srv.listen(0, r))
 let 통과 = 0, 실패 = 0; const 본다 = (이름, 참, 덧 = '') => { 참 ? 통과++ : 실패++; console.log(참 ? '  ✓' : '  ✗', 이름, 참 ? '' : 덧) }
 const b = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM || undefined }), 오류 = []
-const 열기 = async (씨, { 폭 = 390, 높이 = 844, 위젯 = false } = {}) => {
+const 열기 = async (씨, { 폭 = 390, 높이 = 844, 위젯 = false, 창업자 = false } = {}) => {
   const c = await b.newContext({ viewport: { width: 폭, height: 높이 }, deviceScaleFactor: 2, locale: 'ko-KR', timezoneId: 'Asia/Seoul' })
   await c.clock.setFixedTime(new Date('2026-12-31T12:00:00+09:00'))   // 해가 바뀌는 주·달이라 경계가 다 걸린다
   await c.addInitScript(SEED_COACH_SEEN)
   await c.addInitScript((w) => { try { localStorage.setItem('hankki:onboarded', '1'); localStorage.setItem('hankki:news:off', '1'); localStorage.setItem('hankki:nudge:cloudgate', '1'); localStorage.setItem('hankki:push:consent', 'no'); sessionStorage.setItem('hankki:shopView', 'cost'); if (w) sessionStorage.setItem('hankki:wshell', '1') } catch { /* */ } }, 위젯)
+  if (창업자) await c.addInitScript(() => { try { localStorage.setItem('hankki:founder', 'x') } catch { /* */ } })
   const p = await c.newPage(); p.on('pageerror', (e) => 오류.push(String(e)))
   const 주소 = `http://127.0.0.1:${srv.address().port}/hankki/`
   await p.goto(주소, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500)
@@ -86,7 +88,13 @@ await 찍(p, '9-키보드'); await p.keyboard.type('25'); 본다('누르고 바�
 await p.locator('.fc-save').click(); await p.waitForTimeout(400); 본다('키보드가 뜬 채 저장된다', (await 예산(p)).start === 25); await p.context().close()
 // 🗓 기간과 금액을 내가 정한다 (창업자 2027-01-02 「본인이 간단입력으로 기간 금액정하게」)
 const 누르기 = async (p, 글) => { for (const n of 글) await p.locator('.fc-key', { hasText: new RegExp('^' + n + '$') }).first().click() }
-p = await 열기({ foodCost: 줄 }, { 폭: 360, 높이: 780 })
+if (!같은날열림) {
+  p = await 열기({ foodCost: 줄 }); await p.getByText('이번 주 예산 정하기').click(); await p.waitForTimeout(400)
+  본다('여는 날 전 유저에게는 옛 창 그대로', await p.getByLabel('언제부터').count() === 0 && (await p.locator('.fc-ask-t').innerText()).startsWith('이번 주 식비'))
+  await 누르기(p, ['2', '0', '000', '0']); await p.locator('.fc-save').click(); await p.waitForTimeout(400)
+  f = await 예산(p); 본다('옛 창으로 정해도 한 주 그대로', f.w === 200000 && !f.wl, JSON.stringify(f)); await p.context().close()
+}
+p = await 열기({ foodCost: 줄 }, { 폭: 360, 높이: 780, 창업자: true })
 await p.getByText('기간과 예산 정하기').click(); await p.waitForTimeout(400)
 본다('처음엔 이번 주가 들어 있다', await p.getByLabel('언제부터').inputValue() === '2026-12-28' && await p.getByLabel('언제까지').inputValue() === '2027-01-03')
 await p.getByLabel('언제까지').fill('2027-01-10'); await 누르기(p, ['2', '0', '000', '0'])

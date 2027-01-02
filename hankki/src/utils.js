@@ -90,6 +90,10 @@ export function 앱문(u, ua = typeof navigator === 'undefined' ? '' : navigator
 // 👀 [창업자 2026-09-27] 「유저 눈으로 보기」를 켠 폰은 유저처럼 상품 링크로 간다 — 딸 아이폰(켜 둠)에서 쿠팡 첫 화면만 떠 «링크가 다 안 된다»로 보였다.
 //    ⛔ tidy.js 를 import 하지 않는다(위 stats.js 와 같은 까닭) — 표식 글자는 tidy.js:512 「유저눈표식」과 같다.
 export const 창업자폰 = () => { try { return !!localStorage.getItem('hankki:founder') && localStorage.getItem('hankki:유저눈') !== '1' } catch { return false } }
+// 🚪 같은 날 열기 — 가계부 기간 정하기 · 장보기 이름 옆 연필(창업자 2027-01-02). 아이폰 145 와 갤럭시 40 이 «둘 다» 심사를 통과한 날 true 로 바꿔 배포한다(아이폰과 보이는 시점 맞추기).
+//    그 전엔 창업자 폰에서만 보인다. ⛔ 아이폰 갈래에서는 처음부터 true — 출시 단추를 눌러야 나가기 때문이다.
+export const 같은날열림 = true
+export const 새기능 = () => 같은날열림 || 창업자폰()
 // 🔗 파트너스 링크인가 — 쿠팡이 만들어 주는 단축 주소(link.coupang.com/a/…)
 const 파트너스링크 = /^https?:\/\/link\.coupang\.com\//i
 /** 🛒 창업자 폰이면 파트너스 링크를 «그냥 쿠팡 주소»로 바꾼다(유저는 그대로 파트너스로 간다). */
