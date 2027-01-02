@@ -294,6 +294,8 @@ export default function ShopScreen({ mode = 'shop' }) {
                   }}
                 >
                   {it.name}
+                  {/* ✏️ 누르면 고쳐지는 줄 모른다(창업자 2027-01-02 「적어놓고 다시 수정하는게 없네」) → 작은 연필 */}
+                  <Icon name="pen" size={16} color="var(--text-sub)" style={{ marginLeft: 8, verticalAlign: -2, display: 'inline-block' }} />
                 </button>
               )}
               {/* 💰💰 [2026-09-17 시제품 · 창업자 «품목별로 금액 적으면 아래 총합이 뜨게»]
