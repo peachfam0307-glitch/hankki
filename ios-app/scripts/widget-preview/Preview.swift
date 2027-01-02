@@ -35,15 +35,15 @@ import SwiftUI
             dishes.append(Dish(id: ids[i], name: names[i], image: img))
         }
         // ── 그림
-        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = [], width: CGFloat = 364, glass: Bool = false, w: Int? = nil) throws {
+        func shot(_ name: String, tab: Int, large: Bool, paper: Paper = .grid, size: TextSize = .normal, dark: Bool = false, many: Bool = false, empty: Bool = false, bought: Set<Int> = [], width: CGFloat = 364, glass: Bool = false, w: Int? = nil, art: CGImage? = nil, base: String = "#FBF4EA") throws {
             var b = WidgetBox.read(); b.tab = tab
             if many { b.items += (1...14).map { WItem(i: "m\($0)", n: "재료 \($0)", d: false) } }
             if empty { b = WBox(); b.tab = tab }
             if let w { b.days = [WidgetBox.today(): w]; b.costs = [WCost(i: "q", d: WidgetBox.today(), n: "장보기", w: w)] }
             for i in bought where i < b.items.count { b.items[i].d = true }
-            let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: nil, themeBase: "#FBF4EA")
+            let e = MemoEntry(date: .now, box: b, paper: paper, size: size, weekTitle: "이번 주 재료, 꼬막", dishes: empty ? [] : dishes, theme: art, themeBase: base)
             let v = MemoBoard(e: e, large: large, phoneDark: dark, glass: glass).frame(width: width, height: large ? 382 : 170)
-                .background(glass ? Color(hex: 0x4F6F80) : Skin(paper, phoneDark: dark, themeBase: "#FBF4EA").desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
+                .background(glass ? Color(hex: 0x4F6F80) : Skin(paper, phoneDark: dark, themeBase: base).desk).clipShape(RoundedRectangle(cornerRadius: 24)).padding(10).background(Color(hex: 0xB9C4C9))
                 .environment(\.colorScheme, dark ? .dark : .light)
             // 그래픽 장치가 없는 맥(인텔)에서도 되게 — ImageRenderer 는 Metal 이 없으면 죽는다
             let h = NSHostingView(rootView: v); h.frame = NSRect(origin: .zero, size: h.fittingSize); h.layoutSubtreeIfNeeded()
@@ -61,6 +61,13 @@ import SwiftUI
         try shot("L-many", tab: 0, large: true, many: true); try shot("M-many", tab: 0, large: false, many: true)
         try shot("L-xl", tab: 0, large: true, size: .xlarge); try shot("L-empty", tab: 0, large: true, empty: true); try shot("M-empty", tab: 2, large: false, empty: true); try shot("L-money-empty", tab: 1, large: true, empty: true); try shot("M-money-empty", tab: 1, large: false, empty: true)
         for p in [Paper.white, .oat, .sage, .rose, .mist, .kraft, .dark, .theme, .snow] { try shot("P-" + p.rawValue, tab: 0, large: true, paper: p) }
+        // 봄 종이 — 장마다 다른 토끼 (창업자 2027-01-02)
+        check("레시피 그림이 없는 옛 테마도 읽힌다", (try? JSONDecoder().decode(WTheme.self, from: Data("{\"from\":\"a\",\"img\":\"b\",\"img1\":\"c\",\"base\":\"#FFF\"}".utf8)))?.img2 == nil)
+        for i in 0..<3 {
+            let f = URL(fileURLWithPath: "ios-app/scripts/widget-preview/widget-spring\(i == 0 ? "" : String(i)).webp")
+            guard let s = CGImageSourceCreateWithURL(f as CFURL, nil), let g = CGImageSourceCreateImageAtIndex(s, 0, nil) else { print("⛔ 봄 그림 못 읽음", i); exit(1) }
+            try shot("S-\(i)", tab: i, large: true, paper: .theme, art: g, base: "#FBF5F3"); try shot("S-M\(i)", tab: i, large: false, paper: .theme, art: g, base: "#FBF5F3")
+        }
         try shot("P-theme-money", tab: 1, large: true, paper: .theme); try shot("P-snow-money", tab: 1, large: true, paper: .snow); try shot("P-snow-cook", tab: 2, large: true, paper: .snow); try shot("P-snow-M", tab: 0, large: false, paper: .snow)
         let keep = WidgetBox.read(); var span = keep; span.wl = 14; span.wa = WidgetBox.today(); WidgetBox.write(span); try shot("L-2weeks", tab: 1, large: true); WidgetBox.write(keep)
         try shot("L-phonedark", tab: 1, large: true, dark: true)
