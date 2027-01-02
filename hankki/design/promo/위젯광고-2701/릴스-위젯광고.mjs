@@ -15,7 +15,7 @@ const src = readFileSync(join(옛, '릴스-위젯.mjs'), 'utf8'), 속재료 = { 
 const 폰속 = new Function('위젯들', '창들', '앱들', '화', '앱아이콘', src.slice(src.indexOf('const 획'), src.indexOf('const 친구 =')) + ';return 폰속')(속재료.위젯들, 속재료.창들, 속재료.앱들, 화, 앱아이콘)
 const 폰시작 = src.indexOf('.폰{position'), 폰css = src.slice(폰시작, src.indexOf('</style>', 폰시작)).split(/\$\{[^}]*\}/).join('')
 const 색 = ['#a9c79a', '#efb3a8', '#a9c4e2'], 연 = ['#dcead3', '#fbe0da', '#dce8f5'], 진 = ['#3f5f3a', '#8a4338', '#355478'], 탭들 = ['장보기', '가계부', '레시피']
-const 장면 = [['떨어짐', 1.9], ['번거', 2.7], ['홈', 4.9], ['체크', 3.1], ['연동', 2.5], ['전골', 7.6], ['한끼', 6], ['가계부', 3.9], ['배경', 5.7], ['붙이기', 3.3], ['끝', 2.7]]
+const 장면 = [['훅', 3], ['홈', 4.9], ['체크', 3.1], ['연동', 2.5], ['전골', 7.6], ['한끼', 6], ['가계부', 3.9], ['배경', 5.7], ['붙이기', 3.3], ['끝', 2.7]]
 let 총 = 0; const 표 = 장면.map(([k, 길]) => { const s = 총; 총 = +(총 + 길).toFixed(2); return { k, s, e: 총 } })
 const 머둘 = (a, b) => `<div class="머 왼 머2" style="color:#fff">${a}<br><span style="color:${진[2]}">${b}</span></div>`
 const 머 = (a, b, i) => `<div class="머 왼" style="color:#fff">${a}<br><span style="color:${진[i]}">${b}</span></div>`
@@ -27,6 +27,12 @@ const 위 = (c, s, x, y, w, r, 표) => `<div class="위젯 ${c}" style="left:${x
 const 단 = (n, t, y, x, r) => `<div class="단" style="left:${x}px;top:${y}px;--r:${r}deg"><b>${n}</b>${t}</div>`
 const 법 = (제, 줄, y, c) => `<div class="법" style="top:${y}px"><h3 style="background:${c}">${제}</h3><ol>${줄.map((t, i) => `<li><b style="background:${c}">${i + 1}</b>${t}</li>`).join('')}</ol></div>`
 const 담는 = (a, b, 장들, n, 친구, 뒤) => `${머(a, b, 2)}${머둘(...뒤)}${위('가', [화('위젯-food')], 130, 720, 820, -1.5)}<div class="앱창" style="left:80px;top:672px;width:540px;height:1060px">${장들.map((k, i) => `<img data-k="${i}" src="${새('앱-' + k)}" style="position:absolute;left:0;top:0;width:100%;opacity:0">`).join('')}<div class="막"></div></div>${위('나', [새('위젯' + n)], 440, 1100, 590, 2)}<img class="알림" src="${새('알림-' + n)}">${친구}<div class="톡"></div><div class="말"><span></span><i></i></div>`
+const 훅번 = +(process.env.HOOK || 4), 쪽 = (t, y) => `<div class="쪽지" style="top:${y}px">${t}</div>`
+const 훅장 = [
+  `<section id="훅" style="background:#ef8f7c"><div class="머 큰">살 것, 아직도<br><span style="color:#6b2a20">나한테 톡 보내요?</span></div><div class="머 큰">마트 가서<br><span style="color:#6b2a20">찾느라 더 바빠요</span></div>${['두부', '우유랑 계란', '아 콩나물!', '대파도…', '또 뭐였지?'].map((t, i) => 쪽(t, 660 + i * 185)).join('')}${친('pn_idea', 50, 1010, 520).replace('<img ', '<img data-늦="1" ')}</section>`,
+  `<section id="훅" style="background:#efb04f"><div class="머 큰">마트 왔는데…<br><span style="color:#6a3f12">뭐 사러 왔더라?</span></div><div class="머 큰">두부?<br><span style="color:#6a3f12">우유? 계란?</span></div>${친('pjs_07', 150, 690, 780)}<div class="물" style="left:90px;top:640px">?</div><div class="물" style="left:800px;top:620px">?</div><div class="물" style="left:850px;top:880px">?</div></section>`,
+  `<section id="훅" style="background:${색[0]}"><div class="머 큰">앱 안 열고<br><span style="color:${진[0]}">장보기 적기 끝!</span></div><div class="위젯" style="left:60px;top:680px;width:960px"><img src="${화('위젯-buy1')}"><img src="${화('위젯-buy2')}" style="position:absolute;left:0;top:0;opacity:0"><div class="줄표" style="top:17.6%"></div></div>${딱('두부 적었다!', 진[0], 560, 850)}<div class="톡"></div><div class="말"><span></span><i></i></div></section>`,
+  `<section id="훅" data-넷="1" style="background:#efb04f"><div class="머 큰">다 산 것 같은데<br><span style="color:#6a3f12">뭐 빠뜨렸지?</span></div><div class="머 큰">앱 안 열고<br><span style="color:${진[0]}">바로 적어요!</span></div>${친('pjs_07', 130, 680, 820)}<div class="물" style="left:80px;top:640px">?</div><div class="물" style="left:800px;top:620px">?</div><div class="물" style="left:870px;top:880px">?</div><div class="위젯" style="left:60px;top:680px;width:960px"><img src="${화('위젯-buy1')}"><img src="${화('위젯-buy2')}" style="position:absolute;left:0;top:0;opacity:0"><div class="줄표" style="top:17.6%"></div></div>${딱('두부 적었다!', 진[0], 560, 1080)}<div class="톡"></div><div class="말"><span></span><i></i></div></section>`]
 const html = `<!doctype html><meta charset="utf-8"><style>${ff}${폰css}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:jua;letter-spacing:-.01em}
 section{position:absolute;inset:0;overflow:hidden;display:none}.머{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:116px;line-height:1.22;white-space:nowrap;z-index:5;color:#5b5650}.머.왼{text-align:left;left:80px;top:362px;font-size:114px}
@@ -41,14 +47,14 @@ section{position:absolute;inset:0;overflow:hidden;display:none}.머{position:abs
 .톡:after{content:'';position:absolute;inset:-12px;border-radius:50%;border:9px solid #f2a900;opacity:var(--o,0);transform:scale(var(--k,1))}
 .말{position:absolute;left:0;top:0;z-index:10;opacity:0;background:#ffd95a;color:#4a3a22;font-size:56px;line-height:1;padding:28px 38px 24px;border-radius:40px;white-space:nowrap;box-shadow:0 14px 26px rgba(60,50,40,.3);border:6px solid #fff}.말 i{position:absolute;bottom:-32px;width:0;height:0;margin-left:-24px;border:24px solid transparent;border-bottom:0;border-top:32px solid #ffd95a}
 .말.밑 i{bottom:auto;top:-32px;border-top:0;border-bottom:32px solid #ffd95a}
+.머.큰{top:300px;font-size:128px;color:#fff;z-index:6}.쪽지{position:absolute;right:80px;background:#fff3c4;color:#4a3a22;font-size:72px;line-height:1;padding:34px 46px 30px;border-radius:44px 44px 10px 44px;box-shadow:0 12px 24px rgba(90,30,20,.28);opacity:0;transform-origin:100% 100%;z-index:4}.물{position:absolute;font-size:230px;color:#fff;opacity:0;z-index:7;line-height:1}
 .길{position:absolute;left:0;right:0;top:598px;text-align:center;font-size:44px;color:#8a7256;z-index:5}
 #홈 .폰집{position:absolute;left:225px;top:670px;z-index:3}.폰Q{transform:scale(1.48);transform-origin:0 0}.폰Q .폰{left:0;top:0}.손{display:none}
 #원{position:absolute;left:540px;top:1100px;width:20px;height:20px;margin:-10px;border-radius:50%;background:${연[0]};z-index:20;display:none}
 .법{left:90px;width:900px;background:#fff;border-radius:50px;padding:36px 44px 40px;box-shadow:0 14px 30px rgba(60,55,50,.16)}.법 h3{display:inline-block;color:#fff;font-weight:400;font-size:50px;line-height:1;padding:18px 34px;border-radius:99px}.법 ol{list-style:none;padding:0;margin-top:22px}.법 li{display:flex;align-items:center;gap:24px;font-size:58px;color:#4c4742;line-height:94px}.법 li b{width:64px;height:64px;border-radius:50%;color:#fff;font-size:42px;line-height:64px;text-align:center;font-weight:400}
 .알약{position:absolute;left:100px;top:1440px;width:880px;display:flex;align-items:center;gap:30px;background:#fff;border-radius:999px;padding:24px 40px 24px 28px;box-shadow:0 18px 40px rgba(60,80,60,.22);font-size:48px;line-height:1.35;color:#4a4f36;opacity:0;z-index:7}.알약 img{width:126px;border-radius:30px}.알약 b{font-weight:400;color:#3f5f3a}
 </style>
-${회('떨어짐', `<div class="머">어? 두부 떨어졌네<br><span style="color:#8c6f52">적어 둬야지</span></div>${친('pn_idea', 190, 720, 720)}`)}
-${회('번거', `<div class="머">근데 적으려면…<br><span style="color:#8c6f52">은근 번거로워</span></div>${단(1, '한끼 앱 찾기', 680, 90, -2)}${단(2, '앱 열기', 905, 220, 1.5)}${단(3, '장보기 들어가기', 1130, 110, -1.5)}${단(4, '그제야 적기', 1355, 260, 2)}`)}
+${훅장[훅번 - 1]}
 ${철('홈', 0, `${머('이제 홈 화면에서', '바로 적어요', 0)}<div class="폰집"><div class="폰Q"><div class="폰"><div class="속">${폰속}</div></div></div></div>${딱('앱 안 열어도!', 진[0], 640, 880)}<div class="톡"></div><div class="말"><span></span><i></i></div>`)}
 ${철('체크', 0, `${머('마트에선', '보면서 톡톡 체크', 0)}${위('가', [새('체크0'), 새('체크1'), 새('체크2')], 110, 720, 780, -2)}${친('pjs_07', 610, 1290, 400)}<div class="톡"></div><div class="말"><span></span><i></i></div>`)}
 ${철('연동', 0, `${머('위젯에 적으면', '앱에도 똑같이', 0)}${위('가', [화('위젯-buy2')], 64, 690, 640, -2.5, 17.6)}<div class="앱창" style="left:580px;top:1080px;width:440px;height:640px;--r:2.5deg"><div style="position:relative;margin-top:-190px"><img src="${새('앱-장보기2')}" style="width:100%;display:block"><div class="줄표" style="top:45.3%;height:6.2%"></div></div></div>${딱('똑같이!', 진[0], 700, 990)}${친('gom_shop_walk', 90, 1455, 390)}`)}
@@ -77,8 +83,14 @@ const 담=(s,u,때,목,알,끝)=>{날(q(s,'.가'),u+.15,0,900);q(s,'.가').style
  손(s,목,u);const a=q(s,'.알림'),d=u-알,k=통(d/.35);a.style.opacity=d>0?1:0;const w=1-이((d-.1)/.4);a.style.transform='translate('+(-190*w)+'px,'+(610*w)+'px) scale('+(1-.46*w+(d>.5?.035*Math.sin((d-.5)*9)*Math.exp(-(d-.5)*1.3):0))+') rotate('+(-1.5*(1-w))+'deg)';q(s,'.막').style.opacity=.5*이(d/.35);qa(s,'.머').forEach((h,i)=>h.style.display=(d>.25)===(i===1)?'block':'none');a.style.filter='drop-shadow(0 0 '+(26+14*Math.sin(d*8))+'px #ffe08a) drop-shadow(0 20px 34px rgba(30,45,70,.4))'
  날(q(s,'.나'),u-끝,800,300);const f=q(s,'.친');흔(f,u-.4,u,500,0,2);f.style.left=(f.dataset.x||(f.dataset.x=parseFloat(f.style.left)),+f.dataset.x-(+f.dataset.x-40)*이((u-끝+.25)/.4))+'px'}
 const 그림={
-떨어짐(s,u){흔(q(s,'.친'),u+1,u,0,0,2.5)},
-번거(s,u){qa(s,'.단').forEach((e,i)=>날(e,u-.3-i*.5,i%2?900:-900,0))},
+훅(s,u){if(s.dataset.넷){const v=u-1.1,뒤=v>=0;qa(s,'.머').forEach((h,i)=>{h.style.display=뒤===(i===1)?'block':'none';if(i)h.style.transform='scale('+(.8+.2*통(v/.25))+')'});s.style.background=뒤?'#a9c79a':'#efb04f'
+ const c=q(s,'.친');c.style.opacity=뒤?1-이(v/.15):1;c.style.transform='translateX('+(뒤?-900*이(v/.2):Math.sin(u*9)*10)+'px) scale('+(1+.06*이(u/1.1))+')'
+ qa(s,'.물').forEach((e,i)=>{뽕(e,u-.12-i*.2,[-14,10,18][i]);if(뒤)e.style.opacity=0})
+ const w=q(s,'.위젯');w.style.opacity=뒤?1:0;w.style.transform='translateY('+(1300*(1-이(v/.2)))+'px)';켜(qa(s,'.위젯 img'),u<1.85?0:1);줄(q(s,'.줄표'),u-1.9);손(s,[[1.7,190,1700,'콕!']],u);뽕(q(s,'.딱'),u-2);return}
+ const 둘=qa(s,'.머'),뒤=u>=1.4;if(둘.length>1)둘.forEach((h,i)=>{h.style.display=뒤===(i===1)?'block':'none';if(i)h.style.transform='scale('+(.8+.2*통((u-1.4)/.25))+')'})
+ qa(s,'.쪽지').forEach((e,i)=>{const d=u+.12-i*.24;e.style.opacity=d>0?1:0;e.style.transform='translate('+(뒤?Math.sin(u*38+i*2)*7*(1-이((u-1.4)/.6)):0)+'px,'+(뒤?0:0)+'px) scale('+(.4+.6*통(d/.2))+') rotate('+(i%2?2:-2)+'deg)'})
+ qa(s,'.물').forEach((e,i)=>뽕(e,u-.3-i*.22,[-14,10,18][i]));const c=q(s,'.친');if(c)흔(c,c.dataset.늦?u-1.35:u+.25,u,c.dataset.늦?0:-900,c.dataset.늦?700:0,3)
+ const w=q(s,'.위젯');if(w){w.style.opacity=1;w.style.transform='scale('+(1+.05*이(u/.3))+')';켜(qa(s,'.위젯 img'),u<.95?0:1);줄(q(s,'.줄표'),u-1);손(s,[[.75,188,1660,'콕!']],u);뽕(q(s,'.딱'),u-1.25)}},
 홈(s,u){const p=q(s,'.폰집'),v=1-통((u+.05)/.5);p.style.transform='translateY('+1200*v+'px)'
  const w=qa(s,'.위 img'),c=qa(s,'.창'),연=u>1.15&&u<3.25;켜(w,u<3.25?0:1)
  q(s,'.어둠').style.opacity=연?.45:0;c.forEach((e,i)=>{e.style.top='250px';e.style.opacity=연&&i===(u<1.75?0:u<2.15?1:2)?1:0})
@@ -93,7 +105,7 @@ const 그림={
 붙이기(s,u){qa(s,'.법').forEach((e,i)=>날(e,u-i*.35+.1,i?900:-900,0));흔(q(s,'.친'),u-.7,u,300,0,5)},
 끝(s,u){흔(q(s,'.친'),u+.1,u,0,900,1.2);날(q(s,'.알약'),u-.4,0,500)}}
 window.render=(t)=>{const i=Math.max(0,표.findIndex((x)=>t<x.e)),x=표[i],u=t-x.s;표.forEach((y)=>S(y.k).style.display=y===x?'block':'none');머리(S(x.k),u);그림[x.k](S(x.k),u)
- const o=S('원'),h=표[2].s,d=t-(h-.35);o.style.display=d>0&&d<.35?'block':'none';o.style.transform='scale('+(1+150*Math.pow(Math.max(0,d)/.35,2))+')'}
+ const o=S('원'),h=표[1].s,d=t-(h-.35);o.style.display=d>0&&d<.35?'block':'none';o.style.transform='scale('+(1+150*Math.pow(Math.max(0,d)/.35,2))+')'}
 </script>`
 const 완 = html
 const b = await chromium.launch(), 열기 = async () => { const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', (e) => { console.error('⛔', e.message); process.exitCode = 1 }); await p.setContent(완); await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))) }); return p }
