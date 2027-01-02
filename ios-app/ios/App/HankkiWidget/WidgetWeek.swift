@@ -4,7 +4,7 @@ import ImageIO
 // 🍳 이번 주 레시피와 이달의 테마 — 갤럭시와 같은 파일(widget/week.json)을 우리 사이트에서 받는다. 하루 한 번쯤만.
 struct WWeek: Codable { struct Item: Codable, Hashable { var id: String; var t: String; var img: String }
     var from: String; var title: String; var items: [Item] }
-struct WTheme: Codable { var from: String; var img: String; var img1: String?; var base: String }
+struct WTheme: Codable { var from: String; var img: String; var img1: String?; var img2: String?; var base: String }
 struct WWeeks: Codable { var v: Int; var weeks: [WWeek]; var themes: [WTheme]? }
 
 enum WidgetWeek {
@@ -33,7 +33,7 @@ enum WidgetWeek {
             try? String(Date().timeIntervalSince1970).write(to: mark, atomically: true, encoding: .utf8)
         }
         // 내일 것도 미리 — 월요일 0시에 새 주로 넘어갈 때 그림이 아직 없으면 꼬르곰 얼굴로 나온다
-        let want = [day, next].flatMap { d in (now(d)?.items.prefix(4).map(\.img) ?? []) + [theme(d)?.img, theme(d)?.img1].compactMap { $0 } }
+        let want = [day, next].flatMap { d in (now(d)?.items.prefix(4).map(\.img) ?? []) + [theme(d)?.img, theme(d)?.img1, theme(d)?.img2].compactMap { $0 } }
         for img in want where !img.isEmpty {
             guard let f = path(img), !FileManager.default.fileExists(atPath: f.path), let d = await get(img) else { continue }
             try? d.write(to: f, options: .atomic)

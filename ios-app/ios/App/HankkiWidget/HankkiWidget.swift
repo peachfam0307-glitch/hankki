@@ -13,7 +13,7 @@ struct MemoProvider: AppIntentTimelineProvider {
         let day = WidgetBox.today(date), w = WidgetWeek.now(day), t = WidgetWeek.theme(day), box = WidgetBox.read()
         return MemoEntry(date: date, box: box, paper: c.paper, size: c.size, weekTitle: w.map { "이번 주 재료, " + $0.title } ?? "",
                          dishes: (w?.items.prefix(4) ?? []).map { Dish(id: $0.id, name: $0.t, image: WidgetWeek.picture($0.img)) },
-                         theme: c.paper == .theme ? t.flatMap { WidgetWeek.picture((box.tab == 0 ? $0.img : $0.img1) ?? "", side: 1032) } : nil, themeBase: t?.base ?? "")
+                         theme: c.paper == .theme ? t.flatMap { WidgetWeek.picture((box.tab == 0 ? $0.img : box.tab == 2 ? $0.img2 ?? $0.img1 : $0.img1) ?? "", side: 1032) } : nil, themeBase: t?.base ?? "")
     }
 
     func placeholder(in context: Context) -> MemoEntry { MemoEntry(date: .now, box: .sample, paper: .grid, size: .normal, weekTitle: "", dishes: [], theme: nil, themeBase: "") }
