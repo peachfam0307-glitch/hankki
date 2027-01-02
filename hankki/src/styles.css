@@ -2164,6 +2164,8 @@ body:has(.tab-float[data-bar]) [data-totop] { display: none; }
 .fc-bud-s { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--text-sub); }
 .fc-bud-s b { font-size: 15px; color: var(--text); }
 .fc-bud-s button { font-size: 12.5px; color: var(--brown); font-weight: 700; background: none; }
+.fc-bud-len { margin: 8px 0 12px; font-size: 15px; color: var(--text-sub); text-align: center; }
+.fc-bud-len b { color: var(--text); }
 .fc-bud-ref { margin-top: 9px; font-size: 13px; color: var(--text-sub); text-align: center; }
 .fc-ask-btns button:disabled { opacity: .4; }
 

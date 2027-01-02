@@ -67,7 +67,8 @@ export function 위젯글(s = {}, 오늘 = todayKST()) {
     m: 달,
     w: 돈.filter((e) => String(e.d).startsWith(달)).reduce((a, e) => a + (Number(e.won) || 0), 0),
     // 날짜별 합계(두 달 남짓) — 위젯이 오늘 · 이번 주 · 이번 달을 여기서 더한다(26판부터). ms·ws = 앱에서 정한 달 시작일 · 주 시작 요일, bw·bm = 예산
-    days: 날합(돈, 오늘), ms: Number(s.foodBudget?.start) || 1, ws: Number.isInteger(s.foodBudget?.wstart) ? s.foodBudget.wstart : 1, bw: s.foodBudget?.w || 0, bm: s.foodBudget?.m || 0, sa: s.foodBudget?.at || 0,
+    days: 날합(돈, 오늘), ms: Number(s.foodBudget?.start) || 1, ws: Number.isInteger(s.foodBudget?.wstart) ? s.foodBudget.wstart : 1, ...(s.foodBudget?.wl ? { wl: s.foodBudget.wl, wa: s.foodBudget.wa } : {}),   // 내가 정한 기간(40판부터)
+     bw: s.foodBudget?.w || 0, bm: s.foodBudget?.m || 0, sa: s.foodBudget?.at || 0,
     ...(창업자폰() ? { me: 1 } : {}),   // 이 폰에서는 위젯의 쿠팡도 보통 주소로(utils.js 파트너스문과 같은 까닭)
     ack: (s.widgetAck || []).slice(-200),
   }
@@ -125,7 +126,7 @@ export const 위젯일듣기 = (f) => { 일받기 = f; if (미룬일.length) f(�
 /** 켜질 때의 모습(위젯에서 한 일을 받기 전) */
 export const 위젯처음 = (s) => { 마지막 = 마지막 || s; if (문) 저절로보내기(s) }
 // ── 메모가 앱과 «같은가» — 같으면 「보내기」 단추를 감춘다(창업자 2026-12-30 「이걸 눌러야 메모에 넣어지나 고민했었어」)
-const 지문 = (s) => { const { items, costs, ms, ws, bw, bm } = 위젯글(s); let h = 0; for (const c of JSON.stringify([items, costs, ms, ws, bw, bm])) h = (h * 31 + c.codePointAt(0)) | 0; return String(h) }
+const 지문 = (s) => { const { items, costs, ms, ws, wl, wa, bw, bm } = 위젯글(s); let h = 0; for (const c of JSON.stringify([items, costs, ms, ws, bw, bm, ...(wl ? [wl, wa] : [])])) h = (h * 31 + c.codePointAt(0)) | 0; return String(h) }
 const 보낸지문 = () => { try { return localStorage.getItem('hankki:wsent') } catch { return null } }
 const 보냈다 = (s) => { try { localStorage.setItem('hankki:wsent', 지문(s)) } catch { /* 못 적으면 단추가 보일 뿐이다 */ } window.dispatchEvent(new Event('hankki:wsent')) }
 /** 메모를 손으로 맞춰야 하나 — '붙이기'(바탕화면에 아직 없다) · '보내기'(앱과 다르다) · ''(할 것 없다) */

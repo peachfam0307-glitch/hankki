@@ -84,7 +84,7 @@ public class WidgetTest {
         String f = "{\"v\":1,\"items\":[],\"days\":{},\"ms\":%d,\"ws\":%d,\"sa\":%d,\"ack\":[]}";
         long now = System.currentTimeMillis();
         open(String.format(f, 1, 1, 0));
-        assertTrue(WidgetStore.start(c, 13, 0));
+        assertTrue(WidgetStore.start(c, 13, 0, true));
         open(String.format(f, 1, 1, now - 5000));   // 앱이 아직 모른다 → 위젯에서 정한 것이 남는다
         assertEquals(13, WidgetStore.monthStart(c));
         assertEquals(1, WidgetStore.ops(c).length());
@@ -205,6 +205,31 @@ public class WidgetTest {
         assertEquals(13, WidgetStore.monthStart(c));
         assertEquals(0, WidgetStore.weekStart(c));
         assertEquals(230, WidgetStore.sum(c, "2026-12-13", "2027-01-12"));
+    }
+
+    /** 앱에서 날짜로 정한 기간(창업자 2027-01-02 「본인이 간단입력으로 기간 금액정하게」) — 끝나면 같은 길이로 이어지고, 위젯에서 요일을 고르면 한 주로 */
+    @Test public void 앱에서_정한_기간으로_센다() throws Exception {
+        String j = "{\"v\":1,\"items\":[],\"days\":{},\"bw\":200000,\"ws\":1,\"wl\":14,\"wa\":\"2027-01-04\"}";
+        open(j);
+        String[][] both = {{"2027-01-04", "2027-01-04"}, {"2027-01-17", "2027-01-04"}, {"2027-01-18", "2027-01-18"}, {"2027-02-01", "2027-02-01"}, {"2027-01-03", "2026-12-21"}};
+        for (String[] x : both) assertEquals(x[0], x[1], ShoppingWidget.spanFrom(c, x[0]));
+        assertEquals("2주", ShoppingWidget.length(ShoppingWidget.days(c)));
+        assertEquals("10일", ShoppingWidget.length(10));
+        open("{\"v\":1,\"items\":[],\"wl\":61,\"wa\":\"2027-01-04\"}"); assertEquals(0, WidgetStore.own(c));
+        open("{\"v\":1,\"items\":[],\"wl\":14,\"wa\":\"x\"}"); assertEquals(0, WidgetStore.own(c));
+        open(j);
+        WidgetSpanActivity a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        assertFalse(a.findViewById(R.id.p_mon).isSelected());
+        a.findViewById(R.id.p_md).performClick();
+        ((android.widget.EditText) a.findViewById(R.id.p_num)).setText("13");
+        a.findViewById(R.id.p_save).performClick();
+        assertEquals("달만 바꾸면 기간은 그대로", 14, WidgetStore.own(c));
+        a = Robolectric.buildActivity(WidgetSpanActivity.class).setup().get();
+        a.findViewById(R.id.p_mon).performClick();
+        a.findViewById(R.id.p_save).performClick();
+        assertEquals(0, WidgetStore.own(c));
+        open(j);   // 앱이 아직 못 받았어도 한 주 그대로
+        assertEquals(0, WidgetStore.own(c));
     }
 
     private View tile(WidgetMallActivity a, int box, int i) { return ((ViewGroup) ((ViewGroup) a.findViewById(box)).getChildAt(i / 3)).getChildAt(i % 3); }

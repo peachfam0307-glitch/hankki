@@ -41,6 +41,16 @@ function 주의첫날(날짜 = 오늘(), 시작요일 = 1) {
   const 요일 = (new Date(날짜 + 'T00:00:00Z').getUTCDay() - 시작요일 + 7) % 7
   return 며칠뒤(날짜, -요일)
 }
+// 🗓 [2027-01-02 창업자 「2주에 얼마 이런거」 · 「본인이 간단입력으로 기간 금액정하게」] 「주」 칸을 «내가 정한 기간»으로도 본다
+//   foodBudget.wa = 시작한 날 · wl = 며칠(1~60). 없으면 여태처럼 한 주. ⭐ 끝나면 같은 길이로 저절로 이어진다.
+//   ⛔ 갤럭시 ShoppingWidget.spanFrom · 아이폰 WidgetBox.spans 와 같은 셈이다 — 같이 고친다.
+const 내기간 = (예산) => (예산?.wl >= 1 && 예산.wl <= 60 && /^20\d\d-\d\d-\d\d$/.test(예산.wa || '') ? 예산.wl : 0)
+const 날수 = (부터, 까지) => Math.round((Date.parse(까지) - Date.parse(부터)) / 86400000) + 1
+const 묶음첫날 = (날짜, 시작요일, 예산) => {
+  const n = 내기간(예산)
+  return n ? 며칠뒤(예산.wa, Math.floor((날수(예산.wa, 날짜) - 1) / n) * n) : 주의첫날(날짜, 시작요일)
+}
+const 길이말 = (n) => (!n || n === 7 ? '주' : n % 7 ? `${n}일` : `${n / 7}주`)   // 「이번 주」 · 「이번 2주」 · 「이번 10일」
 const 요일글 = ['일', '월', '화', '수', '목', '금', '토']
 const 날보기 = (s) => `${Number(s.slice(5, 7))}.${Number(s.slice(8, 10))}`
 const 요일보기 = (s) => '일월화수목금토'[new Date(s + 'T00:00:00Z').getUTCDay()]
@@ -88,10 +98,11 @@ export default function FoodCostView() {
   const 줄들 = store.foodCost || []
 
   // 🗓 지금 보는 구간 — 잣대에 따라 갈린다
-  const 달첫 = 달첫날(오늘(), 시작일), 주첫 = 주의첫날(오늘(), 주시작)
+  const 달첫 = 달첫날(오늘(), 시작일), 주첫 = 묶음첫날(오늘(), 주시작, store.foodBudget), 내길이 = 내기간(store.foodBudget), 길이 = 내길이 || 7
+  const 주말 = 길이말(내길이)
   const 구간들 = {
     day: { 부터: 오늘(), 까지: 오늘(), 이름: '오늘' },
-    week: { 부터: 주첫, 까지: 며칠뒤(주첫, 6), 이름: '이번 주' },
+    week: { 부터: 주첫, 까지: 며칠뒤(주첫, 길이 - 1), 이름: `이번 ${주말}` },
     month: { 부터: 달첫, 까지: 달끝날(달첫), 이름: '이번 달' },
     range: { 부터: 기간.부터 <= 기간.까지 ? 기간.부터 : 기간.까지, 까지: 기간.부터 <= 기간.까지 ? 기간.까지 : 기간.부터, 이름: '고른 기간' },
   }
@@ -115,8 +126,8 @@ export default function FoodCostView() {
     }
   } else {
     for (let i = 7; i >= 0; i--) {
-      const 첫 = 며칠뒤(주의첫날(오늘(), 주시작), -7 * i)
-      칸들.push({ 첫, 끝: 며칠뒤(첫, 6), 이름: `${날보기(첫)}~` })
+      const 첫 = 며칠뒤(주첫, -길이 * i)
+      칸들.push({ 첫, 끝: 며칠뒤(첫, 길이 - 1), 이름: `${날보기(첫)}~` })
     }
   }
   const 여덟주 = 칸들.map((c) => ({ ...c, 합: 줄들.filter((e) => e.d >= c.첫 && e.d <= c.끝).reduce((s, e) => s + e.won, 0) }))
@@ -168,7 +179,7 @@ export default function FoodCostView() {
           })}
         </div>
         <button className="press fc-set" onClick={() => set기간정하기(true)}>
-          <span>매달 {시작일}일 · 매주 {요일글[주시작]}요일부터</span><em>바꾸기</em>
+          <span>매달 {시작일}일 · {내길이 ? `${달일(주첫)}부터 ${길이말(내길이 === 7 ? 0 : 내길이).replace(/^주$/, '1주')}씩` : `매주 ${요일글[주시작]}요일부터`}</span><em>바꾸기</em>
         </button>
 
         {잣대 === 'range' && (
@@ -197,15 +208,15 @@ export default function FoodCostView() {
         )}
         {견줄만한가 && !한덩이 && (
           <div className="fc-ref">
-            {지난주합 > 0 && <span>지난 {잣대 === 'month' ? '달' : '주'} <b>{돈(지난주합)}원</b></span>}
-            <span>{잣대 === 'month' ? '달' : '주'} 평균 <b>{돈(주평균)}원</b></span>
+            {지난주합 > 0 && <span>지난 {잣대 === 'month' ? '달' : 주말} <b>{돈(지난주합)}원</b></span>}
+            <span>{잣대 === 'month' ? '달' : 주말} 평균 <b>{돈(주평균)}원</b></span>
           </div>
         )}
         <div className="fc-more">
-          {!한덩이 && !예산 && <button className="press fc-bud-new" onClick={() => set예산고치기(true)}>{구간.이름} 예산 정하기</button>}
+          {!한덩이 && !예산 && <button className="press fc-bud-new" onClick={() => set예산고치기(true)}>{잣대 === 'month' ? '이번 달 예산 정하기' : '기간과 예산 정하기'}</button>}
           {/* ↩︎ 막대를 눌러 들어왔을 때 돌아가는 길 — 없으면 유저가 날짜를 손으로 되돌려야 한다 */}
           {잣대 === 'range'
-            ? <button className="press fc-back" onClick={() => set잣대('week')}>이번 주로 돌아가기</button>
+            ? <button className="press fc-back" onClick={() => set잣대('week')}>{구간들.week.이름}로 돌아가기</button>
             : <button className="press fc-pick" onClick={() => set잣대('range')}>다른 날짜 보기</button>}
         </div>
       </div>
@@ -231,7 +242,7 @@ export default function FoodCostView() {
         {/* 📊 8주 막대 — 쓴 주가 하나뿐이면 나머지 일곱은 납작한 선이라 «허전하기만» 하다(창업자 실물 2026-09-17) */}
         {견줄만한가 && (
           <div className="fc-half">
-            <div className="fc-hk">{잣대 === 'month' ? '12달' : '8주'} 흐름</div>
+            <div className="fc-hk">{잣대 === 'month' ? '12달' : 내길이 ? `${길이 === 7 ? '1주' : 주말}씩` : '8주'} 흐름</div>
             {/* 👆 [2026-09-17 창업자 *"8주흐름은 누르면 자세히 보여??"*] → 누르면 그 칸만 본다.
                   ⭐ 「기간」 잣대로 바꿔 그 주(달)의 시작·끝을 넣는다 — 화면 하나로 끝나고 새 화면을 안 만든다.
                   ⛔ 빈 칸은 눌러도 소용없다(볼 게 없다) — 눌리지 않게 막는다. */}
@@ -249,7 +260,7 @@ export default function FoodCostView() {
                 </button>
               ))}
             </div>
-            <div className="fc-hs">{잣대 === 'month' ? '달' : `${요일글[주시작]}요일 날짜`} · 만원 · 누르면 그 {잣대 === 'month' ? '달' : '주'}만 봐요</div>
+            <div className="fc-hs">{잣대 === 'month' ? '달' : 내길이 ? '시작한 날' : `${요일글[주시작]}요일 날짜`} · 만원 · 누르면 그 {잣대 === 'month' ? '달' : 주말}만 봐요</div>
           </div>
         )}
       </div>
@@ -494,6 +505,14 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
   const [글, set글] = useState(지금 ? String(지금) : '')
   const 값 = Number(글) || 0
   const 줄들 = store.foodCost || []
+  const 주시작 = [0, 1, 2, 3, 4, 5, 6].includes(Number(store.foodBudget?.wstart)) ? Number(store.foodBudget.wstart) : 1
+  // 🗓 언제부터 언제까지 — 처음엔 지금 보는 기간이 들어 있다
+  const 처음 = 묶음첫날(오늘(), 주시작, store.foodBudget)
+  const [부터, set부터] = useState(처음)
+  const [까지, set까지] = useState(며칠뒤(처음, (내기간(store.foodBudget) || 7) - 1))
+  const 길이 = 부터 && 까지 ? 날수(부터, 까지) : 0
+  const 기간되나 = 칸 === 'm' || (길이 >= 1 && 길이 <= 60)
+  const 지난말 = 칸 === 'm' ? '달' : 길이말(길이)
   const 지난 = (() => {
     if (칸 === 'm') {
       const 시작일 = Math.min(28, Math.max(1, Number(store.foodBudget?.start) || 1))
@@ -501,9 +520,8 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
       const 첫 = d.toISOString().slice(0, 10)
       return 줄들.filter((e) => e.d >= 첫 && e.d <= 달끝날(첫)).reduce((s, e) => s + e.won, 0)
     }
-    const 주시작 = [0, 1, 2, 3, 4, 5, 6].includes(Number(store.foodBudget?.wstart)) ? Number(store.foodBudget.wstart) : 1
-    const 첫 = 며칠뒤(주의첫날(오늘(), 주시작), -7)
-    return 줄들.filter((e) => e.d >= 첫 && e.d <= 며칠뒤(첫, 6)).reduce((s, e) => s + e.won, 0)
+    if (!기간되나) return 0
+    return 줄들.filter((e) => e.d >= 며칠뒤(부터, -길이) && e.d < 부터).reduce((s, e) => s + e.won, 0)
   })()
   const 누름 = (키) => {
     if (키 === '⌫') return set글((s) => s.slice(0, -1))
@@ -515,10 +533,20 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
     <Portal>
       <div className="sheet-mask" onClick={닫기}>
         <div className="sheet fc-sheet" onClick={(e) => e.stopPropagation()}>
-          <div className="fc-ask-t" style={{ marginBottom: 4 }}>{칸 === 'm' ? '이번 달' : '이번 주'} 식비, 얼마 안에 쓸까요?</div>
+          <div className="fc-ask-t" style={{ marginBottom: 4 }}>{칸 === 'm' ? '이번 달 식비' : '식비'}, 얼마 안에 쓸까요?</div>
           <div className="fc-hs" style={{ textAlign: 'left', marginBottom: 10 }}>안 정해도 돼요 · 정하면 남은 돈이 보여요</div>
+          {칸 !== 'm' && (
+            <>
+              <div className="fc-range">
+                <input type="date" aria-label="언제부터" value={부터} max={오늘()} onChange={(e) => set부터(e.target.value)} />
+                <span>~</span>
+                <input type="date" aria-label="언제까지" value={까지} min={부터} onChange={(e) => set까지(e.target.value)} />
+              </div>
+              <div className="fc-bud-len">{!기간되나 ? '하루부터 60일까지 정할 수 있어요' : <><b>{길이 % 7 ? `${길이}일` : `${길이 / 7}주`}</b> 동안 · 끝나면 저절로 이어져요</>}</div>
+            </>
+          )}
           <div className="fc-in">{값 ? 돈(값) : '0'}<b>원</b></div>
-          {지난 > 0 && <div className="fc-bud-ref">지난 {칸 === 'm' ? '달' : '주'}엔 <b>{돈(지난)}원</b> 썼어요</div>}
+          {지난 > 0 && <div className="fc-bud-ref">지난 {지난말}엔 <b>{돈(지난)}원</b> 썼어요</div>}
           <div className="fc-keys">
             {['1', '2', '3', '⌫', '4', '5', '6', '00', '7', '8', '9', '000', '지움', '0', '', ''].map((키, i) => (
               키 === ''
@@ -526,7 +554,7 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
                 : <button key={i} className={`press fc-key${/^(⌫|지움)$/.test(키) ? ' bk' : ''}${/^0{2,3}$/.test(키) ? ' zz' : ''}`} onClick={() => 누름(키)}>{키}</button>
             ))}
           </div>
-          <button className="press fc-save" disabled={!!값 && 값 < 10000} onClick={() => { store.setFoodBudget(칸, 값); if (값) 식비예산정함(); nav.showToast(값 ? '예산을 정했어요' : '예산을 지웠어요'); 닫기() }}>
+          <button className="press fc-save" disabled={!!값 && (값 < 10000 || !기간되나)} onClick={() => { store.setFoodBudget(칸, 값, 부터, 길이 === 7 && 부터 === 주의첫날(오늘(), 주시작) ? 0 : 길이); if (값) 식비예산정함(); nav.showToast(값 ? '예산을 정했어요' : '예산을 지웠어요'); 닫기() }}>
             {값 ? (값 < 10000 ? '만 원부터 정할 수 있어요' : '이걸로 할게요') : '안 정할래요'}
           </button>
         </div>
@@ -545,16 +573,19 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
   useModalBack(닫기)
   const [달직접, set달직접] = useState(달 !== 1)
   const [글, set글] = useState(달 === 1 ? '' : String(달))
-  const [주직접, set주직접] = useState(주 > 1)
-  const [요일, set요일] = useState(주)
+  const [주직접, set주직접] = useState(주 > 1 && !내기간(store.foodBudget))
+  const [요일, set요일원] = useState(주)
+  const [주만짐, set주만짐] = useState(false)   // 내가 정한 기간이 있어도, 여기서 요일을 고르면 한 주로 돌아간다
+  const set요일 = (n) => { set요일원(n); set주만짐(true) }
   const 날 = 달직접 ? Number(글) || 0 : 1
   const 되나 = 날 >= 1 && 날 <= 28
-  const 달첫 = 되나 ? 달첫날(오늘(), 날) : '', 주첫 = 주의첫날(오늘(), 요일)
+  const 달첫 = 되나 ? 달첫날(오늘(), 날) : '', 내것 = !주만짐 && 내기간(store.foodBudget), 주첫 = 내것 ? 묶음첫날(오늘(), 요일, store.foodBudget) : 주의첫날(오늘(), 요일)
   const 저장 = () => {
     if (!되나) return
     if (날 !== 달) store.setFoodMonthStart(날)
-    if (요일 !== 주) store.setFoodWeekStart(요일)
-    if (날 !== 달 || 요일 !== 주) nav.showToast('가계부 기간을 바꿨어요')
+    const 주바꿈 = 요일 !== 주 || (주만짐 && 내기간(store.foodBudget) > 0)
+    if (주바꿈) store.setFoodWeekStart(요일)
+    if (날 !== 달 || 주바꿈) nav.showToast('가계부 기간을 바꿨어요')
     닫기()
   }
   // ⌨️ 키보드가 뜨면 창이 한 뼘만 남는다(창업자 2026-12-31 「가리는데 스크롤하면돼」) → 숫자를 누르면 통째로 고르고, 키보드가 다 올라온 뒤 숫자와 기간을 보이는 자리로. 「저장」은 늘 맨 아래에 붙어 있다
@@ -588,8 +619,8 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
           <section>
             <h3>「이번 주」는 언제부터 셀까요?</h3>
             <div className="fc-span-pick">
-              {알(!주직접 && 요일 === 1, '월요일부터', () => { set주직접(false); set요일(1) })}
-              {알(!주직접 && 요일 === 0, '일요일부터', () => { set주직접(false); set요일(0) })}
+              {알(!내것 && !주직접 && 요일 === 1, '월요일부터', () => { set주직접(false); set요일(1) })}
+              {알(!내것 && !주직접 && 요일 === 0, '일요일부터', () => { set주직접(false); set요일(0) })}
               {알(주직접, '요일 정하기', () => set주직접(true))}
             </div>
             {주직접 && (
@@ -597,7 +628,7 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
                 {[1, 2, 3, 4, 5, 6, 0].map((n) => <button key={n} type="button" className={`press ${요일 === n ? 'on' : ''}`} aria-label={`${요일글[n]}요일`} aria-pressed={요일 === n} onClick={() => set요일(n)}>{요일글[n]}</button>)}
               </div>
             )}
-            <b className="fc-span-res">{달일(주첫)} {요일글[요일]} ~ {달일(며칠뒤(주첫, 6))} {요일글[(요일 + 6) % 7]}</b>
+            <b className="fc-span-res">{달일(주첫)} {요일보기(주첫)} ~ {달일(며칠뒤(주첫, (내것 || 7) - 1))} {요일보기(며칠뒤(주첫, (내것 || 7) - 1))}</b>
           </section>
           <div className="fc-span-foot"><button className="press fc-save" disabled={!되나} onClick={저장}>저장</button></div>
         </div>

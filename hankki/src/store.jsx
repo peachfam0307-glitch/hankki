@@ -1242,7 +1242,7 @@ function reducer(state, action) {
         } else if (op.t === 'start') {   // 위젯에서 정한 달 시작일 · 주 시작 요일(27판부터)
           const ms = Number(op.ms), ws = Number(op.ws)
           // 늦게 온 옛 것이 앱에서 «나중에» 정한 날짜를 덮지 않게 — at = 정한 시각(32판부터)
-          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6 && !(op.at && s.foodBudget?.at > op.at)) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws), at: Number(op.at) || Date.now() } }
+          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6 && !(op.at && s.foodBudget?.at > op.at)) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws), ...(op.wk ? { wl: 0, wa: '' } : {}), at: Number(op.at) || Date.now() } }
         } else if (op.t === 'costdel') {
           const 줄 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
           s = reducer(s, { type: 'removeFoodCost', id: 줄 ? 줄.id : op.i })
@@ -1377,7 +1377,9 @@ function reducer(state, action) {
       const 칸 = action.칸 === 'm' ? 'm' : 'w'
       const n = Math.min(99999999, Math.floor(Number(action.won) || 0))
       if (n && n < 10000) return state
-      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), [칸]: n } }
+      // 🗓 주 예산의 기간은 유저가 날짜로 정한다(2027-01-02 창업자 「본인이 간단입력으로 기간 금액정하게」). wa = 시작한 날 · wl = 며칠. 0 이면 한 주 그대로
+      const 며칠 = 칸 === 'w' && n && /^20\d\d-\d\d-\d\d$/.test(action.첫날 || '') && action.며칠 >= 1 && action.며칠 <= 60 ? Math.floor(action.며칠) : 0
+      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), [칸]: n, ...(칸 === 'w' ? { wl: 며칠, wa: 며칠 ? action.첫날 : '' } : {}) } }
     }
     // 📅 달 «시작일» — 창업자 2026-09-20 *"나는 보통 9월 13일-10월 12일 이렇게 계산하거든"* (급여일 살림)
     //   ⭐ 시작일 하나면 끝날짜는 «다음 시작일 하루 전»으로 저절로 — 달 길이(28·30·31)와 무관하다.
@@ -1392,7 +1394,7 @@ function reducer(state, action) {
     case 'setFoodWeekStart': {
       const n = Math.floor(Number(action.day))
       if (!(n >= 0 && n <= 6)) return state
-      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), wstart: n, at: Date.now() } }
+      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), wstart: n, wl: 0, wa: '', at: Date.now() } }   // 요일을 고르면 내가 정한 기간은 끝난다
     }
     case 'usedCostShop': {
       // ⭐ 누를 때마다 시각을 적어 둔다 — 화면은 이 값으로 «최근 쓴 순»으로 줄을 세운다(손으로 끌어 옮길 필요가 없다)
@@ -1700,7 +1702,7 @@ export function StoreProvider({ children }) {
     usedCostShop: useCallback((id) => dispatch({ type: 'usedCostShop', id }), []),
     setFoodMonthStart: useCallback((day) => dispatch({ type: 'setFoodMonthStart', day }), []),
     setFoodWeekStart: useCallback((day) => dispatch({ type: 'setFoodWeekStart', day }), []),
-    setFoodBudget: useCallback((칸, won) => dispatch({ type: 'setFoodBudget', 칸, won }), []),
+    setFoodBudget: useCallback((칸, won, 첫날, 며칠) => dispatch({ type: 'setFoodBudget', 칸, won, 첫날, 며칠 }), []),
     addFoodCost: useCallback((entry) => dispatch({ type: 'addFoodCost', entry }), []),
     editFoodCost: useCallback((id, patch) => dispatch({ type: 'editFoodCost', id, patch }), []),
     removeFoodCost: useCallback((id) => dispatch({ type: 'removeFoodCost', id }), []),
