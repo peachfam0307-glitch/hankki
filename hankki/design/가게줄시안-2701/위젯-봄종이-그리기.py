@@ -1,0 +1,35 @@
+"""위젯 봄 종이 — 핑크 언덕에 엎드린 아기 토끼 (창업자 2027-01-02 「아기토끼+핑크할까」 · 「새로운 디자인+새로운 그림해도 돼」 · 「꽃병은 빼고」)
+python3 위젯-봄종이-그리기.py <낼 폴더>  → widget-spring.webp(장보기) · widget-spring1.webp(가계부 · 레시피, 더 연하게). 바탕은 투명 — 종이색 BASE 는 위젯이 칠한다"""
+import math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage as N
+D = os.path.dirname(os.path.abspath(__file__)) + '/../../docs/stickers/위젯봄종이-아기토끼-270102/낱개/'
+W, H, BASE = 1032, 690, '#FDF1F3'
+
+def 벗(n):   # 흰 테두리와 회색 칼선을 바깥에서부터 걷어 낸다
+    a = np.array(Image.open(D + n + '.png').convert('RGBA')); a = np.pad(a, ((4, 4), (4, 4), (0, 0)))
+    c = a[..., :3].astype(int); 회 = c.max(-1) - c.min(-1)
+    빈 = (a[..., 3] < 128) | ((회 < 9) & (c.min(-1) > 150))
+    l, _ = N.label(빈); 밖 = l == l[0, 0]
+    안 = N.binary_opening(~밖, iterations=1); q, k = N.label(안); 크 = N.sum(안, q, range(1, k + 1))
+    안 = np.isin(q, [i + 1 for i, s in enumerate(크) if s > 60]); 안 = N.binary_erosion(N.binary_fill_holes(안) if n != 'btk04' else 안, iterations=1)
+    m = Image.fromarray((안 * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.9)); o = Image.fromarray(a); o.putalpha(m)
+    return o.crop(o.getbbox())
+
+def 놓(o, 컷, w, x, 바닥, a=1.0, 뒤=False):
+    i = 컷.transpose(Image.FLIP_LEFT_RIGHT) if 뒤 else 컷
+    i = i.resize((w, i.height * w // i.width), Image.LANCZOS); i.putalpha(i.getchannel('A').point(lambda v: int(v * a)))
+    o.alpha_composite(i, (x, 바닥 - i.height))
+
+def 판(k):
+    b = Image.new('RGBA', (W * 2, H * 2), (253, 241, 243, 0)); d = ImageDraw.Draw(b)
+    d.ellipse((-600, H * 2 - 400, 1250, H * 2 + 760), fill='#FBE4E9'); d.ellipse((760, H * 2 - 330, W * 2 + 700, H * 2 + 820), fill='#F9D8DF')
+    o = b.resize((W, H), Image.LANCZOS)
+    놓(o, 벗('btk01'), 300, W - 330, H - 128, (.9, .4)[k])
+    놓(o, 벗('btk04'), 92, W - 424, H - 112, (.85, .4)[k])
+    return o
+
+if __name__ == '__main__':
+    os.makedirs(sys.argv[1], exist_ok=True)
+    for k in (0, 1): 판(k).save(f"{sys.argv[1]}/widget-spring{k or ''}.webp", quality=90, method=6)
