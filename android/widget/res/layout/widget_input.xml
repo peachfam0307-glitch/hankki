@@ -4,6 +4,9 @@
         <TextView android:id="@+id/i_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/w_text" android:textSize="20sp" android:textStyle="bold" />
         <TextView android:id="@+id/i_day" android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/w_btn_soft" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:textColor="@color/w_main" android:textSize="15sp" android:textStyle="bold" />
     </LinearLayout>
+    <!-- 「닫기 · 적기」는 늘 보인다 — 키보드가 떠서 자리가 모자라면 가운데만 밀린다(창업자 2027-01-02 「키보드아래들어가지않게 고정」) -->
+    <ScrollView android:id="@+id/i_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
     <LinearLayout android:id="@+id/i_days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
         <Button android:id="@+id/i_d0" style="?android:attr/borderlessButtonStyle" android:layout_height="42dp" android:layout_weight="1" android:layout_width="0dp" android:minWidth="0dp" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:textSize="15sp" android:layout_marginEnd="7dp" android:background="@drawable/w_kind" android:text="오늘" android:textColor="@color/w_kind_text" />
         <Button android:id="@+id/i_d1" style="?android:attr/borderlessButtonStyle" android:layout_height="42dp" android:layout_weight="1" android:layout_width="0dp" android:minWidth="0dp" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:textSize="15sp" android:layout_marginEnd="7dp" android:background="@drawable/w_kind" android:text="어제" android:textColor="@color/w_kind_text" />
@@ -17,7 +20,9 @@
         <Button android:id="@+id/i_out" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:layout_marginEnd="7dp" android:background="@drawable/w_kind" android:text="외식" android:textColor="@color/w_kind_text" />
         <Button android:id="@+id/i_shop" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:background="@drawable/w_kind" android:text="장보기" android:textColor="@color/w_kind_text" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:orientation="horizontal">
+    </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
         <Button android:id="@+id/i_cancel" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:layout_marginEnd="8dp" android:background="@drawable/w_btn_soft" android:text="닫기" android:textColor="@color/w_main" />
         <Button android:id="@+id/i_save" style="?android:attr/borderlessButtonStyle" android:layout_height="46dp" android:layout_weight="1" android:layout_width="0dp" android:textSize="16sp" android:background="@drawable/w_btn" android:text="적기" android:textColor="#FFFFFF" />
     </LinearLayout>

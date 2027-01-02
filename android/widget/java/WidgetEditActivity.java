@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, 줄을 눌러 고르면 한꺼번에 지울 수 있다(산 것 · 선택 · 전체). 「완료」를 눌러야 바뀐다. */
+/** 메모 고치기 — 줄무늬를 끌면 순서가 바뀌고, 줄을 눌러 고르면 한꺼번에 지울 수 있다(산 것 · 선택 · 전체). 「완료」를 눌러야 바뀐다. 줄의 연필 = 글자 고치기(그 창에서 바로 바뀐다). */
 public class WidgetEditActivity extends Activity {
     final List<JSONObject> rows = new ArrayList<>();
     private final JSONArray gone = new JSONArray();
@@ -65,6 +65,23 @@ public class WidgetEditActivity extends Activity {
             finish();
         });
         findViewById(R.id.e_done).setOnClickListener(v -> save());
+    }
+
+    /** 줄의 연필 — 글자 고치는 창을 연다 */
+    void rename(int at) {
+        if (at < 0 || at >= rows.size()) return;
+        startActivityForResult(new android.content.Intent(this, WidgetInputActivity.class).putExtra("item", rows.get(at).optString("i")).putExtra("name", rows.get(at).optString("n")), 1);
+    }
+
+    /** 고치고 돌아왔다 — 옮기거나 지우던 것은 그대로 두고 그 줄 글자만 바꾼다 */
+    @Override
+    protected void onActivityResult(int req, int res, android.content.Intent d) {
+        super.onActivityResult(req, res, d);
+        if (res != RESULT_OK || d == null) return;
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).optString("i").equals(d.getStringExtra("item"))) {
+            try { rows.get(i).put("n", d.getStringExtra("name")); } catch (org.json.JSONException ignored) { }
+            ((RecyclerView) findViewById(R.id.e_list)).getAdapter().notifyItemChanged(i);
+        }
     }
 
     void move(int from, int to) {
@@ -123,6 +140,7 @@ public class WidgetEditActivity extends Activity {
             View.OnClickListener tap = v -> { int i = h.getBindingAdapterPosition(); pick(i); if (i >= 0) notifyItemChanged(i); };
             h.itemView.setOnClickListener(tap);
             h.itemView.findViewById(R.id.er_x).setOnClickListener(tap);
+            h.itemView.findViewById(R.id.er_pen).setOnClickListener(v -> rename(h.getBindingAdapterPosition()));
             h.itemView.findViewById(R.id.er_grip).setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) drag.startDrag(h); return false; });
         }
 

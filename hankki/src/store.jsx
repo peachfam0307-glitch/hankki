@@ -1046,6 +1046,8 @@ function defaultFolders(recipes) {
   return [...set]
 }
 
+// 이름을 고치면 「사러가기」도 새 이름을 따라간다 — 재료 이름으로 저절로 붙은 링크만. 따로 담은 제품 링크는 그대로 둔다
+const 고친링크 = (줄, 이름) => (줄.noBuy || (줄.url && 줄.url !== ingLink(줄.name)) ? 줄.url : ingLink(이름) || undefined)
 function reducer(state, action) {
   switch (action.type) {
     case 'add': {
@@ -1220,6 +1222,9 @@ function reducer(state, action) {
         } else if (op.t === 'add') {
           const name = String(op.n || '').trim().slice(0, 40)
           if (name && !s.shoppingList.some((x) => String(x.id) === String(op.i))) s = { ...s, shoppingList: [{ id: String(op.i), name, done: false, url: ingLink(name) || undefined }, ...s.shoppingList] }
+        } else if (op.t === 'edit') {   // 위젯 연필에서 글자를 고쳤다(40판부터) — 적어 둔 값·체크는 그대로
+          const name = String(op.n || '').trim().slice(0, 40)
+          if (name) s = { ...s, shoppingList: s.shoppingList.map((x) => (String(x.id) === String(op.i) && x.name !== name ? { ...x, name, url: 고친링크(x, name) } : x)) }
         } else if (op.t === 'del') {
           const 뺄 = new Set((Array.isArray(op.is) ? op.is : []).map(String))
           s = { ...s, shoppingList: s.shoppingList.filter((x) => !뺄.has(String(x.id))) }
@@ -1300,7 +1305,8 @@ function reducer(state, action) {
         shoppingList: state.shoppingList.map((i) => {
           if (i.id !== action.id) return i
           const { won: _옛값, ...나머지 } = i
-          return 값 ? { ...나머지, name: 이름, won: 값 } : { ...나머지, name: 이름 }
+          const 새 = { ...나머지, name: 이름, url: 고친링크(i, 이름) }
+          return 값 ? { ...새, won: 값 } : 새
         }),
       }
     }

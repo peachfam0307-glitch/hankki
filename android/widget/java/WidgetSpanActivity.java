@@ -25,6 +25,7 @@ public class WidgetSpanActivity extends Activity {
         setContentView(R.layout.widget_span);
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        WidgetKeyboard.keepAbove(this);
         day = WidgetStore.monthStart(this);
         week = WidgetStore.weekStart(this);
         ownDay = day != 1;

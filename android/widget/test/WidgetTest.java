@@ -416,6 +416,51 @@ public class WidgetTest {
         assertEquals("우유", WidgetStore.items(c).getJSONObject(0).getString("n"));
     }
 
+    @Test public void 적어_둔_글자를_고친다() throws Exception {
+        open(list("[]"));
+        WidgetEditActivity e = Robolectric.buildActivity(WidgetEditActivity.class).setup().get();
+        e.move(1, 0);   // 대파를 맨 위로 — 아직 「완료」 전
+        e.rename(0);
+        Intent go = org.robolectric.Shadows.shadowOf(e).getNextStartedActivityForResult().intent;
+        WidgetInputActivity a = Robolectric.buildActivity(WidgetInputActivity.class, go).setup().get();
+        assertEquals("대파", ((EditText) a.findViewById(R.id.i_text)).getText().toString());
+        assertEquals("고치기", ((android.widget.TextView) a.findViewById(R.id.i_save)).getText().toString());
+        ((EditText) a.findViewById(R.id.i_text)).setText("  ");
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals(0, WidgetStore.ops(c).length());   // 빈 글자로는 안 바뀐다
+        ((EditText) a.findViewById(R.id.i_text)).setText("대파 2단");
+        a.findViewById(R.id.i_save).performClick();
+        assertEquals("대파 2단", WidgetStore.items(c).getJSONObject(1).getString("n"));
+        e.onActivityResult(1, org.robolectric.Shadows.shadowOf(a).getResultCode(), org.robolectric.Shadows.shadowOf(a).getResultIntent());
+        assertEquals("대파 2단", e.rows.get(0).optString("n"));   // 옮기던 것도 그대로
+        WidgetStore.rename(c, "b", "대파 3단");
+        assertEquals(1, WidgetStore.ops(c).length());   // 연달아 고치면 마지막 것만
+        open(list("[]"));
+        assertEquals("대파 3단", WidgetStore.items(c).getJSONObject(1).getString("n"));   // 앱이 아직 못 받았으면 남는다
+        WidgetStore.toggle(c, "d");
+        WidgetStore.rename(c, "d", "감자 큰 것");
+        assertEquals(3, WidgetStore.ops(c).length());   // 체크와 섞이지 않는다
+    }
+
+    @Test public void 키보드가_떠도_아래_단추가_보인다() throws Exception {
+        for (Class<? extends android.app.Activity> k : java.util.Arrays.asList(WidgetInputActivity.class, WidgetSpanActivity.class)) {
+            android.app.Activity a = Robolectric.buildActivity(k, new Intent().putExtra("mode", "cost")).setup().get();
+            View r = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0), save = a.findViewById(k == WidgetInputActivity.class ? R.id.i_save : R.id.p_save);
+            assertEquals(android.view.Gravity.TOP, a.getWindow().getAttributes().gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK);
+            int own = r.getPaddingBottom(), ime = 900;
+            r.dispatchApplyWindowInsets(new android.view.WindowInsets.Builder().setInsets(android.view.WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, ime)).build());
+            assertEquals(own + ime, r.getPaddingBottom());
+            for (int h : new int[]{1700, 1500}) {   // 키보드까지 친 높이 — 폰 화면이 작을수록 빡빡하다
+                r.measure(View.MeasureSpec.makeMeasureSpec(344 * 3, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.AT_MOST));
+                r.layout(0, 0, r.getMeasuredWidth(), r.getMeasuredHeight());
+                int[] at = new int[2], top = new int[2]; save.getLocationInWindow(at); r.getLocationInWindow(top);
+                assertTrue(k.getSimpleName() + " " + h, at[1] - top[1] + save.getHeight() <= h - ime && save.getHeight() > 120);
+            }
+            r.dispatchApplyWindowInsets(new android.view.WindowInsets.Builder().build());
+            assertEquals(own, r.getPaddingBottom());   // 키보드가 내려가면 제자리
+        }
+    }
+
     @Test public void 쓴돈을_고치고_지운다() throws Exception {
         open(list("[]"));
         WidgetInputActivity a = Robolectric.buildActivity(WidgetInputActivity.class, new Intent().putExtra("mode", "cost").putExtra("cost", WidgetStore.costs(c).getJSONObject(0).toString())).setup().get();
