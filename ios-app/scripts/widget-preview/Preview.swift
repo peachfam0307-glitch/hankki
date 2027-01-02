@@ -68,6 +68,7 @@ import SwiftUI
             guard let s = CGImageSourceCreateWithURL(f as CFURL, nil), let g = CGImageSourceCreateImageAtIndex(s, 0, nil) else { print("⛔ 봄 그림 못 읽음", i); exit(1) }
             try shot("S-\(i)", tab: i, large: true, paper: .theme, art: g, base: "#FBF5F3"); try shot("S-M\(i)", tab: i, large: false, paper: .theme, art: g, base: "#FBF5F3")
         }
+        try shot("P-theme-M", tab: 0, large: false, paper: .theme); try shot("P-theme-M1", tab: 1, large: false, paper: .theme, width: 292)
         try shot("P-theme-money", tab: 1, large: true, paper: .theme); try shot("P-snow-money", tab: 1, large: true, paper: .snow); try shot("P-snow-cook", tab: 2, large: true, paper: .snow); try shot("P-snow-M", tab: 0, large: false, paper: .snow)
         let keep = WidgetBox.read(); var span = keep; span.wl = 14; span.wa = WidgetBox.today(); WidgetBox.write(span); try shot("L-2weeks", tab: 1, large: true); WidgetBox.write(keep)
         try shot("L-phonedark", tab: 1, large: true, dark: true)

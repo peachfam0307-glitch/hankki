@@ -184,8 +184,11 @@ struct MemoBoard: View {
                     c.stroke(p, with: .color(Color(hex: skin.night ? 0x383532 : 0xF0ECE4)), lineWidth: 1)
                 }
             } else if e.paper == .theme {
-                Group { if let t = e.theme { Image(decorative: t, scale: 1).resizable() } else { Image(tab == 0 ? "theme" : "theme1").resizable() } }
-                    .scaledToFit()   // 연한 정도는 그림에 들어 있다
+                // 늘 가로에 꽉 채우고 아래에 붙인다 — 작은 위젯에서 높이에 맞춰 줄이면 언덕 양옆이 네모나게 잘렸다(2027-01-02). 연한 정도는 그림에 들어 있다
+                GeometryReader { g in
+                    Group { if let t = e.theme { Image(decorative: t, scale: 1).resizable() } else { Image(tab == 0 ? "theme" : "theme1").resizable() } }
+                        .frame(width: g.size.width, height: g.size.width * 690 / 1032).frame(width: g.size.width, height: g.size.height, alignment: .bottom)
+                }.clipped()
             } else if e.paper == .kraft {
                 // 재생지 결 · 섬유 · 티끌 · 가장자리 바느질 — 갤럭시 WidgetLook.kraft 와 같은 모양
                 Canvas { c, s in
