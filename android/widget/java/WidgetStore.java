@@ -190,11 +190,11 @@ final class WidgetStore {
 
     /** 합계를 며칠부터 · 무슨 요일부터 셀지 */
     /** week = 요일을 새로 골랐나 — 앱에서 날짜로 정한 기간이 있어도 한 주로 돌아간다 */
-    static boolean start(Context c, int ms, int ws, boolean week) { return push(c, "t", "start", "ms", ms, "ws", ws, "wk", week ? 1 : 0, "at", System.currentTimeMillis()); }
+    static boolean start(Context c, int ms, int ws, boolean week, long month) { return push(c, "t", "start", "ms", ms, "ws", ws, "wk", week ? 1 : 0, "bm", month, "at", System.currentTimeMillis()); }
 
     /** 날짜와 금액으로 정한 기간 — from 부터 n 일 동안 won 원(창업자 2027-01-02 「1.2일부터 13일까지 30만원만 쓰고싶다 … 위젯에서」) */
-    static boolean start(Context c, int ms, int ws, String from, int n, long won) {
-        return n >= 1 && n <= 60 && day(from) && won >= 10000 && push(c, "t", "start", "ms", ms, "ws", ws, "wk", 0, "wl", n, "wa", from, "bw", won, "at", System.currentTimeMillis());
+    static boolean start(Context c, int ms, int ws, String from, int n, long won, long month) {
+        return n >= 1 && n <= 60 && day(from) && won >= 10000 && push(c, "t", "start", "ms", ms, "ws", ws, "wk", 0, "wl", n, "wa", from, "bw", won, "bm", month, "at", System.currentTimeMillis());
     }
 
     static boolean removeCost(Context c, String id) { return push(c, "t", "costdel", "i", id); }
@@ -242,7 +242,7 @@ final class WidgetStore {
         JSONObject days = new JSONObject();
         int ms = 1, ws = 1, own = 0;   // 달 시작일 · 주 시작 요일 · 앱에서 날짜로 정한 기간(며칠)
         String ownFrom = "";
-        long bw = -1;   // 위젯에서 정한 금액(-1 = 안 건드림)
+        long bw = -1, bm = -1;   // 위젯에서 정한 기간·달 금액(-1 = 안 건드림 · 달은 0 = 안 정함)
 
         void spend(String d, long won) throws JSONException { days.put(d, Math.max(0, days.optLong(d) + won)); }
 
@@ -282,6 +282,7 @@ final class WidgetStore {
             } else if ("start".equals(t)) {
                 ms = Math.max(1, Math.min(28, op.optInt("ms", 1)));
                 ws = Math.max(0, Math.min(6, op.optInt("ws", 1)));
+                if (op.has("bm")) bm = Math.max(0, op.optLong("bm"));
                 if (op.optInt("wk") == 1) { own = 0; ownFrom = ""; }   // 요일을 새로 골랐으면 한 주로 돌아간다
                 else if (op.optInt("wl") > 0) { own = op.optInt("wl"); ownFrom = op.optString("wa"); bw = op.optLong("bw"); }
             } else if ("costdel".equals(t)) {
@@ -297,7 +298,7 @@ final class WidgetStore {
         }
 
         boolean save(Context c, JSONArray ops) {
-            return prefs(c).edit().putLong("budgetw", bw >= 0 ? bw : budget(c, "w")).putString("items", items.toString()).putString("costs", costs.toString())
+            return prefs(c).edit().putLong("budgetw", bw >= 0 ? bw : budget(c, "w")).putLong("budgetm", bm >= 0 ? bm : budget(c, "m")).putString("items", items.toString()).putString("costs", costs.toString())
                     .putString("days", days.toString()).putInt("mstart", ms).putInt("wstart", ws).putInt("own", own).putString("ownfrom", ownFrom).putString("ops", ops.toString()).commit();
         }
     }
