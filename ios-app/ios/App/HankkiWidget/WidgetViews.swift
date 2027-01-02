@@ -340,8 +340,8 @@ struct MemoBoard: View {
     private func shopFoot(_ count: Bool) -> some View {
         HStack(spacing: 8) {
             plus
-            key("mall", "사러가기", "bag", 22, 0xF0D5CB, 0xD9B3A6)   // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
-            key("shop", "장보기 수정하기", "pencil", 19)   // 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다)
+            key("mall", "사러가기", "bag", 24, 0xF0D5CB, 0xD9B3A6)   // 늘 보인다 — 다 사거나 비었을 때 숨겼더니 「사러가기 안보여」(창업자 2026-12-31 · 142)
+            key("shop", "장보기 수정하기", "pencil", 24)   // 앱 장보기로(거기서 지운다 · 아이폰 위젯은 창을 못 띄운다)
             Spacer(minLength: 0)
             let all = e.box.items.count, got = e.box.items.filter { $0.d ?? false }.count
             if count && all > 0 {
@@ -371,7 +371,7 @@ struct MemoBoard: View {
                     plus
                     if large {
                         key("money", "앱 가계부 열기", "app", 24)
-                        key("span", "가계부 기간 정하기", "cal", 20)
+                        key("span", "가계부 기간 정하기", "cal", 24)
                         Spacer(minLength: 0)
                     } else {   // 중간 크기는 합계 칸이 없어서 이번 달을 여기에
                         Link(destination: go("money")) { Text(month).font(.system(size: 15, weight: .bold)).foregroundStyle(skin.text).lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 4) }
