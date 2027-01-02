@@ -585,10 +585,12 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
   const [첫, set첫] = useState(있던 ? 있던첫 : 오늘())
   const [끝, set끝] = useState(있던 ? 며칠뒤(있던첫, 있던 - 1) : 며칠뒤(오늘(), 13))
   const [원글, set원글] = useState(있던 && store.foodBudget?.w ? String(store.foodBudget.w) : '')
+  const [달원글, set달원글] = useState(store.foodBudget?.m ? String(store.foodBudget.m) : '')   // 달 금액 — 비우면 안 정한 것(창업자 2027-01-02 「달 금액도 위젯에서 정하게 해줘」 · 「앱이랑 똑같이」)
+  const 달원 = Number(달원글) || 0, 달원되나 = !달원 || 달원 >= 10000
   const 원 = Number(원글) || 0, 며칠 = 첫 && 끝 ? 날수(첫, 끝) : 0, 날짜되나 = 며칠 >= 1 && 며칠 <= 60
   const set요일 = (n) => { set요일원(n); set직접(false) }
   const 날 = 달직접 ? Number(글) || 0 : 1
-  const 달되나 = 날 >= 1 && 날 <= 28, 되나 = 달되나 && (!직접 || (날짜되나 && 원 >= 10000))
+  const 달되나 = 날 >= 1 && 날 <= 28, 되나 = 달되나 && 달원되나 && (!직접 || (날짜되나 && 원 >= 10000))
   const 달첫 = 달되나 ? 달첫날(오늘(), 날) : '', 주첫 = 주의첫날(오늘(), 요일)
   const 저장 = () => {
     if (!되나) return
@@ -596,11 +598,13 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
     const 주바꿈 = 직접 ? 며칠 !== 있던 || 첫 !== 있던첫 || 원 !== store.foodBudget?.w : 요일 !== 주 || 있던 > 0
     if (주바꿈 && 직접) { store.setFoodBudget('w', 원, 첫, 며칠); 식비예산정함() }
     else if (주바꿈) store.setFoodWeekStart(요일)
-    if (날 !== 달 || 주바꿈) nav.showToast('가계부 기간을 바꿨어요')
+    const 달원바꿈 = 달원 !== (store.foodBudget?.m || 0)
+    if (달원바꿈) { store.setFoodBudget('m', 달원); if (달원) 식비예산정함() }
+    if (날 !== 달 || 주바꿈 || 달원바꿈) nav.showToast('가계부 기간을 바꿨어요')
     닫기()
   }
   // ⌨️ 키보드가 뜨면 창이 한 뼘만 남는다(창업자 2026-12-31 「가리는데 스크롤하면돼」) → 숫자를 누르면 통째로 고르고, 키보드가 다 올라온 뒤 숫자와 기간을 보이는 자리로. 「저장」은 늘 맨 아래에 붙어 있다
-  const 결과칸 = useRef(null), 주결과칸 = useRef(null), 시계들 = useRef([])
+  const 결과칸 = useRef(null), 달원칸 = useRef(null), 주결과칸 = useRef(null), 시계들 = useRef([])
   const 보이게 = (e, 칸 = 결과칸) => { e.target.select(); 시계들.current = [150, 400, 800].map((t) => setTimeout(() => 칸.current?.scrollIntoView({ block: 'end' }), t)) }
   useEffect(() => () => 시계들.current.forEach(clearTimeout), [])
   const 알 = (켜짐, 이름, 누름) => <button type="button" className={`press ${켜짐 ? 'on' : ''}`} aria-pressed={켜짐} onClick={누름}>{이름}</button>
@@ -625,7 +629,13 @@ function 기간시트({ 달, 주, 닫기, store, nav }) {
                 <small>월급날에 맞춰도 좋아요</small>
               </>
             )}
-            <b className="fc-span-res" ref={결과칸}>{달되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
+            <b className="fc-span-res" ref={결과칸}>{달되나 && !달원되나 ? '만 원부터 정할 수 있어요' : 달되나 ? `${달일(달첫)} ~ ${달일(달끝날(달첫))}` : 글 ? '1부터 28까지 적을 수 있어요' : '며칠부터 셀지 숫자를 적어 주세요'}</b>
+            {새기능() && (
+              <div className="fc-span-own" ref={달원칸}>
+                <label><input type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" aria-label="이번 달 금액" placeholder="이번 달 금액 (안 정해도 돼요)" value={달원 ? 돈(달원) : ''} onFocus={(e) => 보이게(e, 달원칸)}
+                  onChange={(e) => set달원글(e.target.value.replace(/\D/g, '').slice(0, 8))} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }} />원</label>
+              </div>
+            )}
           </section>
           <section>
             <h3>이번 주 시작일</h3>

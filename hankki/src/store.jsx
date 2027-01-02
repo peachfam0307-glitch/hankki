@@ -1242,7 +1242,7 @@ function reducer(state, action) {
         } else if (op.t === 'start') {   // 위젯에서 정한 달 시작일 · 주 시작 요일(27판부터)
           const ms = Number(op.ms), ws = Number(op.ws)
           // 늦게 온 옛 것이 앱에서 «나중에» 정한 날짜를 덮지 않게 — at = 정한 시각(32판부터)
-          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6 && !(op.at && s.foodBudget?.at > op.at)) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws), ...(op.wk ? { wl: 0, wa: '' } : op.wl >= 1 && op.wl <= 60 && /^20\d\d-\d\d-\d\d$/.test(op.wa || '') && op.bw >= 10000 ? { wl: Math.trunc(op.wl), wa: op.wa, w: Math.min(99999999, Math.trunc(op.bw)) } : {}), at: Number(op.at) || Date.now() } }
+          if (ms >= 1 && ms <= 28 && ws >= 0 && ws <= 6 && !(op.at && s.foodBudget?.at > op.at)) s = { ...s, foodBudget: { ...(s.foodBudget || { w: 0, m: 0 }), start: Math.trunc(ms), wstart: Math.trunc(ws), ...(op.bm === 0 || op.bm >= 10000 ? { m: Math.min(99999999, Math.trunc(op.bm)) } : {}), ...(op.wk ? { wl: 0, wa: '' } : op.wl >= 1 && op.wl <= 60 && /^20\d\d-\d\d-\d\d$/.test(op.wa || '') && op.bw >= 10000 ? { wl: Math.trunc(op.wl), wa: op.wa, w: Math.min(99999999, Math.trunc(op.bw)) } : {}), at: Number(op.at) || Date.now() } }
         } else if (op.t === 'costdel') {
           const 줄 = (s.foodCost || []).find((e) => String(e.id) === String(op.i))
           s = reducer(s, { type: 'removeFoodCost', id: 줄 ? 줄.id : op.i })
@@ -1379,7 +1379,7 @@ function reducer(state, action) {
       if (n && n < 10000) return state
       // 🗓 주 예산의 기간은 유저가 날짜로 정한다(2027-01-02 창업자 「본인이 간단입력으로 기간 금액정하게」). wa = 시작한 날 · wl = 며칠. 0 이면 한 주 그대로
       const 며칠 = 칸 === 'w' && n && /^20\d\d-\d\d-\d\d$/.test(action.첫날 || '') && action.며칠 >= 1 && action.며칠 <= 60 ? Math.floor(action.며칠) : 0
-      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), [칸]: n, ...(칸 === 'w' ? { wl: 며칠, wa: 며칠 ? action.첫날 : '', at: Date.now() } : {}) } }
+      return { ...state, foodBudget: { ...(state.foodBudget || { w: 0, m: 0 }), [칸]: n, ...(칸 === 'w' ? { wl: 며칠, wa: 며칠 ? action.첫날 : '' } : {}), at: Date.now() } }
     }
     // 📅 달 «시작일» — 창업자 2026-09-20 *"나는 보통 9월 13일-10월 12일 이렇게 계산하거든"* (급여일 살림)
     //   ⭐ 시작일 하나면 끝날짜는 «다음 시작일 하루 전»으로 저절로 — 달 길이(28·30·31)와 무관하다.
