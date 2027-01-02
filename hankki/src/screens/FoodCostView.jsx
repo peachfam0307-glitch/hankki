@@ -6,7 +6,7 @@ import { useNav } from '../App'
 import { useModalBack } from '../useBackHandler'
 import Portal from '../components/Portal'
 import Icon from '../components/Icon'
-import { openExternal } from '../utils'
+import { openExternal, 새기능 } from '../utils'
 import { 위젯있나 } from '../widget'
 
 // 💰💰 식비 «보는 곳» — 장보기 탭 셋째 칸 (2026-09-17 시제품 · hold · ⏳창업자 판정 전)
@@ -213,7 +213,7 @@ export default function FoodCostView() {
           </div>
         )}
         <div className="fc-more">
-          {!한덩이 && !예산 && <button className="press fc-bud-new" onClick={() => set예산고치기(true)}>{잣대 === 'month' ? '이번 달 예산 정하기' : '기간과 예산 정하기'}</button>}
+          {!한덩이 && !예산 && <button className="press fc-bud-new" onClick={() => set예산고치기(true)}>{잣대 === 'month' ? '이번 달 예산 정하기' : 새기능() ? '기간과 예산 정하기' : `이번 ${주말} 예산 정하기`}</button>}
           {/* ↩︎ 막대를 눌러 들어왔을 때 돌아가는 길 — 없으면 유저가 날짜를 손으로 되돌려야 한다 */}
           {잣대 === 'range'
             ? <button className="press fc-back" onClick={() => set잣대('week')}>{구간들.week.이름}로 돌아가기</button>
@@ -533,8 +533,8 @@ function 예산시트({ 칸, 지금, 닫기, store, nav }) {
     <Portal>
       <div className="sheet-mask" onClick={닫기}>
         <div className="sheet fc-sheet" onClick={(e) => e.stopPropagation()}>
-          <div className="fc-ask-t" style={{ marginBottom: 4 }}>{칸 === 'm' ? '이번 달 식비' : '식비'}, 얼마 안에 쓸까요?</div>
-          {칸 !== 'm' && (
+          <div className="fc-ask-t" style={{ marginBottom: 4 }}>{칸 === 'm' ? '이번 달 식비' : 새기능() ? '식비' : '이번 주 식비'}, 얼마 안에 쓸까요?</div>
+          {칸 !== 'm' && 새기능() && (
             <>
               <div className="fc-range">
                 <input type="date" aria-label="언제부터" value={부터} max={오늘()} onChange={(e) => set부터(e.target.value)} />
