@@ -34,6 +34,7 @@ public class ShoppingWidget extends AppWidgetProvider {
             refresh(c);
         } else if (TAB.equals(in.getAction())) {
             WidgetStore.tab(c, in.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0), in.getIntExtra(WHICH, 0));
+            WidgetStore.used(c, new String[]{"turn_shop", "turn_money", "turn_week"}[in.getIntExtra(WHICH, 0) % 3]);
             refresh(c);
             if (in.getIntExtra(WHICH, 0) == 2) week(c);
         } else if (DAY.equals(in.getAction())) {   // 날이 바뀌었다 — 「오늘」 합계와 이번 주 레시피
@@ -46,12 +47,12 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c, m, ids); week(c); }
 
-    /** 이번 주 레시피와 이달의 종이가 오래됐으면 받아 온다 */
+    /** 이번 주 레시피와 이달의 종이가 오래됐거나 그림이 빠졌으면 받아 온다 */
     private void week(Context c) {
-        if (!WeekData.old(c)) return;
+        if (!WeekData.need(c)) return;
         PendingResult wait = goAsync();
-        Context app = c.getApplicationContext();
-        new Thread(() -> { try { WeekData.fetch(app, () -> refresh(app)); refresh(app); } catch (RuntimeException ignored) { } finally { if (wait != null) wait.finish(); } }).start();
+        Runnable end = () -> { if (wait != null) wait.finish(); };
+        if (!WeekData.go(c, end)) end.run();
     }
 
     /** 지금 펴 둔 장 — 납작하고 좁으면 레시피 장은 자리가 없어서 장보기로 */
@@ -205,9 +206,9 @@ public class ShoppingWidget extends AppWidgetProvider {
     /** 오늘 · 이번 주 · 이번 달을 한 줄에, 밑에 언제부터 언제까지인지. 달·주가 언제 시작하는지는 앱과 위젯이 같은 값을 쓴다 */
     private static void sums(Context c, RemoteViews v, WidgetLook look, int w) {
         String t = today();
-        String[] from = {t, weekFrom(t, WidgetStore.weekStart(c)), monthFrom(t, WidgetStore.monthStart(c))}, to = {t, last(from[1], 2), last(from[2], 0)};
+        String[] from = {t, spanFrom(c, t), monthFrom(t, WidgetStore.monthStart(c))}, to = {t, plus(from[1], days(c) - 1), last(from[2], 0)};
         int[] r = {R.id.w_s0_r, R.id.w_s1_r, R.id.w_s2_r};
-        String[] name = {"오늘", "이번 주", "이번 달"};
+        String[] name = {"오늘", "이번 " + length(days(c)), "이번 달"};
         long[] budget = {0, WidgetStore.budget(c, "w"), WidgetStore.budget(c, "m")};
         int[] box = {R.id.w_s0, R.id.w_s1, R.id.w_s2}, k = {R.id.w_s0_k, R.id.w_s1_k, R.id.w_s2_k}, n = {R.id.w_s0_n, R.id.w_s1_n, R.id.w_s2_n}, b = {R.id.w_s0_b, R.id.w_s1_b, R.id.w_s2_b};
         boolean narrow = w < 250;   // 좁으면 이번 달만
@@ -216,7 +217,7 @@ public class ShoppingWidget extends AppWidgetProvider {
         boolean line = !narrow && (look.height == 0 || look.height >= 300);   // 자리가 있으면 「바꾸기」 줄, 없으면 연필만
         show(v, R.id.w_span, line);
         show(v, R.id.w_pen, !line);
-        v.setTextViewText(R.id.w_span_t, "매달 " + WidgetStore.monthStart(c) + "일 · 매주 " + DAYS[WidgetStore.weekStart(c)] + "요일부터");
+        v.setTextViewText(R.id.w_span_t, "매달 " + WidgetStore.monthStart(c) + "일 · " + (WidgetStore.own(c) > 0 ? md(from[1]) + "부터 " + (days(c) == 7 ? "1주" : length(days(c))) + "씩" : "매주 " + DAYS[WidgetStore.weekStart(c)] + "요일부터"));
         look.ink(v, R.id.w_span_t, WidgetLook.TEXT);
         look.ink(v, R.id.w_span_go, WidgetLook.MAIN);
         look.size(v, R.id.w_span_t, 13);
@@ -250,6 +251,20 @@ public class ShoppingWidget extends AppWidgetProvider {
     }
 
     private static String text(Calendar k) { return String.format(Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DATE)); }
+
+    static String plus(String day, int n) { Calendar k = at(day); k.add(Calendar.DATE, n); return text(k); }
+
+    /** 앱 가계부에서 날짜로 정한 기간(창업자 2027-01-02 「본인이 간단입력으로 기간 금액정하게」) — 끝나면 같은 길이로 이어진다. 안 정했으면 한 주. FoodCostView.jsx 묶음첫날과 같은 셈 */
+    static int days(Context c) { return WidgetStore.own(c) > 0 ? WidgetStore.own(c) : 7; }
+    static String spanFrom(Context c, String day) {
+        int n = WidgetStore.own(c);
+        if (n == 0) return weekFrom(day, WidgetStore.weekStart(c));
+        String a = WidgetStore.ownFrom(c);
+        int gone = (int) ((at(day).getTimeInMillis() - at(a).getTimeInMillis()) / 86400000L);
+        return plus(a, Math.floorDiv(gone, n) * n);
+    }
+    static String length(int n) { return n == 7 ? "주" : n % 7 == 0 ? n / 7 + "주" : n + "일"; }
+    static String md(String d) { return Integer.parseInt(d.substring(5, 7)) + "월 " + Integer.parseInt(d.substring(8)) + "일"; }
 
     static String weekFrom(String day, int start) {
         Calendar k = at(day);

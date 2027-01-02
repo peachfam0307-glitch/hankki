@@ -67,6 +67,10 @@ final class WidgetStore {
     /** 앱에서 정한 예산 — which: w(주) · m(달). 안 정했으면 0 */
     static long budget(Context c, String which) { return prefs(c).getLong("budget" + which, 0); }
 
+    /** 앱에서 날짜로 정한 기간 — 며칠(0 = 안 정함, 한 주) · 시작한 날 */
+    static int own(Context c) { return prefs(c).getInt("own", 0); }
+    static String ownFrom(Context c) { return prefs(c).getString("ownfrom", ""); }
+
     /** 위젯마다 어느 장을 펴 뒀나 — 0 살 것 · 1 쓴 돈 */
     static int tab(Context c, int id) { return prefs(c).getInt("tab" + id, 0); }
     static void tab(Context c, int id, int t) { prefs(c).edit().putInt("tab" + id, t).commit(); }
@@ -107,6 +111,8 @@ final class WidgetStore {
             int ms = o.optInt("ms", 1), ws = o.optInt("ws", 1);
             s.ms = ms >= 1 && ms <= 28 ? ms : 1;
             s.ws = ws >= 0 && ws <= 6 ? ws : 1;
+            int wl = o.optInt("wl");
+            if (wl >= 1 && wl <= 60 && day(o.optString("wa"))) { s.own = wl; s.ownFrom = o.optString("wa"); }
             // 위젯에서 정한 것이 앱에 못 간 채 남아 있어도, 그 뒤에 «앱에서» 새로 정했으면 앱 것이 맞다(나중에 정한 쪽) — 안 그러면 위젯이 옛 날짜를 도로 덮는다(창업자 2026-12-31 「위젯은 안바뀌었어」)
             long said = o.optLong("sa");   // 앱에서 날짜를 정한 시각
             prefs(c).edit().putLong("budgetw", Math.max(0, o.optLong("bw"))).putLong("budgetm", Math.max(0, o.optLong("bm"))).putBoolean("mine", o.optInt("me") == 1).commit();
@@ -149,7 +155,8 @@ final class WidgetStore {
     static boolean cost(Context c, String kind, long won, String memo, String day) { return cost(c, "w" + shortId(), kind, won, memo, day); }
 
     /** 합계를 며칠부터 · 무슨 요일부터 셀지 */
-    static boolean start(Context c, int ms, int ws) { return push(c, "t", "start", "ms", ms, "ws", ws, "at", System.currentTimeMillis()); }
+    /** week = 요일을 새로 골랐나 — 앱에서 날짜로 정한 기간이 있어도 한 주로 돌아간다 */
+    static boolean start(Context c, int ms, int ws, boolean week) { return push(c, "t", "start", "ms", ms, "ws", ws, "wk", week ? 1 : 0, "at", System.currentTimeMillis()); }
 
     static boolean removeCost(Context c, String id) { return push(c, "t", "costdel", "i", id); }
 
@@ -179,6 +186,8 @@ final class WidgetStore {
             s.days = days(c);
             s.ms = monthStart(c);
             s.ws = weekStart(c);
+            s.own = own(c);
+            s.ownFrom = ownFrom(c);
             s.apply(op);
             if (!s.save(c, ops)) return false;
             WidgetLink.send(c);   // 한끼가 켜져 있으면 바로 알려 준다
@@ -191,7 +200,8 @@ final class WidgetStore {
     private static final class State {
         JSONArray items = new JSONArray(), costs = new JSONArray();
         JSONObject days = new JSONObject();
-        int ms = 1, ws = 1;   // 달 시작일 · 주 시작 요일
+        int ms = 1, ws = 1, own = 0;   // 달 시작일 · 주 시작 요일 · 앱에서 날짜로 정한 기간(며칠)
+        String ownFrom = "";
 
         void spend(String d, long won) throws JSONException { days.put(d, Math.max(0, days.optLong(d) + won)); }
 
@@ -231,6 +241,7 @@ final class WidgetStore {
             } else if ("start".equals(t)) {
                 ms = Math.max(1, Math.min(28, op.optInt("ms", 1)));
                 ws = Math.max(0, Math.min(6, op.optInt("ws", 1)));
+                if (op.optInt("wk") == 1) { own = 0; ownFrom = ""; }   // 요일을 새로 골랐으면 한 주로 돌아간다
             } else if ("costdel".equals(t)) {
                 dropCost(id);
             }
@@ -245,7 +256,7 @@ final class WidgetStore {
 
         boolean save(Context c, JSONArray ops) {
             return prefs(c).edit().putString("items", items.toString()).putString("costs", costs.toString())
-                    .putString("days", days.toString()).putInt("mstart", ms).putInt("wstart", ws).putString("ops", ops.toString()).commit();
+                    .putString("days", days.toString()).putInt("mstart", ms).putInt("wstart", ws).putInt("own", own).putString("ownfrom", ownFrom).putString("ops", ops.toString()).commit();
         }
     }
 
