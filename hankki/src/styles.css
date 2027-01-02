@@ -5179,6 +5179,16 @@ html, body { overscroll-behavior: none; }
 .wg-art ol { position: absolute; inset: 30px 16px auto; margin: 0; padding: 0; list-style: none; text-align: left; }
 .wg-art li { display: flex; align-items: center; gap: 11px; padding: 13px 14px; margin-bottom: 10px; border-radius: 16px; background: #fffdf8; color: #3a3633; font-size: 17.5px; font-weight: 700; }
 .wg-art li b { flex: none; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--brown); color: #fff; font-size: 14px; }
+.wg-keys { display: flex; flex-direction: column; gap: 12px; padding: 14px; box-sizing: border-box; }
+.wg-keys > div { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; border-radius: 18px; background: #fffdf8; }
+.wg-keys em { padding: 3px 13px; border-radius: 10px; background: #dfe8d8; color: #5b4d42; font-size: 15px; font-weight: 800; font-style: normal; }
+.wg-keys > div + div em { background: #f3dcd6; }
+.wg-keys ul { display: flex; width: 100%; margin: 0; padding: 0 6px; box-sizing: border-box; list-style: none; }
+.wg-keys li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 0; padding: 0; background: none; color: #3a3633; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.wg-keys i { display: grid; place-items: center; width: 58px; height: 38px; border-radius: 19px; background: #efe7dc; box-shadow: 0 2px 0 #cdbfaf; font-style: normal; font-size: 21px; color: #fff; }
+.wg-keys i[data-plus='true'] { background: #85776a; box-shadow: 0 2px 0 #5f5348; }
+.wg-keys > div:first-child li:nth-child(2) i { background: #f0d5cb; box-shadow: 0 2px 0 #d9b3a6; }
+.wg-keys img { width: 29px; height: 29px; object-fit: contain; }
 .wg-one h2 { margin: 18px 0 6px; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
 .wg-one p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text-sub); }
 .wg-dots { display: flex; justify-content: center; gap: 7px; margin: 14px 0; }
@@ -5187,7 +5197,7 @@ html, body { overscroll-behavior: none; }
 .wg-go { width: 100%; }
 .wg-end { display: flex; justify-content: space-between; }
 .wg-no { width: auto; padding: 12px; border: none; background: none; color: var(--text-sub); font-size: 15.5px; font-weight: 700; }
-@media (max-height: 640px) { .wg-art { height: 262px; } .wg-pic { height: 232px; } .wg-art ol { top: 14px; } .wg-art li { padding: 9px 12px; margin-bottom: 7px; } }
+@media (max-height: 640px) { .wg-art { height: 262px; } .wg-pic { height: 232px; } .wg-art ol { top: 14px; } .wg-art ol li { padding: 9px 12px; margin-bottom: 7px; } .wg-keys { gap: 8px; padding: 9px; } .wg-keys > div { gap: 5px; } .wg-keys li { gap: 4px; } .wg-keys em { padding: 1px 12px; } .wg-keys i { height: 34px; } }
 
 /* 💌 새해 편지 — 한 장으로 쭉 내려 읽는다 (LetterSheet.jsx) */
 .lt { max-height: calc(100dvh - 34px); overflow-y: auto; padding: 0 22px calc(22px + var(--safe-bottom)); background: #fdf6ea; color: #4a3a2c; text-align: center; }
