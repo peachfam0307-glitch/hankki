@@ -16,6 +16,9 @@ const 뿌리 = join(dirname(fileURLToPath(import.meta.url)), '..'), DIST = join(
 // img = 장보기 장 · img1 = 가계부·레시피 장(글자가 오른쪽까지 차서 더 연하게). 폭 344dp 에 3배, 아래 50dp 는 단추 자리, 연한 정도까지 그림에 넣어 둔다(껍데기는 그대로 그린다)
 //   📮 창업자 2026-12-31 「설날은 초록색이 진해서 잘 안보이고 살짝 촌스러워 보여. 우리 뽑은 양 도 한마리 넣을까」 → 「1번 양과 매화」 · 그리기 = design/가게줄시안-2612/위젯-설날종이-그리기.py
 const 그림 = { newyear: { src: 'src/assets/season/widget-newyear', base: '#FBF4EA' } }
+// 🐰 앱 설정 「테마」 칸은 안 만들고 «위젯에만» 여는 종이 — 여는 날을 여기 적는다. img2 = 레시피 장(43판·148판부터 읽는다, 옛 판은 img1)
+//   📮 창업자 2027-01-02 「아기토끼+핑크할까」 「장보기랑 가계뿌랑 레시피에 토끼 각각 다르게」 「봄 종이 넣고 둘 다 구워」 · 그리기 = design/가게줄시안-2701/위젯-봄종이-그리기.py
+const 위젯만 = [{ key: 'spring', from: '2027-03-01', src: 'src/assets/season/widget-spring', base: '#FBF5F3', 레시피: true }]
 
 const 그릇들 = readdirSync(join(뿌리, 'public/ev')).sort((a, b) => (a === 'xmas' ? 1 : b === 'xmas' ? -1 : a < b ? 1 : -1))   // 크리스마스 그릇은 맨 나중에 고른다
 const 사진 = (id, from) => { const 순 = from < '2027-01-01' ? [...그릇들].reverse() : 그릇들; const k = 순.find((x) => existsSync(join(뿌리, 'public/ev', x, id + '.webp'))); return k ? `ev/${k}/${id}.webp` : 아이콘(id) }
@@ -53,9 +56,9 @@ export function 날들(오늘 = todayKST()) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(join(DIST, 'widget'), { recursive: true })
-  const themes = 명절창.filter((m) => m.테마 && 그림[m.key]).map((m) => {
-    for (const k of ['', '1']) copyFileSync(join(뿌리, 그림[m.key].src + k + '.webp'), join(DIST, 'widget', `paper-${m.key}${k}.webp`))
-    return { from: m.from, img: `widget/paper-${m.key}.webp`, img1: `widget/paper-${m.key}1.webp`, base: 그림[m.key].base }
+  const themes = [...명절창.filter((m) => m.테마 && 그림[m.key]).map((m) => ({ ...그림[m.key], key: m.key, from: m.from })), ...위젯만].map((m) => {
+    for (const k of m.레시피 ? ['', '1', '2'] : ['', '1']) copyFileSync(join(뿌리, m.src + k + '.webp'), join(DIST, 'widget', `paper-${m.key}${k}.webp`))
+    return { from: m.from, img: `widget/paper-${m.key}.webp`, img1: `widget/paper-${m.key}1.webp`, ...(m.레시피 && { img2: `widget/paper-${m.key}2.webp` }), base: m.base }
   })
   const weeks = 주들(), 칸들 = 날들()
   for (const [k, f] of 쓴아이콘) await sharp(f).resize(360, 360, { fit: 'inside' }).webp({ quality: 82 }).toFile(join(DIST, 'widget', k + '.webp'))
