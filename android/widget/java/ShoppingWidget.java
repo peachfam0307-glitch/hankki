@@ -157,10 +157,10 @@ public class ShoppingWidget extends AppWidgetProvider {
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
         show(v, R.id.w_write, !cook);
         show(v, R.id.w_edit_i, !cook);
-        v.setImageViewResource(R.id.w_edit_i, money ? R.drawable.w_app : R.drawable.w_pen);
+        v.setImageViewResource(R.id.w_edit_i, money ? R.drawable.w_app : R.drawable.w_pencil);
         v.setContentDescription(R.id.w_edit_i, money ? "앱 가계부 열기" : "수정하기");
         float den = c.getResources().getDisplayMetrics().density;
-        v.setViewPadding(R.id.w_edit_i, 0, Math.round((money ? 5 : 6) * den), 0, Math.round((money ? 8 : 9) * den));
+        v.setViewPadding(R.id.w_edit_i, 0, Math.round(5 * den), 0, Math.round(8 * den));
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
         show(v, R.id.w_shop, page == 0 && two);

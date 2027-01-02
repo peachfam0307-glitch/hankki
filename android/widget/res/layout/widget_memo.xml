@@ -48,7 +48,7 @@
                             <TextView android:id="@+id/w_s2_r" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="@color/w_main" android:textSize="11sp" />
                             <TextView android:id="@+id/w_s2_b" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="@color/w_main" android:textSize="11sp" android:visibility="gone" />
                         </LinearLayout>
-                        <ImageView android:id="@+id/w_pen" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginStart="7dp" android:contentDescription="가계부 기간 정하기" android:src="@drawable/w_cal" />
+                        <ImageView android:id="@+id/w_pen" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginStart="7dp" android:contentDescription="가계부 기간 정하기" android:src="@drawable/w_calendar" />
                     </LinearLayout>
                 </LinearLayout>
                 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
@@ -63,8 +63,8 @@
                     </LinearLayout>
                     <ImageView android:id="@+id/w_shop" android:layout_width="48dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/w_shop" android:contentDescription="사러가기" android:paddingTop="4dp" android:paddingBottom="7dp" android:scaleType="fitCenter" android:src="@drawable/m_coupang" android:visibility="gone" />
                     <TextView android:id="@+id/w_find" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1" android:paddingStart="14dp" android:text="요리 담기" android:textColor="@color/w_main" android:textSize="16sp" android:textStyle="bold" />
-                    <ImageView android:id="@+id/w_edit_i" android:layout_width="48dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/w_edit" android:contentDescription="수정하기" android:paddingTop="6dp" android:paddingBottom="9dp" android:scaleType="fitCenter" android:src="@drawable/w_pen" android:visibility="gone" />
-                    <ImageView android:id="@+id/w_span" android:layout_width="48dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/w_edit" android:contentDescription="가계부 기간 정하기" android:paddingTop="6dp" android:paddingBottom="9dp" android:scaleType="fitCenter" android:src="@drawable/w_cal" android:visibility="gone" />
+                    <ImageView android:id="@+id/w_edit_i" android:layout_width="48dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/w_edit" android:contentDescription="수정하기" android:paddingTop="6dp" android:paddingBottom="9dp" android:scaleType="fitCenter" android:src="@drawable/w_pencil" android:visibility="gone" />
+                    <ImageView android:id="@+id/w_span" android:layout_width="48dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/w_edit" android:contentDescription="가계부 기간 정하기" android:paddingTop="6dp" android:paddingBottom="9dp" android:scaleType="fitCenter" android:src="@drawable/w_calendar" android:visibility="gone" />
                     <TextView android:id="@+id/w_gap" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                     <ImageView android:id="@+id/w_gear" android:layout_width="38dp" android:layout_height="46dp" android:contentDescription="메모지 꾸미기" android:paddingStart="7dp" android:paddingEnd="7dp" android:scaleType="fitCenter" android:src="@drawable/w_gear" />
                 </LinearLayout>
