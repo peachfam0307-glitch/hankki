@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF9EE" android:pathData="M5.2,4.4h13.6a2.7,2.7 0,0 1,2.7 2.7v11.6a2.7,2.7 0,0 1,-2.7 2.7H5.2a2.7,2.7 0,0 1,-2.7 -2.7V7.1a2.7,2.7 0,0 1,2.7 -2.7z"/>
+    <path android:fillColor="#EFA9A0" android:pathData="M5.2,4.4h13.6a2.7,2.7 0,0 1,2.7 2.7v2.9h-19V7.1a2.7,2.7 0,0 1,2.7 -2.7z"/>
+    <path android:fillColor="#F6CE7E" android:pathData="M13.6,14.4h4.2v4h-4.2z"/>
+    <path android:fillColor="#CDBFAF" android:pathData="M6.2,12.3h2.6v2.3H6.2zM10.7,12.3h2.1v2.3h-2.1zM6.2,16.4h2.6v2.3H6.2zM10.3,16.4h2.1v2.3h-2.1z"/>
+    <path android:strokeColor="#6B5646" android:strokeWidth="1.4" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M5.2,4.4h13.6a2.7,2.7 0,0 1,2.7 2.7v11.6a2.7,2.7 0,0 1,-2.7 2.7H5.2a2.7,2.7 0,0 1,-2.7 -2.7V7.1a2.7,2.7 0,0 1,2.7 -2.7zM2.5,10h19M7.6,2.4v3.8M16.4,2.4v3.8"/>
+</vector>

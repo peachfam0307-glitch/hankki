@@ -10,6 +10,14 @@ import './styles.css'
 // 🪞🍎 아이폰 «앱» 안에서만 — 본체가 «키째» 없으면 문서 폴더의 거울로 되살린다(첫 그리기 «전» · 2026-09-08 큰 틀 5)
 import { 거울되살리기, 거울귀기울이기 } from './mirror'
 
+// 🧷 [2027-01-02] 크롬 번역 같은 바깥 프로그램이 글자를 딴 상자로 옮겨 놓으면 React 가 지우다 죽는다(일기 removeChild · v15.43·15.45 안드로이드)
+//   → 이미 그 자리에 없는 것만 조용히 넘긴다. 제자리에 있으면 원래대로(보통 때는 아무 차이 없다) · 원인 확정은 아니다(ops.html 본문으로 본다)
+if (typeof Node === 'function') {
+  const 지우기 = Node.prototype.removeChild, 끼우기 = Node.prototype.insertBefore
+  Node.prototype.removeChild = function (c) { return c && c.parentNode !== this ? c : 지우기.call(this, c) }
+  Node.prototype.insertBefore = function (n, r) { return 끼우기.call(this, n, r && r.parentNode !== this ? null : r) }
+}
+
 // 🩺 [2026-12-21 창업자 「원인확실히재는걸로만들어」] 켜짐 기록 — 시작은 index.html 첫 스크립트가 적는다
 //   단계 = html(첫 줄) → js(이 파일 실행 = 프로그램 다 받음) → render(그리기 시작) → paint(첫 그림) → done
 //   ⭐ 멈춘 켜짐은 «다음 켜짐»의 index.html 이 hankki:bootStuck 로 옮겨 두고, 여기서 오류 보고(「켜짐」)로 보낸다

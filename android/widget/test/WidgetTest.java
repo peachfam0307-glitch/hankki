@@ -58,7 +58,11 @@ public class WidgetTest {
         assertEquals("32,000원 남음", ((android.widget.TextView) v.findViewById(R.id.w_s1_b)).getText().toString());
         String m = ShoppingWidget.monthFrom(day, 1), z = ShoppingWidget.last(m, 0);
         assertEquals(Integer.parseInt(m.substring(5, 7)) + ".1 ~ " + Integer.parseInt(z.substring(5, 7)) + "." + z.substring(8), ((android.widget.TextView) v.findViewById(R.id.w_s2_r)).getText().toString());
-        assertEquals("매달 1일 · 매주 월요일부터", ((android.widget.TextView) v.findViewById(R.id.w_span_t)).getText().toString());
+        WidgetLook.forTest = new int[]{344, 300};
+        View wide = ShoppingWidget.views(c, 7).apply(c, new FrameLayout(c));
+        assertEquals(View.VISIBLE, wide.findViewById(R.id.w_span).getVisibility());
+        assertEquals("앱 가계부 열기", wide.findViewById(R.id.w_edit_i).getContentDescription().toString());
+        assertEquals(View.GONE, wide.findViewById(R.id.w_pen).getVisibility());
         assertEquals("8,000원 더 씀", ((android.widget.TextView) v.findViewById(R.id.w_s2_b)).getText().toString());
         for (int[] q : new int[][]{{344, 340}, {344, 260}, {230, 340}}) {   // 연필이 있는 크기에서 칸이 납작해져 숫자가 사라졌다(2026-12-31)
             WidgetLook.forTest = q;
@@ -130,8 +134,12 @@ public class WidgetTest {
                 k.measure(p.width > 0 ? View.MeasureSpec.makeMeasureSpec(p.width, View.MeasureSpec.EXACTLY) : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(46 * 3, View.MeasureSpec.AT_MOST));
                 need += k.getMeasuredWidth() + p.getMarginStart();
             }
-            if (tab == 0 && q >= 270 && (o.findViewById(R.id.w_shop).getVisibility() != View.VISIBLE || o.findViewById(R.id.w_shop_t).getVisibility() != View.VISIBLE)) bad.append("\n사러가기 글자가 없다 ").append(size).append(" ").append(q);
+            if (tab == 0 && q >= 270 && (o.findViewById(R.id.w_shop).getVisibility() != View.VISIBLE)) bad.append("\n사러가기 단추가 없다 ").append(size).append(" ").append(q);
             if (size != 1 && (q == 270 || q == 306 || q == 330 || q == 342 || q == 390)) shoot(filled(21), q, 300, "foot" + tab + size + "-" + q);
+            for (int r : new int[]{R.id.w_s0_r, R.id.w_s1_r, R.id.w_s2_r, R.id.w_s1_n, R.id.w_s2_n}) {
+                android.widget.TextView t = o.findViewById(r);
+                if (tab == 1 && t.getLayout() != null && t.getLayout().getEllipsisCount(0) > 0) bad.append("\n칸 글자가 잘린다 ").append(size).append(" ").append(q).append(" ").append(t.getText());
+            }
             if (need > got) bad.append("\n글자 ").append(size).append(tab == 0 ? " 장보기 " : " 가계부 ").append(q).append("dp: ").append((need - got) / 3).append("dp 모자람");
         }
         WidgetLook.forTest = null;

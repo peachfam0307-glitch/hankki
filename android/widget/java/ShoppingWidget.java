@@ -88,26 +88,16 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     static final int PAD = 34;   // 종이 좌우 여백(dp)
 
-    /**
-     * 아랫줄 단추 — 글자 너비를 «재서» 들어가는 것 가운데 제일 넉넉한 짝을 고른다. {적기, 사러가기, 얼마 썼어요, 수정, 장바구니 그림, 글자 배율}
-     * ⛔ 「사러가기」 글자는 빼지 않는다 — 「장바구니 저렇게 하면 뭔지 몰라. 사러가기로 하는게 맞아」(창업자 2026-12-31). 모자라면 글자를 조금 줄이고, 추가 · 그림 차례로 줄인다
-     */
-    static String[] foot(Context c, int room, float scale, int kind) {
-        String a = "＋ 추가", p = "＋", s = "사러가기", f = "얼마 썼어요?", g = "그림";   // 수정이 "" = 연필 단추 (「3번으로」 창업자 2026-12-31)
-        String[][] all = kind == 1 ? new String[][]{{a, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부 보기", null, "1"}, {p, null, null, "가계부", null, "1"}, {p, null, null, "보기", null, ".7"}}
-                : kind == 2 ? new String[][]{{a, null, f, "", null, ".9"}, {p, null, f, "", null, ".8"}, {p, null, null, "", null, ".7"}}
-                : new String[][]{{a, s, null, "", g, ".85"}, {p, s, null, "", g, ".85"}, {p, s, null, "", null, ".6"}, {p, null, null, "", null, ".7"}};   // 끝 = 글자를 어디까지 줄여도 되나
+    /** 아랫줄 = ＋ · 장바구니(사러가기) · 연필 / ＋ · 꼬르곰(앱 가계부) · 달력(기간). 글자 없이 그림만 (창업자 2027-01-02 「아래가 글자+그림이라 지저분」 · 「사러가기도 빼고 장바구니만」). 단추 하나 = 48 + 사이 8 */
+    static boolean roomFor(int room, int buttons) { return room >= 48 * buttons + 8 * (buttons - 1) + 38; }   // 38 = 톱니
+
+    /** 다 샀을 때 「얼마 썼어요?」 글자 크기. 안 들어가면 0 */
+    static float ask(Context c, int room, float scale) {
         android.graphics.Paint q = new android.graphics.Paint();
         q.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        q.setTextSize(16 * scale * c.getResources().getConfiguration().fontScale);
-        for (String[] k : all) {
-            float box = 38 + 29 + (k[3].isEmpty() ? 56 : 34) + 10, text = q.measureText(k[0]) + q.measureText(k[3]);   // 톱니 · 적기 · 수정 · 숨 쉴 틈
-            if (k[1] != null) { box += k[4] == null ? 36 : 60; text += q.measureText(k[1]); }
-            if (k[2] != null) { box += 14; text += q.measureText(k[2]); }
-            float z = Math.min(1, (room - box) / text);
-            if (z >= Float.parseFloat(k[5]) || k == all[all.length - 1]) return new String[]{k[0], k[1], k[2], k[3], k[4], String.valueOf(Math.max(.5f, z))};
-        }
-        return all[0];
+        q.setTextSize(15 * scale * c.getResources().getConfiguration().fontScale);
+        float z = (room - 16) / q.measureText("얼마 썼어요?");
+        return z < .75f ? 0 : 15 * scale * Math.min(1, z);
     }
 
     static RemoteViews views(Context c, int id) {
@@ -148,32 +138,34 @@ public class ShoppingWidget extends AppWidgetProvider {
         }
 
         show(v, R.id.w_sums, money && !flat);
-        if (money) sums(c, v, look, w);
         v.setOnClickPendingIntent(R.id.w_sums, open(c, 11, new Intent(c, WidgetSpanActivity.class)));
 
         boolean all = page == 0 && left == 0 && items.length() > 0;   // 다 샀다 → 바로 「얼마 썼어요?」로 잇는다
-        String[] fit = foot(c, w - PAD, look.scale, money ? 1 : all ? 2 : 0);
-        float foot = look.scale * Float.parseFloat(fit[5]);
-        for (int t : new int[]{R.id.w_write, R.id.w_find, R.id.w_edit}) v.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 16 * foot);
+        int room = w - PAD;
+        boolean two = !flat && roomFor(room, 3);   // 좁으면 가운데 단추 하나가 빠진다
+        float ask = all ? ask(c, room - 48 - 56 - (two ? 56 : 0) - 38, look.scale) : 0;
+        if (money) sums(c, v, look, w, two);
+        show(v, R.id.w_span, money && two);
+        v.setOnClickPendingIntent(R.id.w_span, open(c, 11, new Intent(c, WidgetSpanActivity.class)));
+        if (ask > 0) v.setTextViewTextSize(R.id.w_find, android.util.TypedValue.COMPLEX_UNIT_SP, ask);
         look.size(v, R.id.w_search_t, 15);
         look.size(v, R.id.w_empty, w < 250 ? 13 : 15);
         look.ink(v, R.id.w_empty, WidgetLook.OFF);
         for (int t : new int[]{R.id.w_find, R.id.w_search_t}) look.ink(v, t, WidgetLook.MAIN);
-        v.setTextViewText(R.id.w_write, fit[0]);
-        v.setTextViewText(R.id.w_edit, fit[3]);
         v.setTextViewText(R.id.w_find, "얼마 썼어요?");
         v.setTextViewText(R.id.w_empty, cook ? "인터넷이 되면\n이번 주 레시피가 여기 나와요" : money ? "배달이나 장본 돈을\n＋ 를 눌러 적어 보세요" : "살 것이 없어요\n＋ 를 눌러 적거나 요리를 담아 보세요");
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setContentDescription(t, cook ? "요리 찾아 담기" : money ? "가계부 적기" : "살 것 적기");
         show(v, R.id.w_write, !cook);
-        show(v, R.id.w_edit, !cook && !fit[3].isEmpty());
-        show(v, R.id.w_edit_i, !cook && fit[3].isEmpty());
+        show(v, R.id.w_edit_i, !cook);
+        v.setImageViewResource(R.id.w_edit_i, money ? R.drawable.w_app : R.drawable.w_pen);
+        v.setContentDescription(R.id.w_edit_i, money ? "앱 가계부 열기" : "수정하기");
+        float den = c.getResources().getDisplayMetrics().density;
+        v.setViewPadding(R.id.w_edit_i, 0, Math.round((money ? 5 : 6) * den), 0, Math.round((money ? 8 : 9) * den));
         show(v, R.id.w_gap, !cook);
         show(v, R.id.w_search, cook);
-        show(v, R.id.w_shop, page == 0 && !flat && fit[1] != null);
-        show(v, R.id.w_shop_i, fit[4] != null);
-        v.setTextViewTextSize(R.id.w_shop_t, android.util.TypedValue.COMPLEX_UNIT_SP, 16 * foot);
+        show(v, R.id.w_shop, page == 0 && two);
         v.setOnClickPendingIntent(R.id.w_shop, open(c, 10, new Intent(c, WidgetMallActivity.class)));
-        show(v, R.id.w_find, page == 0 && fit[2] != null);
+        show(v, R.id.w_find, ask > 0);
 
         Intent rows = new Intent(c, ShoppingRows.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse("hankki-widget://rows/" + id));   // 위젯이 여럿이어도 섞이지 않게
@@ -188,7 +180,6 @@ public class ShoppingWidget extends AppWidgetProvider {
                 : PendingIntent.getBroadcast(c, 0, new Intent(c, ShoppingWidget.class).setAction(TOGGLE), PendingIntent.FLAG_UPDATE_CURRENT | mutable));
         v.setOnClickPendingIntent(R.id.w_search, page(c, 6, "gather"));
         for (int t : new int[]{R.id.w_add, R.id.w_write}) v.setOnClickPendingIntent(t, cook ? page(c, 6, "gather") : open(c, money ? 3 : 2, new Intent(c, WidgetInputActivity.class).putExtra("mode", money ? "cost" : "add")));
-        v.setOnClickPendingIntent(R.id.w_edit, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         v.setOnClickPendingIntent(R.id.w_edit_i, money ? page(c, 5, "money") : open(c, 1000 + id, new Intent(c, WidgetEditActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         v.setOnClickPendingIntent(R.id.w_find, open(c, 8, new Intent(c, WidgetInputActivity.class).putExtra("mode", "cost").putExtra("kind", "shop")));
         PendingIntent deco = open(c, 100000 + id, new Intent(c, WidgetSetupActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
@@ -200,11 +191,10 @@ public class ShoppingWidget extends AppWidgetProvider {
 
     private static void show(RemoteViews v, int view, boolean yes) { v.setViewVisibility(view, yes ? View.VISIBLE : View.GONE); }
 
-    static final String[] DAYS = {"일", "월", "화", "수", "목", "금", "토"};
     private static String dot(String d) { return Integer.parseInt(d.substring(5, 7)) + "." + Integer.parseInt(d.substring(8)); }
 
     /** 오늘 · 이번 주 · 이번 달을 한 줄에, 밑에 언제부터 언제까지인지. 달·주가 언제 시작하는지는 앱과 위젯이 같은 값을 쓴다 */
-    private static void sums(Context c, RemoteViews v, WidgetLook look, int w) {
+    private static void sums(Context c, RemoteViews v, WidgetLook look, int w, boolean line) {
         String t = today();
         String[] from = {t, spanFrom(c, t), monthFrom(t, WidgetStore.monthStart(c))}, to = {t, plus(from[1], days(c) - 1), last(from[2], 0)};
         int[] r = {R.id.w_s0_r, R.id.w_s1_r, R.id.w_s2_r};
@@ -214,15 +204,8 @@ public class ShoppingWidget extends AppWidgetProvider {
         boolean narrow = w < 250;   // 좁으면 이번 달만
         show(v, box[0], !narrow);
         show(v, box[1], !narrow);
-        boolean line = !narrow && (look.height == 0 || look.height >= 300);   // 자리가 있으면 「바꾸기」 줄, 없으면 연필만
-        show(v, R.id.w_span, line);
-        show(v, R.id.w_pen, !line);
-        v.setTextViewText(R.id.w_span_t, "매달 " + WidgetStore.monthStart(c) + "일 · " + (WidgetStore.own(c) > 0 ? md(from[1]) + "부터 " + (days(c) == 7 ? "1주" : length(days(c))) + "씩" : "매주 " + DAYS[WidgetStore.weekStart(c)] + "요일부터"));
-        look.ink(v, R.id.w_span_t, WidgetLook.TEXT);
-        look.ink(v, R.id.w_span_go, WidgetLook.MAIN);
-        look.size(v, R.id.w_span_t, 13);
-        look.size(v, R.id.w_span_go, 13);
-        float cell = narrow ? w - 84 : (w - 54 - (line ? 12 : 38)) / 3f - 8, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11;   // 연필이 있으면 그 자리도 뺀다
+        show(v, R.id.w_pen, !line);   // 아랫줄에 「기간」 단추가 못 들어가면 칸 옆에 달력 그림
+        float cell = narrow ? w - 84 : (w - 54 - (line ? 12 : 38)) / 3f - 8, font = c.getResources().getConfiguration().fontScale, big = 16, small = 11, when = 11;   // 연필이 있으면 그 자리도 뺀다
         for (int i = 0; i < 3; i++) {
             long sum = WidgetStore.sum(c, from[i], to[i]), left = budget[i] - sum;
             v.setTextViewText(k[i], name[i]);
@@ -230,7 +213,6 @@ public class ShoppingWidget extends AppWidgetProvider {
             v.setTextViewText(b[i], budget[i] == 0 ? "" : left >= 0 ? won(left) + "원 남음" : won(-left) + "원 더 씀");
             v.setTextViewText(r[i], i == 0 ? Integer.parseInt(t.substring(5, 7)) + "월 " + Integer.parseInt(t.substring(8)) + "일" : dot(from[i]) + " ~ " + dot(to[i]));
             look.ink(v, r[i], WidgetLook.MAIN);
-            look.size(v, r[i], 11);
             show(v, b[i], budget[1] + budget[2] > 0 && !(narrow && look.height > 0 && look.height < 270));   // 제일 작을 때는 적은 줄이 먼저 보이게
             look.ink(v, k[i], WidgetLook.MAIN);
             look.ink(v, n[i], WidgetLook.TEXT);
@@ -238,9 +220,10 @@ public class ShoppingWidget extends AppWidgetProvider {
             look.size(v, k[i], 12);
             if (narrow && i < 2) continue;
             big = Math.min(big, cell / ((won(sum).length() + 1) * .6f * font * look.scale));   // 칸에 다 들어가게
+            when = Math.min(when, cell / ((dot(from[i]) + " ~ " + dot(to[i])).length() * .56f * font * look.scale));   // 글자를 키우면 「12.28 …」로 잘렸다(2027-01-02)
             if (budget[i] > 0) small = Math.min(small, cell / ((won(Math.abs(left)).length() + 4) * .62f * font * look.scale));
         }
-        for (int i = 0; i < 3; i++) { look.size(v, n[i], big); look.size(v, b[i], small); }   // 셋이 같은 크기라야 줄이 나란하다
+        for (int i = 0; i < 3; i++) { look.size(v, n[i], big); look.size(v, b[i], small); look.size(v, r[i], when); }   // 셋이 같은 크기라야 줄이 나란하다
     }
 
     static Calendar at(String d) {
@@ -264,7 +247,6 @@ public class ShoppingWidget extends AppWidgetProvider {
         return plus(a, Math.floorDiv(gone, n) * n);
     }
     static String length(int n) { return n == 7 ? "주" : n % 7 == 0 ? n / 7 + "주" : n + "일"; }
-    static String md(String d) { return Integer.parseInt(d.substring(5, 7)) + "월 " + Integer.parseInt(d.substring(8)) + "일"; }
 
     static String weekFrom(String day, int start) {
         Calendar k = at(day);

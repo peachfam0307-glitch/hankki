@@ -179,7 +179,7 @@ export default function FoodCostView() {
           })}
         </div>
         <button className="press fc-set" onClick={() => set기간정하기(true)}>
-          <span>매달 {시작일}일 · {내길이 ? `${달일(주첫)}부터 ${길이말(내길이 === 7 ? 0 : 내길이).replace(/^주$/, '1주')}씩` : `매주 ${요일글[주시작]}요일부터`}</span><em>바꾸기</em>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.5 10h17M8 2.8v4M16 2.8v4" /></svg><span>기간 바꾸기</span>
         </button>
 
         {잣대 === 'range' && (
